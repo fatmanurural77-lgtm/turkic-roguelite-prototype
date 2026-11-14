@@ -17,7 +17,13 @@ public class PlayerGun : MonoBehaviour
     [SerializeField] private float impactLifetime = 0.1f;
     [SerializeField] private float hitMarkerTime = 0.1f;// Vurunca nişangah kaç saniye kırmızı kalsın
 
+    [Header("Recoil (Tepme)")]
+    [SerializeField] private float recoilUp = 1.2f;     // Her atışta nişan kaç derece yukarı kalksın
+    [SerializeField] private float recoilSide = 0.4f;   // Rastgele sağa/sola sapma (± derece)
+
     private CameraShake shake;
+    private PlayerLook look;
+    private GunViewModel viewModel;
     private float cooldown;
     private float hitMarkerTimer;
 
@@ -25,6 +31,8 @@ public class PlayerGun : MonoBehaviour
     {
         // Hiyerarşide aşağı doğru ara: CameraHolder -> Main Camera -> CameraShake
         shake = GetComponentInChildren<CameraShake>();
+        look = GetComponentInParent<PlayerLook>();          // Yukarı: CameraHolder -> Player
+        viewModel = GetComponentInChildren<GunViewModel>(); // Aşağı: -> Main Camera -> GunModel
     }
 
     private void Update()
@@ -46,7 +54,9 @@ public class PlayerGun : MonoBehaviour
     private void Fire()
     {
         if (shake != null) shake.AddTrauma(shotTrauma);
+        if (viewModel != null) viewModel.OnFire();
 
+        // Önce ışını gönder, SONRA tepme uygula: ilk mermi her zaman tam nişangaha gider
         Ray ray = new Ray(transform.position, transform.forward);
 
         // Işını gönder. Bir şeye çarptıysa bilgiler 'hit' içine yazılır (out parametresi).
@@ -54,14 +64,16 @@ public class PlayerGun : MonoBehaviour
         {
             SpawnImpact(hit.point);
 
-            // Çarptığımız şeyde (veya parent'ında) Target var mı?
-            Target target = hit.collider.GetComponentInParent<Target>();
+            // Çarptığımız şey hasar alabilen bir şey mi? (Target, Enemy, ileride varil...)
+            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
             if (target != null)
             {
                 target.TakeHit(damage, hit.point, ray.direction);
                 hitMarkerTimer = hitMarkerTime;
             }
         }
+
+        if (look != null) look.AddRecoil(recoilUp, Random.Range(-recoilSide, recoilSide));
     }
 
     private void SpawnImpact(Vector3 point)

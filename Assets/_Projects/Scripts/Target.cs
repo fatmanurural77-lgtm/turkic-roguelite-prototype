@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Hedef küplere takılır. Vurulunca kırmızı yanıp söner, geri savrulur,
 // canı bitince kaybolur ve birkaç saniye sonra başladığı yerde yeniden doğar.
-public class Target : MonoBehaviour
+public class Target : MonoBehaviour, IDamageable
 {
     [SerializeField] private int maxHealth = 5;
     [SerializeField] private Color flashColor = Color.red;

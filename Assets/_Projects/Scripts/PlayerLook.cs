@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;   // C++'taki #include gibi; yeni Input System'in sınıfları
 
 public class PlayerLook : MonoBehaviour
@@ -10,7 +10,19 @@ public class PlayerLook : MonoBehaviour
     [SerializeField] private float sensitivity = 0.1f;
     [SerializeField] private float maxPitch = 89f;
 
-    private float pitch;  // Şu anki yukarı/aşağı açı (derece)
+    [Header("Recoil (Tepme)")]
+    [SerializeField] private float recoilRecover = 10f;  // Nişanın eski yerine dönme hızı
+
+    private float pitch;        // Oyuncunun mouse ile verdiği yukarı/aşağı açı (derece)
+    private float recoilPitch;  // Tepmenin geçici eklentisi (negatif = yukarı)
+    private float recoilYaw;    // Tepmenin geçici sağ/sol eklentisi
+
+    // Silah her atışta bunu çağırır: "nişanı şu kadar yukarı ve yana it"
+    public void AddRecoil(float up, float side)
+    {
+        recoilPitch -= up;   // Unity'de X ekseninde negatif = yukarı
+        recoilYaw += side;
+    }
 
     private void Start()
     {
@@ -31,6 +43,13 @@ public class PlayerLook : MonoBehaviour
         // PITCH: Sadece kafayı döndür, ve sınırla
         pitch -= delta.y;
         pitch = Mathf.Clamp(pitch, -maxPitch, maxPitch);
-        cameraHolder.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+
+        // RECOIL: Tepme ani gelir, yumuşakça söner (FPS'ten bağımsız)
+        float k = 1f - Mathf.Exp(-recoilRecover * Time.deltaTime);
+        recoilPitch = Mathf.Lerp(recoilPitch, 0f, k);
+        recoilYaw = Mathf.Lerp(recoilYaw, 0f, k);
+
+        float finalPitch = Mathf.Clamp(pitch + recoilPitch, -maxPitch, maxPitch);
+        cameraHolder.localRotation = Quaternion.Euler(finalPitch, recoilYaw, 0f);
     }
 }

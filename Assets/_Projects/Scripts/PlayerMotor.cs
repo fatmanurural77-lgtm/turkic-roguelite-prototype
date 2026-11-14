@@ -25,6 +25,11 @@ public class PlayerMotor : MonoBehaviour
     [SerializeField] private float dashDuration = 0.15f;   // saniye  (mesafe = hız × süre ≈ 3.6 m)
     [SerializeField] private float dashCooldown = 0.7f;    // saniye
 
+    [Header("Düşman Kafasından Kayma")]
+    [SerializeField] private float slideOffSpeed = 6f;     // Düşmanın üstüne çıkınca yana itilme hızı (m/s)
+    [SerializeField] private float slideOffDecay = 20f;    // İtmenin sönme hızı
+    [SerializeField] private float headHop = 3.5f;         // Kafada küçük sekme (m/s yukarı)
+
     [Header("Debug")]
     [SerializeField] private bool showDebug = true;
 
@@ -42,9 +47,26 @@ public class PlayerMotor : MonoBehaviour
     private float dashCooldownTimer;
     private Vector3 dashDirection;
 
+    private Vector3 slideOffVelocity;   // Düşman kafasından kaydıran ek hız
+
+    // Move() sırasında callback'ten toplanan bilgiler (bir sonraki frame okunur)
+    private bool standingOnEnemy;
+    private Vector3 enemyCenterSum;
+    private int enemyHitCount;
+
+    // Kaçış yönü: bir kez seçilir, düşmanlardan tamamen inene kadar değişmez
+    private Vector3 escapeDir;
+    private bool hasEscapeDir;
+
     // Dışarıdan sadece okunabilir (C++'taki const getter gibi). İleride kamera efektleri bunu kullanacak.
     public bool IsDashing => isDashing;
     public bool IsSprinting => isSprinting;
+
+    // Dışarıdan itme (düşman darbesi, patlama...). Kafadan kaymayla aynı "ek hız" kanalını kullanır.
+    public void AddKnockback(Vector3 velocity)
+    {
+        slideOffVelocity += velocity;
+    }
 
     private bool isSprinting;
 
@@ -136,9 +158,57 @@ public class PlayerMotor : MonoBehaviour
             verticalVelocity += gravity * dt;
         }
 
+        // --- DÜŞMAN KAFASINDAN KAYMA ---
+        if (standingOnEnemy)
+        {
+            if (!hasEscapeDir)
+            {
+                // Bastığımız düşmanların ortalama merkezinden uzaklaş
+                Vector3 away = transform.position - enemyCenterSum / enemyHitCount;
+                away.y = 0f;
+                // Tam ortadaysak (üç düşmanın arası gibi) baktığımız yöne kaç
+                if (away.sqrMagnitude < 0.04f)
+                {
+                    away = transform.forward;
+                    away.y = 0f;
+                }
+                escapeDir = away.normalized;
+                hasEscapeDir = true;
+            }
+            slideOffVelocity = escapeDir * slideOffSpeed;
+
+            // Küçük sekme: yuvarlak tepelere takılmadan üstlerinden geç
+            if (!isDashing && verticalVelocity <= 0f)
+                verticalVelocity = headHop;
+        }
+        else if (controller.isGrounded)
+        {
+            hasEscapeDir = false;   // Gerçek zemine indik: bir dahaki sefere yeni yön seç
+        }
+        slideOffVelocity = Vector3.MoveTowards(slideOffVelocity, Vector3.zero, slideOffDecay * dt);
+
+        // Callback verilerini sıfırla: Move() sırasında yeniden doldurulacak
+        standingOnEnemy = false;
+        enemyCenterSum = Vector3.zero;
+        enemyHitCount = 0;
+
         // --- UYGULA ---
-        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
+        Vector3 velocity = horizontalVelocity + slideOffVelocity + Vector3.up * verticalVelocity;
         controller.Move(velocity * dt);
+    }
+
+    // Unity, controller.Move() sırasında bir şeye her çarptığımızda bunu çağırır
+    // (C++'ta bir collision callback'i / observer gibi)
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        // Yüzey normali yukarı bakıyorsa = bir şeyin ÜSTÜNE basıyoruz
+        if (hit.normal.y < 0.3f) return;
+        if (hit.collider.GetComponentInParent<Enemy>() == null) return;
+
+        // Sadece not al; asıl karar Update'te, tüm temaslar toplandıktan sonra verilir
+        standingOnEnemy = true;
+        enemyCenterSum += hit.collider.transform.position;
+        enemyHitCount++;
     }
 
     private Vector2 ReadMoveInput()
