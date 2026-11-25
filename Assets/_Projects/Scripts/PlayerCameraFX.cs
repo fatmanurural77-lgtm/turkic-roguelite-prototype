@@ -25,6 +25,17 @@ public class PlayerCameraFX : MonoBehaviour
     [SerializeField] private float bobAmplitudeX = 0.03f;  // Sağa-sola (metre)
     [SerializeField] private float bobSharpness = 10f;     // Durunca merkeze dönüş hızı
 
+    [Header("Nişan Zoom'u (yay germe)")]
+    [SerializeField] private float aimFovReduction = 12f;  // Tam gerilimde FOV bu kadar daralır
+
+    private float aimZoom01;   // 0 = normal, 1 = tam zoom
+
+    // Silah her frame çağırır: "şu kadar zoom istiyorum". FOV'a yine sadece bu script yazar.
+    public void SetAimZoom(float amount01)
+    {
+        aimZoom01 = Mathf.Clamp01(amount01);
+    }
+
     [Header("İniş (Landing)")]
     [SerializeField] private float minLandSpeed = 4f;      // Bu hızın altındaki inişler yok sayılır (m/s)
     [SerializeField] private float dipPerSpeed = 0.012f;   // Düşüş hızı başına kamera çökmesi (m)
@@ -86,7 +97,8 @@ public class PlayerCameraFX : MonoBehaviour
         lastVelY = v.y;
 
         // ---------- FOV ----------
-        float targetFov = baseFov + runFovBonus * speed01 + (dashing ? dashFovBonus : 0f)
+        float targetFov = baseFov - aimFovReduction * aimZoom01
+                        + runFovBonus * speed01 + (dashing ? dashFovBonus : 0f)
                         + (sprinting ? sprintFovBonus : 0f);
         float sharp = targetFov > cam.fieldOfView ? fovKickSharpness : fovReturnSharpness;
         cam.fieldOfView = Damp(cam.fieldOfView, targetFov, sharp, dt);

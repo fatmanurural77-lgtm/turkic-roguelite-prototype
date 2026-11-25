@@ -107,8 +107,9 @@ public class PlayerHealth : MonoBehaviour
 
         // Kontrolü kapat: component.enabled = false -> Update() artık çağrılmaz
         if (motor != null) motor.enabled = false;
-        PlayerGun gun = GetComponentInChildren<PlayerGun>();
-        if (gun != null) gun.enabled = false;
+        // Hangi silah takılıysa (tüfek, yay, ileride mızrak...) hepsini kapat
+        foreach (MonoBehaviour mb in GetComponentsInChildren<MonoBehaviour>())
+            if (mb is IPlayerWeapon) mb.enabled = false;
     }
 
     private void OnGUI()

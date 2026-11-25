@@ -62,6 +62,9 @@ public class PlayerMotor : MonoBehaviour
     public bool IsDashing => isDashing;
     public bool IsSprinting => isSprinting;
 
+    // Dışarıdan hız çarpanı (ör. yay gerilirken yavaşla). 1 = normal.
+    public float SpeedMultiplier { get; set; } = 1f;
+
     // Dışarıdan itme (düşman darbesi, patlama...). Kafadan kaymayla aynı "ek hız" kanalını kullanır.
     public void AddKnockback(Vector3 velocity)
     {
@@ -88,7 +91,7 @@ public class PlayerMotor : MonoBehaviour
         // --- SPRINT: Shift basılı VE ileri gidiyorsan (geri/yana sprint yok) ---
         bool shiftHeld = kb != null && kb.leftShiftKey.isPressed;
         isSprinting = shiftHeld && input.y > 0.1f;
-        float targetSpeed = isSprinting ? sprintSpeed : moveSpeed;
+        float targetSpeed = (isSprinting ? sprintSpeed : moveSpeed) * SpeedMultiplier;
 
         if (hasInput)
         {

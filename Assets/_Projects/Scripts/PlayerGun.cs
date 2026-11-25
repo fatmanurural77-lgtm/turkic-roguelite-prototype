@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 // CameraHolder'a takılır. Hitscan (anında isabet eden) silah.
 // Neden CameraHolder? Çünkü o "temiz" nişan yönüdür: ekran sarsıntısı
 // Main Camera'yı döndürür ama CameraHolder'ı etkilemez, yani sarsıntı nişanı bozmaz.
-public class PlayerGun : MonoBehaviour
+public class PlayerGun : MonoBehaviour, IPlayerWeapon
 {
     [Header("Silah")]
     [SerializeField] private float fireRate = 8f;       // Saniyede atış
