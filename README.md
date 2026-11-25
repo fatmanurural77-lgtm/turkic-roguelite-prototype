@@ -1,24 +1,24 @@
 # Turkic Roguelite Prototype
 
-A first-person action roguelite inspired by Turkic mythology, built in Unity.
-Leave the safe camp (**Oba**), fight through the rooms of the underworld (**Tamu**), face the boss, and return — or die trying.
+A first-person action roguelite with RPG elements, inspired by Turkic mythology, built in Unity.
+Leave the safe camp (**Oba**), fight through the rooms of the underworld (**Tamu**) with a Turkish composite bow, collect the boons of the gods, face the boss — and return, whether in victory or in death.
 
-> **Status:** Greybox prototype. Core movement, combat and the run loop are playable; most art is still primitive shapes, with the first Blender models (bow and arrow) in place.
+> **Status:** Gameplay prototype. Movement, bow combat, three enemy types, buff cards and the run loop are playable. The bow and arrow are modeled in Blender; the rest is still greybox.
 
 ---
 
 ## Core Loop
 
 ```
-Oba ──► Room 1 ──► Room 2 ──► Boss Room ──► Oba
- (hub)    │           │           │
-          └───────────┴───────────┴── death ──► Oba
+Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a boon] ──► Boss Room ──► Oba
+ (hub)    │                            │                             │
+          └────────────────────────────┴─────────────────────────────┴── death ──► Oba
 ```
 
 - **Oba** — the hub. Enter the portal to start a run.
-- **Tamu rooms** — a few short waves per room. Clearing a room opens the exit door.
-- **Health carries between rooms** (Hades-style), so every hit matters.
-- **Difficulty scales with depth** — more enemies, more health, more speed.
+- **Tamu rooms** — a few short waves per room. Clearing a room offers **3 random boons**; picking one opens the exit door.
+- **Health and boons carry between rooms** (Hades-style); both reset when the run ends.
+- **Difficulty scales with depth** — more enemies, more health, more speed, and new enemy types.
 - **Death or victory** returns you to Oba.
 
 ## Features
@@ -32,17 +32,27 @@ Oba ──► Room 1 ──► Room 2 ──► Boss Room ──► Oba
 **Combat — Turkish composite bow**
 - Hold to draw, release to fire; damage and arrow speed scale with draw
 - Perfect full-draw bonus, aim zoom and slowed movement while drawing
-- Physical arrows with gravity and swept raycasts (no tunneling); arrows stick into surfaces and enemies
+- Physical arrows with gravity and swept raycasts (no tunneling); arrows stick into surfaces and enemies; piercing support
 - V-shaped bowstring driven by tip anchors
+
+**Enemies** — each type asks for a different answer
+| Enemy | Behavior | Counter |
+|---|---|---|
+| **Chaser** (purple) | Chases, flashes yellow, then strikes | Keep your distance |
+| **Archer** (blue) | Keeps range, flashes orange, fires a slow projectile; repositions when you hide | Use cover, interrupt its wind-up |
+| **Charger** (green) | Flashes red, then dashes in a straight line; armored during wind-up; stunned if it hits a wall | Dodge sideways at the last moment, punish while tired (grey) |
+
+**Boons (buff cards)** — data-driven, picked after each room
+- *Stat boons:* Bozkır Rüzgârı (move speed), Usta Okçu (draw speed), Çelik Temren (damage), İkiz Ok (extra arrows on full draw), Delici Temren (pierce), Kurt Yüreği (max health), Tulpar (dash cooldown), Kımız (heal)
+- *Behavior boons:* Börü Sürüsü (arrows ricochet from kills), Tengri'nin Öfkesi (lightning on full-draw hits), Rüzgâr Oku (instant full draw after a dash), Umay'ın Lütfu (heal on room clear)
 
 **Game feel**
 - Trauma-based camera shake (Perlin noise), FOV kick on dash/sprint, head bob, landing dip
 - Hit stop, red damage flash, low-health pulse, invulnerability frames
-- Telegraphed enemy attacks (wind-up colour) and telegraphed spawns
+- Telegraphed enemy attacks and telegraphed spawns
 
-**Enemies & arena**
-- NavMesh chasers with hit stun, knockback and gib death effect
-- Arena with walls, ramps, a raised platform, pillars, cover and lava hazards (enemies path around lava)
+**Arena**
+- Walls, ramps, a raised platform, pillars, cover and lava hazards (enemies path around lava)
 
 ## Controls
 
@@ -54,6 +64,7 @@ Oba ──► Room 1 ──► Room 2 ──► Boss Room ──► Oba
 | `Left Shift` (tap) | Dash |
 | `Left Shift` (hold, moving forward) | Sprint |
 | `Left Mouse` (hold / release) | Draw / fire bow |
+| `1` `2` `3` | Pick a boon card |
 | `E` | Interact (portal, door, skip return screen) |
 | `T` | Debug: test camera shake |
 
@@ -69,7 +80,8 @@ Oba ──► Room 1 ──► Room 2 ──► Boss Room ──► Oba
 Assets/_Projects/
 ├── Scenes/      ObaScene (build index 0), ArenaScene (1)
 ├── Scripts/     All gameplay code
-├── Prefabs/     Player, Enemy, Arrow, Target
+├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, EnemyProjectile, Arrow, Target
+├── Buffs/       Boon assets (BuffDefinition) and the BuffPool
 ├── Models/      FBX exports from Blender (+ extracted materials)
 └── Materials/   Greybox materials
 ArtSource/       Blender source files (.blend) — not imported by Unity
@@ -81,13 +93,18 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 |---|---|
 | `PlayerMotor` | Movement, jump, dash, sprint, knockback |
 | `PlayerLook` | Yaw / pitch and recoil |
-| `PlayerCameraFX` | FOV, head bob, landing dip |
-| `CameraShake` | Trauma-based shake |
+| `PlayerCameraFX` / `CameraShake` | FOV, head bob, landing dip / trauma-based shake |
 | `PlayerBow` / `BowViewModel` / `Arrow` | Bow logic, bow visuals, arrow ballistics |
 | `PlayerHealth` | Health, i-frames, hit stop, death |
-| `Enemy` | Chase, telegraphed attack, hit reactions, death |
-| `WaveManager` | Waves within a room, room clear, boss victory |
-| `Run` / `SceneFlow` | Run state across scenes, scene loading |
+| `PlayerStats` | Current player values computed from collected boons |
+| `EnemyBase` | Shared enemy behavior: health, hit reactions, scaling, death |
+| `Enemy` / `EnemyArcher` / `EnemyCharger` | Chaser, archer and charger behaviors |
+| `EnemyProjectile` | Archer projectile |
+| `WaveManager` | Waves within a room, enemy mix, room clear, boss victory |
+| `BuffDefinition` / `BuffPool` / `BuffSelection` | Boon data, boon pool, card selection |
+| `BuffEffects` | Behavior boons driven by game events |
+| `GameEvents` | Global event bus (arrow hit, enemy killed, dash, damage, room cleared) |
+| `Run` / `SceneFlow` | Run state across scenes (room, health, boons), scene loading |
 | `PortalTrigger` / `HazardZone` | Interactable portals, damaging areas |
 
 ### Architecture notes
@@ -95,6 +112,10 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - **Single writer rule:** each transform/property is written by exactly one system.
   `Player` (yaw) and `CameraHolder` (pitch + recoil) → `PlayerLook`; `Main Camera` position/FOV → `PlayerCameraFX`; `Main Camera` rotation → `CameraShake`.
   Other systems send *requests* (`AddTrauma`, `AddRecoil`, `SetAimZoom`, `AddKnockback`) instead of writing directly.
+- **Event bus:** gameplay code announces what happened through `GameEvents`; listeners (boon effects, later quests and stats) subscribe without the source knowing about them. Subscribe in `OnEnable`, unsubscribe in `OnDisable`.
+- **Data-driven boons:** boons are `ScriptableObject` assets. Adding a boon means creating an asset, not writing code. New `StatType` values are appended at the end of the enum so existing assets keep their meaning.
+- **Single source of truth for stats:** `PlayerStats.Rebuild()` recomputes every value from the run's boon list instead of incrementally adding to it.
+- **Template Method for enemies:** `EnemyBase` owns the update skeleton (stun, player-on-top, stop decision, color priority); subclasses only fill in `UpdateBehavior`, `TryGetStateColor` and `OnHit`.
 - **Interfaces over concrete types:** weapons hit anything implementing `IDamageable`; all player weapons are tagged with `IPlayerWeapon`.
 - **Run state is static data** (`Run`), so it survives scene loads without a persistent GameObject.
 - **Visuals are separate from logic:** models are children of logic objects, so greybox shapes can be swapped for Blender models without code changes.
@@ -105,15 +126,27 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - Apply scale/rotation (`Ctrl + A`) before editing and before export
 - **The model's front faces Blender −Y** → it faces Unity **+Z** (forward)
 - FBX export: *Selected Objects*, *Mesh* only, *Apply Scalings: FBX All*, *Forward: −Z*, *Up: Y*, *Apply Transform*, *Apply Modifiers*
+- Make sure the object is **selected** before exporting (an empty FBX is only a few KB)
 - Export into `Assets/_Projects/Models/`; extract materials in Unity on first import
 - Never parent a model under a scaled object — use an unscaled empty as the parent
 
+## Design Direction
+
+- **Hades-style structure, FPS combat:** multiple Tamu regions, each with its own enemies and boss; room types such as elite, rest and merchant rooms.
+- **Boons as gifts of the gods** of Turkic mythology (Tengri, Umay, Od Ana, Ülgen…).
+- **A living Oba:** a blacksmith for weapon upgrades, a shaman (kam) with a skill tree, NPCs with side quests tied to goals in Tamu, and rescued souls who settle in Oba and make the village visibly grow.
+- **Death advances the story:** new dialogue and progress after each run.
+
 ## Roadmap
 
-- [ ] Buff / boon cards after each room
-- [ ] Ranged enemy and charger enemy
-- [ ] More arena layouts and a real boss fight
+- [x] Run loop: Oba → rooms → boss → Oba
+- [x] Buff / boon cards after each room
+- [x] Ranged enemy (archer) and charger enemy
+- [x] Behavior-changing boons via an event bus
+- [ ] Boss prototype
+- [ ] Longer runs: more rooms, room types (elite, rest, merchant)
+- [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
+- [ ] Save system and meta-progression currency
+- [ ] Oba systems: blacksmith, skill tree, NPC dialogue, side quests, rescued souls
 - [ ] Weapon selection in Oba (bow, spear, sword)
-- [ ] Meta-progression currency carried back to Oba
-- [ ] Enemy and environment models, Turkic mythology theme (Erlik Han, Tamu)
-- [ ] Proper UI (replace debug `OnGUI`)
+- [ ] Lighting / post-processing pass, then enemy and environment models
