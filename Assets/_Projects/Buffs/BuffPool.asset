@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c15eecfe4bdf54459f93bb88660d8c3, type: 3}
+  m_Name: BuffPool
+  m_EditorClassIdentifier: Assembly-CSharp::BuffPool
+  buffs:
+  - {fileID: 11400000, guid: 4a61f633fe3bff04faa67739c36c43bb, type: 2}
+  - {fileID: 11400000, guid: 6b2119a283477254ea945c585e8d0fd7, type: 2}
+  - {fileID: 11400000, guid: 48a32bb07f59d57448437fb0805ae44d, type: 2}
+  - {fileID: 11400000, guid: a98ba565edaecf940920f1e3633029bf, type: 2}
+  - {fileID: 11400000, guid: 3d6a99c9530fe3142ae211ea45a938d8, type: 2}
+  - {fileID: 11400000, guid: ba09293912af2444ba64a0aa78aeb35b, type: 2}
+  - {fileID: 11400000, guid: 34f7414eb5a11ae449090df38680a40f, type: 2}
+  - {fileID: 11400000, guid: e6470acb3d0f5244aa69b100de6fe5f7, type: 2}
+  - {fileID: 11400000, guid: 70090a036e349414eb773475ca9fb918, type: 2}
+  - {fileID: 11400000, guid: ccb2ede079218044e8cf377d13627a6e, type: 2}
+  - {fileID: 11400000, guid: cf836a81256f371438dd751045c1dde0, type: 2}
+  - {fileID: 11400000, guid: 2190ef0f3b3fa7a46a67b72f25e418ef, type: 2}

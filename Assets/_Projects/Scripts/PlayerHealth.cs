@@ -30,7 +30,16 @@ public class PlayerHealth : MonoBehaviour
     private CameraShake shake;
 
     public int Health => health;
-    public int MaxHealth => maxHealth;
+    // Taban can + buff'lardan gelen bonus
+    public int MaxHealth => maxHealth + (stats != null ? stats.MaxHealthBonus : 0);
+
+    private PlayerStats stats;
+
+    public void Heal(int amount)
+    {
+        if (isDead) return;
+        health = Mathf.Min(health + amount, MaxHealth);
+    }
     public bool IsDead => isDead;
 
     private void Awake()
@@ -39,7 +48,8 @@ public class PlayerHealth : MonoBehaviour
         Time.timeScale = 1f;
 
         // Koşu sürüyorsa önceki odadan kalan canla başla (Hades gibi can taşınır)
-        health = Run.CarriedHealth >= 0 ? Mathf.Min(Run.CarriedHealth, maxHealth) : maxHealth;
+        stats = GetComponent<PlayerStats>();   // PlayerStats Awake'i önce çalıştı (execution order)
+        health = Run.CarriedHealth >= 0 ? Mathf.Min(Run.CarriedHealth, MaxHealth) : MaxHealth;
         motor = GetComponent<PlayerMotor>();
         shake = GetComponentInChildren<CameraShake>();
     }
@@ -49,6 +59,7 @@ public class PlayerHealth : MonoBehaviour
         if (isDead || invulnTimer > 0f) return;
 
         health = Mathf.Max(0, health - damage);
+        GameEvents.RaisePlayerDamaged(damage);
         invulnTimer = invulnTime;
         flashAlpha = hitFlashAlpha;
 
@@ -119,7 +130,7 @@ public class PlayerHealth : MonoBehaviour
 
         // --- Hasar kırmızısı (tüm ekran) ---
         float lowHpPulse = 0f;
-        if (!isDead && health <= maxHealth * 0.3f)   // Can azken hafifçe nabız gibi atsın
+        if (!isDead && health <= MaxHealth * 0.3f)   // Can azken hafifçe nabız gibi atsın
             lowHpPulse = 0.08f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f);
         float a = Mathf.Max(flashAlpha, lowHpPulse);
         if (a > 0f)
@@ -133,11 +144,11 @@ public class PlayerHealth : MonoBehaviour
         float x = 20f, y = Screen.height - 40f;
         GUI.color = new Color(0f, 0f, 0f, 0.6f);
         GUI.DrawTexture(new Rect(x - 2, y - 2, w + 4, h + 4), tex);
-        float fill = (float)health / maxHealth;
+        float fill = (float)health / MaxHealth;
         GUI.color = Color.Lerp(new Color(0.9f, 0.15f, 0.1f), new Color(0.2f, 0.85f, 0.3f), fill);
         GUI.DrawTexture(new Rect(x, y, w * fill, h), tex);
         GUI.color = Color.white;
-        GUI.Label(new Rect(x + 6, y, w, h), $"{health} / {maxHealth}");
+        GUI.Label(new Rect(x + 6, y, w, h), $"{health} / {MaxHealth}");
 
         if (isDead)
         {

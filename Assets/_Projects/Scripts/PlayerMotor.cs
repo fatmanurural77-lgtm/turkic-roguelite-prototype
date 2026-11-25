@@ -34,6 +34,7 @@ public class PlayerMotor : MonoBehaviour
     [SerializeField] private bool showDebug = true;
 
     private CharacterController controller;
+    private PlayerStats stats;   // Buff'lardan gelen çarpanlar (yoksa varsayılan 1)
     private float verticalVelocity;
     private Vector3 horizontalVelocity;
     private float currentSpeed;      // Sadece büyüklük (skaler)
@@ -76,6 +77,7 @@ public class PlayerMotor : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        stats = GetComponent<PlayerStats>();
     }
 
     private void Update()
@@ -91,7 +93,8 @@ public class PlayerMotor : MonoBehaviour
         // --- SPRINT: Shift basılı VE ileri gidiyorsan (geri/yana sprint yok) ---
         bool shiftHeld = kb != null && kb.leftShiftKey.isPressed;
         isSprinting = shiftHeld && input.y > 0.1f;
-        float targetSpeed = (isSprinting ? sprintSpeed : moveSpeed) * SpeedMultiplier;
+        float statSpeed = stats != null ? stats.MoveSpeedMultiplier : 1f;
+        float targetSpeed = (isSprinting ? sprintSpeed : moveSpeed) * SpeedMultiplier * statSpeed;
 
         if (hasInput)
         {
@@ -124,8 +127,9 @@ public class PlayerMotor : MonoBehaviour
             // Tuşa basılıyorsa o yöne, basılmıyorsa baktığın yöne atıl
             dashDirection = hasInput ? moveDir.normalized : transform.forward;
             isDashing = true;
+            GameEvents.RaisePlayerDashed();
             dashTimer = dashDuration;
-            dashCooldownTimer = dashCooldown;
+            dashCooldownTimer = dashCooldown * (stats != null ? stats.DashCooldownMultiplier : 1f);
         }
 
         if (isDashing)
@@ -206,7 +210,7 @@ public class PlayerMotor : MonoBehaviour
     {
         // Yüzey normali yukarı bakıyorsa = bir şeyin ÜSTÜNE basıyoruz
         if (hit.normal.y < 0.3f) return;
-        if (hit.collider.GetComponentInParent<Enemy>() == null) return;
+        if (hit.collider.GetComponentInParent<EnemyBase>() == null) return;
 
         // Sadece not al; asıl karar Update'te, tüm temaslar toplandıktan sonra verilir
         standingOnEnemy = true;

@@ -1,0 +1,49 @@
+using UnityEngine;
+
+// Bir buff'ın VERİSİ. Kod değil, Project panelinde bir dosya (asset) olarak yaşar:
+// Project > sağ tık > Create > Roguelite > Buff
+// C++ benzetmesi: davranışı olmayan, sadece veri taşıyan bir struct'ın diske kaydedilmiş hali.
+[CreateAssetMenu(menuName = "Roguelite/Buff", fileName = "Buff_")]
+public class BuffDefinition : ScriptableObject
+{
+    public enum StatType
+    {
+        MoveSpeed,      // value: oran (0.15 = +%15)
+        DrawSpeed,      // value: oran (0.2 = germe süresi -%20)
+        ArrowDamage,    // value: tam sayı (+1 hasar)
+        ExtraArrows,    // value: tam sayı (tam gerilimde +1 ok)
+        Pierce,         // value: tam sayı (1 düşmanı deler)
+        MaxHealth,      // value: tam sayı (+25 maks. can, aynı miktar iyileşir)
+        DashCooldown,   // value: oran (0.25 = bekleme -%25)
+        Heal,           // value: tam sayı (anında can; kalıcı değil)
+        // --- Davranış buff'ları (SONA eklendi: enum'lar dosyada sayı olarak saklanır,
+        //     araya eklersek mevcut buff dosyalarının türü kayar!) ---
+        BoruRicochet,   // value: kaç düşmana seksin (1)
+        TengriLightning,// value: yıldırım hasarı (3)
+        WindArrow,      // value: 1 (açık/kapalı)
+        UmayBlessing    // value: oda sonu iyileşme (15)
+    }
+
+    [Header("Kart")]
+    public string title = "Yeni Buff";
+    [TextArea(2, 4)] public string description = "Açıklama";
+    public Color color = new Color(0.85f, 0.65f, 0.2f);
+
+    [Header("Etki")]
+    public StatType stat;
+    public float value = 1f;
+    public int maxStacks = 3;   // Bir koşuda en fazla kaç kez alınabilir
+
+    public enum WeaponRequirement { Any, Bow, Spear }
+
+    [Tooltip("Bu buff hangi silahla çıkabilir? (ör. 'İkiz Ok' sadece yayla anlamlı)")]
+    public WeaponRequirement requiredWeapon = WeaponRequirement.Any;
+
+    // C# switch ifadesi: C++'taki switch'in değer döndüren kısa hali
+    public bool AllowedFor(WeaponType weapon) => requiredWeapon switch
+    {
+        WeaponRequirement.Bow   => weapon == WeaponType.Bow,
+        WeaponRequirement.Spear => weapon == WeaponType.Spear,
+        _                       => true
+    };
+}

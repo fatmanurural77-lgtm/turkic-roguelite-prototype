@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Bir "koşu"nun (Oba'dan çıkıştan dönüşe kadar) durumu.
@@ -13,6 +14,22 @@ public static class Run
     public static int RoomIndex { get; private set; }        // 0'dan başlar
     public static int CarriedHealth { get; private set; } = -1; // -1 = tam can ile başla
 
+    // Bu koşuda toplanan buff'lar. Dışarıya salt-okunur açılıyor (C++: const std::vector<T>&)
+    private static readonly List<BuffDefinition> buffs = new List<BuffDefinition>();
+    public static IReadOnlyList<BuffDefinition> Buffs => buffs;
+
+    public static void AddBuff(BuffDefinition buff) => buffs.Add(buff);
+
+    public static int CountOf(BuffDefinition buff)
+    {
+        int n = 0;
+        foreach (BuffDefinition b in buffs) if (b == buff) n++;
+        return n;
+    }
+
+    // Oba'daki sehpadan seçilen silah. Koşu bitince SIFIRLANMAZ: oyuncunun son seçimi hatırlanır.
+    public static WeaponType SelectedWeapon { get; set; } = WeaponType.Bow;
+
     public static int TotalRooms => RoomsBeforeBoss + 1;      // + boss odası
     public static bool IsBossRoom => RoomIndex >= RoomsBeforeBoss;
 
@@ -22,6 +39,7 @@ public static class Run
         IsActive = true;
         RoomIndex = 0;
         CarriedHealth = -1;
+        buffs.Clear();
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
 
@@ -40,6 +58,7 @@ public static class Run
     {
         IsActive = false;
         CarriedHealth = -1;
+        buffs.Clear();
         SceneFlow.GoToOba();
     }
 
@@ -50,6 +69,7 @@ public static class Run
         IsActive = true;
         RoomIndex = 0;
         CarriedHealth = -1;
+        buffs.Clear();
         Debug.Log("Run: Test koşusu başlatıldı (arena doğrudan açıldı).");
     }
 
@@ -68,5 +88,7 @@ public static class Run
         IsActive = false;
         RoomIndex = 0;
         CarriedHealth = -1;
+        buffs.Clear();
+        SelectedWeapon = WeaponType.Bow;
     }
 }

@@ -126,7 +126,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 4.5
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -150,8 +150,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aaefb2e665cf3f046885e436083e4bd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  maxHealth: 4
+  maxHealth: 5
   repathInterval: 0.2
+  scatterSpeed: 4
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashTime: 0.08
   hitStun: 0.12
@@ -159,3 +160,9 @@ MonoBehaviour:
   gibCount: 6
   gibForce: 5
   killTrauma: 0.25
+  gibLifetime: 3
+  attackDamage: 10
+  attackRange: 1.8
+  windupTime: 0.35
+  attackCooldown: 1
+  windupColor: {r: 1, g: 0.85, b: 0.1, a: 1}

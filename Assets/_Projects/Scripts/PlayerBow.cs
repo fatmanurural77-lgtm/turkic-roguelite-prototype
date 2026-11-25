@@ -20,6 +20,9 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     [SerializeField] private int maxDamage = 4;
     [SerializeField] private int perfectBonusDamage = 1;     // Tam gerilimde bırakma ödülü
 
+    [Header("Çoklu Ok (buff)")]
+    [SerializeField] private float extraArrowSpread = 3f;    // Ek oklar arası açı (derece)
+
     [Header("His")]
     [SerializeField] private float maxShotTrauma = 0.15f;
     [SerializeField] private float maxRecoil = 0.6f;         // derece
@@ -28,6 +31,9 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     private CameraShake shake;
     private PlayerLook look;
     private PlayerMotor motor;
+    private PlayerStats stats;
+
+    private float EffectiveDrawTime => drawTime * (stats != null ? stats.DrawTimeMultiplier : 1f);
     private PlayerCameraFX cameraFx;
     private BowViewModel viewModel;
 
@@ -35,8 +41,18 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     private float drawTimer;
     private float nockTimer;
     private float hitMarkerTimer;
+    private float instantDrawTimer;   // Rüzgâr Oku: bu süre içinde germeye başlarsan anında tam gerilir
 
-    public float Draw01 => isDrawing ? drawTimer / drawTime : 0f;
+    public Arrow ArrowPrefab => arrowPrefab;   // Börü Sürüsü sekme oklarını aynı prefab'tan üretir
+
+    // Rüzgâr Oku buff'ı dash'ten sonra çağırır
+    public void GrantInstantDraw(float window)
+    {
+        instantDrawTimer = window;
+        if (isDrawing) drawTimer = EffectiveDrawTime;   // Zaten geriyorsan hemen tamamla
+    }
+
+    public float Draw01 => isDrawing ? drawTimer / EffectiveDrawTime : 0f;
 
     private void Awake()
     {
@@ -45,6 +61,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         viewModel = GetComponentInChildren<BowViewModel>();
         look      = GetComponentInParent<PlayerLook>();
         motor     = GetComponentInParent<PlayerMotor>();
+        stats     = GetComponentInParent<PlayerStats>();
     }
 
     private void Update()
@@ -52,6 +69,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         float dt = Time.deltaTime;
         nockTimer -= dt;
         hitMarkerTimer -= dt;
+        instantDrawTimer -= dt;
 
         Mouse mouse = Mouse.current;
         bool held = mouse != null && mouse.leftButton.isPressed;
@@ -61,11 +79,16 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         {
             isDrawing = true;
             drawTimer = 0f;
+            if (instantDrawTimer > 0f)          // Rüzgâr Oku hazır: anında tam gerilim
+            {
+                drawTimer = EffectiveDrawTime;
+                instantDrawTimer = 0f;
+            }
         }
 
         if (isDrawing)
         {
-            drawTimer = Mathf.Min(drawTimer + dt, drawTime);
+            drawTimer = Mathf.Min(drawTimer + dt, EffectiveDrawTime);
             if (!held) Release();   // Tuş bırakıldı -> ok gitsin
         }
 
@@ -77,17 +100,28 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
 
     private void Release()
     {
-        float d = drawTimer / drawTime;
+        float d = drawTimer / EffectiveDrawTime;
         bool perfect = d >= 1f;
 
         float speed = Mathf.Lerp(minSpeed, maxSpeed, d);
-        int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, d)) + (perfect ? perfectBonusDamage : 0);
+        int bonus = stats != null ? stats.BonusArrowDamage : 0;
+        int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, d)) + (perfect ? perfectBonusDamage : 0) + bonus;
+        int pierce = stats != null ? stats.Pierce : 0;
 
         if (arrowPrefab != null)
         {
-            Arrow arrow = Instantiate(arrowPrefab, transform.position, transform.rotation);
-            // Lambda: C++'taki [this]() { hitMarkerTimer = hitMarkerTime; } ile aynı
-            arrow.Launch(transform.forward * speed, damage, () => hitMarkerTimer = hitMarkerTime);
+            // Ek oklar sadece tam gerilimde: 0, +1, -1, +2, -2 ... şeklinde yelpaze
+            int extra = perfect && stats != null ? stats.ExtraArrows : 0;
+            for (int i = 0; i <= extra; i++)
+            {
+                int side = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);   // 0, 1, -1, 2, -2...
+                Quaternion spread = Quaternion.AngleAxis(side * extraArrowSpread, transform.up);
+                Vector3 dir = spread * transform.forward;
+
+                Arrow arrow = Instantiate(arrowPrefab, transform.position, Quaternion.LookRotation(dir));
+                // Lambda: C++'taki [this]() { hitMarkerTimer = hitMarkerTime; } ile aynı
+                arrow.Launch(dir * speed, damage, pierce, () => hitMarkerTimer = hitMarkerTime, perfect);
+            }
         }
         else
         {
@@ -123,6 +157,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         Color old = GUI.color;
         if (hitMarkerTimer > 0f)  GUI.color = Color.red;
         else if (d >= 1f)         GUI.color = new Color(1f, 0.8f, 0.2f);
+        else if (instantDrawTimer > 0f) GUI.color = new Color(0.5f, 0.9f, 1f);   // Rüzgâr Oku hazır
         else                      GUI.color = Color.white;
 
         Texture2D tex = Texture2D.whiteTexture;

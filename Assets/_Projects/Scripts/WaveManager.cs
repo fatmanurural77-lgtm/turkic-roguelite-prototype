@@ -10,10 +10,18 @@ using UnityEngine.InputSystem;
 // Boss odasıysa: -> Zafer -> Oba
 public class WaveManager : MonoBehaviour
 {
-    public enum WaveState { Intermission, Spawning, Fighting, RoomCleared, Victory }
+    public enum WaveState { Intermission, Spawning, Fighting, ChoosingBuff, RoomCleared, Victory }
 
     [Header("Referanslar")]
-    [SerializeField] private Enemy enemyPrefab;
+    [SerializeField] private EnemyBase enemyPrefab;        // Yakın dövüşçü (kovalayan)
+    [SerializeField] private EnemyBase archerPrefab;       // Uzaktan saldıran (boş bırakılabilir)
+
+    [Header("Düşman Karışımı")]
+    [SerializeField] private int archerFromRoom = 1;       // Okçular kaçıncı odadan itibaren çıksın (0 = ilk oda)
+    [SerializeField, Range(0f, 1f)] private float archerChance = 0.35f;
+    [SerializeField] private EnemyBase chargerPrefab;      // Hücumcu (boş bırakılabilir)
+    [SerializeField] private int chargerFromRoom = 1;
+    [SerializeField, Range(0f, 1f)] private float chargerChance = 0.25f;
     [SerializeField] private Transform spawnPointsRoot;   // Child'ları doğma noktaları
     [SerializeField] private GameObject exitDoor;         // Oda temizlenince açılan kapı (PortalTrigger: NextRoom)
 
@@ -46,7 +54,7 @@ public class WaveManager : MonoBehaviour
     public WaveState State { get; private set; }
 
     private int totalWaves;
-    private readonly List<Enemy> alive = new List<Enemy>();
+    private readonly List<EnemyBase> alive = new List<EnemyBase>();
     private int pendingSpawns;
     private float intermissionTimer;
     private float victoryTimer;
@@ -110,11 +118,21 @@ public class WaveManager : MonoBehaviour
 
         if (!Run.IsBossRoom)
         {
-            // --- 4a) ODA TEMİZLENDİ: kapıyı aç, gerisi oyuncuda ---
+            // --- 4a) ODA TEMİZLENDİ: önce buff seç, sonra kapı açılır ---
+            BuffSelection selection = GetComponent<BuffSelection>();
+            if (selection != null)
+            {
+                State = WaveState.ChoosingBuff;
+                bool chosen = false;
+                selection.Show(() => chosen = true);    // Seçilince lambda bayrağı kaldırır
+                while (!chosen) yield return null;      // O ana kadar bekle
+            }
+
             State = WaveState.RoomCleared;
             if (exitDoor != null) exitDoor.SetActive(true);
             else Debug.LogWarning("WaveManager: Exit Door atanmamış, sonraki odaya geçilemez.", this);
             OnRoomCleared?.Invoke();
+            GameEvents.RaiseRoomCleared();
             yield break;
         }
 
@@ -148,10 +166,26 @@ public class WaveManager : MonoBehaviour
         Destroy(marker);
         pendingSpawns--;
 
-        Enemy e = Instantiate(enemyPrefab, pos + Vector3.up, Quaternion.identity);
         int depth = Run.RoomIndex;
+        EnemyBase prefab = PickEnemyPrefab(depth);
+
+        EnemyBase e = Instantiate(prefab, pos + Vector3.up, Quaternion.identity);
         e.ApplyScaling(1f + healthPerRoom * depth, 1f + speedPerRoom * depth);
         alive.Add(e);
+    }
+
+    // Tek bir zar at, olasılık aralıklarına bak:
+    //   [0 .. okçu) -> okçu,  [okçu .. okçu+hücumcu) -> hücumcu,  geri kalanı -> yakın dövüşçü
+    // Henüz açılmamış türlerin olasılığı 0 sayılır.
+    private EnemyBase PickEnemyPrefab(int depth)
+    {
+        float archerP  = archerPrefab  != null && depth >= archerFromRoom  ? archerChance  : 0f;
+        float chargerP = chargerPrefab != null && depth >= chargerFromRoom ? chargerChance : 0f;
+
+        float roll = UnityEngine.Random.value;
+        if (roll < archerP) return archerPrefab;
+        if (roll < archerP + chargerP) return chargerPrefab;
+        return enemyPrefab;
     }
 
     private bool TryGetSpawnPosition(out Vector3 result)
@@ -193,6 +227,10 @@ public class WaveManager : MonoBehaviour
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), title, big);
                 GUI.Label(new Rect(0, Screen.height * 0.25f + 55, Screen.width, 60),
                           $"Dalga {CurrentWave}: {Mathf.CeilToInt(intermissionTimer)}", big);
+                break;
+
+            case WaveState.ChoosingBuff:
+                GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 60), "ODA TEMİZLENDİ!", big);
                 break;
 
             case WaveState.RoomCleared:

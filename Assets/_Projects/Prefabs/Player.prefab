@@ -355,6 +355,7 @@ MonoBehaviour:
   minDamage: 1
   maxDamage: 4
   perfectBonusDamage: 1
+  extraArrowSpread: 3
   maxShotTrauma: 0.15
   maxRecoil: 0.6
   hitMarkerTime: 0.12
@@ -982,6 +983,8 @@ GameObject:
   - component: {fileID: 3642061394131627134}
   - component: {fileID: 7244170962467183215}
   - component: {fileID: 428461297062309211}
+  - component: {fileID: 5104013730462233264}
+  - component: {fileID: 4005463340984221790}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1151,6 +1154,36 @@ MonoBehaviour:
   flashFadeSpeed: 2.5
   deathSlowMo: 0.25
   returnDelay: 2.5
+--- !u!114 &5104013730462233264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098750207693393736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 458a5c8cc34a8304c9aa23d9fea732d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
+--- !u!114 &4005463340984221790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098750207693393736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72cb493745913c8498c97ed24cc5e2aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuffEffects
+  ricochetRange: 15
+  ricochetSpeed: 40
+  lightningRadius: 3
+  lightningTrauma: 0.25
+  lightningColor: {r: 0.6, g: 0.8, b: 1, a: 1}
+  windWindow: 2
 --- !u!1001 &1053125534514086248
 PrefabInstance:
   m_ObjectHideFlags: 0
