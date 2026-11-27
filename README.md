@@ -39,6 +39,7 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 - 3-hit combo: two quick thrusts and a heavy lunging finisher (double damage, longer reach, longer recovery)
 - Startup / active / recovery phases, like fighting-game frame data; hold the button to keep the combo flowing
 - Thrusts pierce through every enemy in a line and stop at the first wall
+- Throw and recall: hold right mouse to aim, release to throw (double damage). The spear pierces enemies and sticks into the first wall. Press right mouse again to recall it — it flies back through walls, hitting everything on its way. No thrusting while the spear is away.
 
 **Enemies** — each type asks for a different answer
 | Enemy | Behavior | Counter |
@@ -71,6 +72,8 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 | `Left Shift` (hold, moving forward) | Sprint |
 | `Left Mouse` (hold / release) | Bow: draw / fire |
 | `Left Mouse` (press or hold) | Spear: thrust combo |
+| `Right Mouse` (hold / release) | Spear: aim / throw |
+| `Right Mouse` (spear thrown) | Spear: recall |
 | `1` `2` `3` | Pick a boon card |
 | `E` | Interact (weapon rack, portal, door, skip return screen) |
 | `T` | Debug: test camera shake |
@@ -87,7 +90,7 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 Assets/_Projects/
 ├── Scenes/      ObaScene (build index 0), ArenaScene (1)
 ├── Scripts/     All gameplay code
-├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, EnemyProjectile, Arrow, Target
+├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, EnemyProjectile, Arrow, ThrownSpear, Target
 ├── Buffs/       Boon assets (BuffDefinition) and the BuffPool
 ├── Models/      FBX exports from Blender (+ extracted materials)
 └── Materials/   Greybox materials
@@ -102,7 +105,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `PlayerLook` | Yaw / pitch and recoil |
 | `PlayerCameraFX` / `CameraShake` | FOV, head bob, landing dip / trauma-based shake |
 | `PlayerBow` / `BowViewModel` / `Arrow` | Bow logic, bow visuals, arrow ballistics |
-| `PlayerSpear` / `SpearViewModel` | Spear thrust combo, spear visuals |
+| `PlayerSpear` / `SpearViewModel` / `ThrownSpear` | Spear thrust combo and throw, spear visuals, thrown spear flight and recall |
 | `WeaponType` / `WeaponLoadout` / `WeaponPickup` | Weapon list, enabling the selected weapon, weapon racks in Oba |
 | `PlayerHealth` | Health, i-frames, hit stop, death |
 | `PlayerStats` | Current player values computed from collected boons |
@@ -154,7 +157,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Ranged enemy (archer) and charger enemy
 - [x] Behavior-changing boons via an event bus
 - [x] Weapon selection in Oba; spear with a 3-hit combo
-- [ ] Spear throw and recall
+- [x] Spear throw and recall
 - [ ] Spear-specific boons
 - [ ] Boss prototype
 - [ ] Longer runs: more rooms, room types (elite, rest, merchant)

@@ -40,7 +40,15 @@ public class ThrownSpear : MonoBehaviour
         state = State.Flying;
         timer = maxFlightTime;
         transform.rotation = Quaternion.LookRotation(velocity);
+
+        // Mızrağın kendi parçalarında collider kalmışsa (Unity küp/silindire otomatik ekler)
+        // kapat: yoksa uçuş ışını mızrağın KENDİ sapına çarpar ve havada "saplanır".
+        foreach (Collider c in GetComponentsInChildren<Collider>(true))
+            c.enabled = false;
     }
+
+    // Çarpılan collider bu mızrağın bir parçası mı? (Ekstra güvenlik)
+    private bool IsOwnCollider(Collider c) => c.transform.IsChildOf(transform);
 
     public void Recall()
     {
@@ -74,6 +82,7 @@ public class ThrownSpear : MonoBehaviour
 
         foreach (RaycastHit hit in hits)
         {
+            if (IsOwnCollider(hit.collider)) continue;
             if (hit.collider.GetComponentInParent<PlayerHealth>() != null) continue;
 
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
@@ -117,6 +126,7 @@ public class ThrownSpear : MonoBehaviour
                                                   ~0, QueryTriggerInteraction.Ignore);
         foreach (RaycastHit hit in hits)
         {
+            if (IsOwnCollider(hit.collider)) continue;
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
             if (target != null && hitThisPass.Add(target)) Damage(target, hit, returnDamage, dir);
         }

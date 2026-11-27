@@ -385,6 +385,12 @@ MonoBehaviour:
   finisherLunge: 10
   finisherRecoverTime: 0.45
   finisherTrauma: 0.2
+  thrownSpearPrefab: {fileID: 1363263469485340099, guid: 18cc594fa77c2294391879c540d3e14d, type: 3}
+  throwSpeed: 35
+  throwDamageMultiplier: 2
+  recallDamageMultiplier: 1
+  aimZoom: 0.5
+  catchTrauma: 0.08
   lungeSpeed: 4
   hitTrauma: 0.12
   missTrauma: 0.03
