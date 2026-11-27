@@ -28,6 +28,20 @@ public class SpearViewModel : MonoBehaviour
         t = 0f;
     }
 
+    // Mızrak fırlatılınca elden kaybolsun, yakalanınca geri gelsin.
+    // (SetActive yerine renderer'ları kapatıyoruz: objenin açık/kapalı olmasına WeaponLoadout karar veriyor.)
+    public void SetVisible(bool visible)
+    {
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+            r.enabled = visible;
+    }
+
+    // Yakalama anında küçük bir "tok" geri tepme
+    public void OnCatch()
+    {
+        OnThrust(0f, 0.01f, 0.2f, -0.4f);   // Negatif ölçek: ileri değil geriye doğru kısa bir itki
+    }
+
     private void OnDisable()
     {
         // Silah değiştirilirse yarım kalan animasyon bir sonraki sefere taşmasın

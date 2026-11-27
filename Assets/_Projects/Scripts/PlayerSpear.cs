@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // Bir dürtme 3 evreden oluşur: Hazırlık (geri çekil) -> Etki (vuruş anı) -> Toparlanma.
 // Hasar yalnızca "Etki" evresine girildiği an hesaplanır. Dövüş oyunlarındaki
 // startup / active / recovery frame'lerinin aynısı.
+// Sağ tık basılı tut -> nişan al, bırak -> FIRLAT. Mızrak elinde değilken sağ tık -> GERİ ÇAĞIR.
 public class PlayerSpear : MonoBehaviour, IPlayerWeapon
 {
     private enum Phase { Ready, Windup, Active, Recover }
@@ -28,6 +29,14 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     [SerializeField] private float finisherRecoverTime = 0.45f; // Güçlü vuruşun bedeli: daha uzun toparlanma
     [SerializeField] private float finisherTrauma = 0.2f;
 
+    [Header("Fırlatma")]
+    [SerializeField] private ThrownSpear thrownSpearPrefab;
+    [SerializeField] private float throwSpeed = 35f;
+    [SerializeField] private float throwDamageMultiplier = 2f;   // Fırlatma: güçlü ama riskli
+    [SerializeField] private float recallDamageMultiplier = 1f;  // Dönüşte yolundakilere
+    [SerializeField] private float aimZoom = 0.5f;               // Nişan alırken FOV daralması (0..1)
+    [SerializeField] private float catchTrauma = 0.08f;
+
     [Header("His")]
     [SerializeField] private float lungeSpeed = 4f;       // Dürterken öne atılma
     [SerializeField] private float hitTrauma = 0.12f;
@@ -45,6 +54,11 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     private PlayerMotor motor;
     private CameraShake shake;
     private SpearViewModel viewModel;
+    private PlayerCameraFX cameraFx;
+
+    private bool hasSpear = true;       // Mızrak elimizde mi?
+    private bool isAiming;
+    private ThrownSpear thrown;         // Fırlatılmış mızrak (yoksa null)
 
     private void Awake()
     {
@@ -52,6 +66,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         motor     = GetComponentInParent<PlayerMotor>();
         shake     = GetComponentInChildren<CameraShake>(true);
         viewModel = GetComponentInChildren<SpearViewModel>(true);
+        cameraFx  = GetComponentInChildren<PlayerCameraFX>(true);
     }
 
     private void Update()
@@ -60,7 +75,27 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         timer -= dt;
         hitMarkerTimer -= dt;
 
-        bool held = Mouse.current != null && Mouse.current.leftButton.isPressed;
+        Mouse mouse = Mouse.current;
+        bool held = mouse != null && mouse.leftButton.isPressed;
+        bool rightHeld = mouse != null && mouse.rightButton.isPressed;
+        bool rightPressed = mouse != null && mouse.rightButton.wasPressedThisFrame;
+
+        // --- Mızrak elde değil: sadece geri çağırabiliriz ---
+        if (!hasSpear)
+        {
+            if (rightPressed && thrown != null) thrown.Recall();
+            if (cameraFx != null) cameraFx.SetAimZoom(0f);
+            return;
+        }
+
+        // --- Nişan al / fırlat (sadece dürtme yokken) ---
+        if (phase == Phase.Ready)
+        {
+            if (rightHeld) isAiming = true;
+            else if (isAiming) { isAiming = false; Throw(); return; }   // Sağ tık bırakıldı -> fırlat
+        }
+        if (cameraFx != null) cameraFx.SetAimZoom(isAiming ? aimZoom : 0f);
+        if (isAiming) return;   // Nişan alırken dürtme yok
 
         switch (phase)
         {
@@ -94,6 +129,40 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         }
     }
 
+    private int BaseDamage => damage + (stats != null ? stats.BonusArrowDamage : 0);
+
+    private void Throw()
+    {
+        if (thrownSpearPrefab == null)
+        {
+            Debug.LogWarning("PlayerSpear: Thrown Spear Prefab atanmamış!", this);
+            return;
+        }
+
+        Vector3 spawn = transform.position + transform.forward * 0.6f;
+        thrown = Instantiate(thrownSpearPrefab, spawn, Quaternion.LookRotation(transform.forward));
+        thrown.Throw(transform.forward * throwSpeed,
+                     Mathf.RoundToInt(BaseDamage * throwDamageMultiplier),
+                     Mathf.RoundToInt(BaseDamage * recallDamageMultiplier),
+                     transform,              // Dönüşte hedef: CameraHolder (yani elimiz)
+                     OnSpearCaught,          // Yakalanınca çağrılacak (metot da bir delegate olabilir)
+                     () => hitMarkerTimer = hitMarkerTime);
+
+        hasSpear = false;
+        if (viewModel != null) viewModel.SetVisible(false);
+        if (shake != null) shake.AddTrauma(hitTrauma);
+    }
+
+    private void OnSpearCaught()
+    {
+        hasSpear = true;
+        thrown = null;
+        phase = Phase.Ready;
+        comboStep = 0;
+        if (viewModel != null) { viewModel.SetVisible(true); viewModel.OnCatch(); }
+        if (shake != null) shake.AddTrauma(catchTrauma);
+    }
+
     private void StartThrust()
     {
         isFinisher = comboStep == comboLength - 1;
@@ -117,7 +186,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
                                                   ~0, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-        int baseDmg = damage + (stats != null ? stats.BonusArrowDamage : 0);   // "Çelik Temren" mızrağa da işler
+        int baseDmg = BaseDamage;   // "Çelik Temren" mızrağa da işler
         int dmg = isFinisher ? Mathf.RoundToInt(baseDmg * finisherDamageMultiplier) : baseDmg;
         HashSet<IDamageable> alreadyHit = new HashSet<IDamageable>();
         bool hitSomething = false;
@@ -145,6 +214,14 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     {
         phase = Phase.Ready;
         comboStep = 0;
+        isAiming = false;
+        if (cameraFx != null) cameraFx.SetAimZoom(0f);
+
+        // Silah kapanırken havadaki mızrağı temizle ve elimize geri koy
+        if (thrown != null) Destroy(thrown.gameObject);
+        thrown = null;
+        hasSpear = true;
+        if (viewModel != null) viewModel.SetVisible(true);
     }
 
     private void OnGUI()
@@ -161,5 +238,11 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         GUI.DrawTexture(new Rect(cx - gap - len, cy - w / 2, len, w), tex);
         GUI.DrawTexture(new Rect(cx + gap,       cy - w / 2, len, w), tex);
         GUI.color = old;
+
+        if (!hasSpear)
+        {
+            GUIStyle hint = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+            GUI.Label(new Rect(0, cy + 30, Screen.width, 30), "[Sağ Tık] Mızrağı geri çağır", hint);
+        }
     }
 }

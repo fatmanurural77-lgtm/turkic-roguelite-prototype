@@ -12,3 +12,17 @@
 *.suo
 *.tmp
 *.user
+
+# Unity: çökme yedekleri ve bellek profilleri
+/[Aa]ssets/_[Rr]ecovery/
+/[Aa]ssets/_[Rr]ecovery.meta
+[Mm]emory[Cc]aptures/
+*.pidb
+crashlytics-build.properties
+
+# Blender: otomatik yedek dosyaları (Bow.blend1, Arrow.blend2...)
+*.blend[0-9]
+
+# İşletim sistemi çöpleri
+.DS_Store
+Thumbs.db
