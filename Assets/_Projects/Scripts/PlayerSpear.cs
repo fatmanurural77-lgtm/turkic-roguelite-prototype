@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// CameraHolder'a takılır (yay gibi). Sol tık: ileri dürtme.
+// CameraHolder'a takılır (yay gibi). Sol tık: ileri dürtme. 3 vuruşluk kombo:
+// iki hızlı dürtme + üçüncüsü öne atılan güçlü bir hamle (finisher).
 // Bir dürtme 3 evreden oluşur: Hazırlık (geri çekil) -> Etki (vuruş anı) -> Toparlanma.
 // Hasar yalnızca "Etki" evresine girildiği an hesaplanır. Dövüş oyunlarındaki
 // startup / active / recovery frame'lerinin aynısı.
@@ -18,6 +19,15 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     [SerializeField] private float hitRadius = 0.4f;      // Vuruş "kalınlığı" (affedici nişan)
     [SerializeField] private int damage = 3;
 
+    [Header("Kombo")]
+    [SerializeField] private int comboLength = 3;
+    [SerializeField] private float comboWindow = 0.35f;        // Bu süre içinde tekrar basmazsan kombo sıfırlanır
+    [SerializeField] private float finisherDamageMultiplier = 2f;
+    [SerializeField] private float finisherReach = 3.2f;
+    [SerializeField] private float finisherLunge = 10f;        // Son vuruşta öne atılma hızı
+    [SerializeField] private float finisherRecoverTime = 0.45f; // Güçlü vuruşun bedeli: daha uzun toparlanma
+    [SerializeField] private float finisherTrauma = 0.2f;
+
     [Header("His")]
     [SerializeField] private float lungeSpeed = 4f;       // Dürterken öne atılma
     [SerializeField] private float hitTrauma = 0.12f;
@@ -26,6 +36,9 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
 
     private Phase phase = Phase.Ready;
     private float timer;
+    private int comboStep;          // 0, 1, 2 ... (son adım = finisher)
+    private float readyTimer;       // Ready durumunda geçen süre (kombo penceresi için)
+    private bool isFinisher;        // Şu anki dürtme kombonun son vuruşu mu?
     private float hitMarkerTimer;
 
     private PlayerStats stats;
@@ -52,7 +65,9 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         switch (phase)
         {
             case Phase.Ready:
-                if (held) StartThrust();   // Basılı tutarsan arka arkaya dürter
+                readyTimer += dt;
+                if (readyTimer > comboWindow) comboStep = 0;   // Çok bekledin: kombo baştan
+                if (held) StartThrust();   // Basılı tutarsan arka arkaya dürter (kombo kendiliğinden ilerler)
                 break;
 
             case Phase.Windup:
@@ -65,20 +80,27 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
                 break;
 
             case Phase.Active:
-                if (timer <= 0f) { phase = Phase.Recover; timer = recoverTime; }
+                if (timer <= 0f) { phase = Phase.Recover; timer = isFinisher ? finisherRecoverTime : recoverTime; }
                 break;
 
             case Phase.Recover:
-                if (timer <= 0f) phase = Phase.Ready;
+                if (timer <= 0f)
+                {
+                    phase = Phase.Ready;
+                    readyTimer = 0f;
+                    comboStep = (comboStep + 1) % comboLength;   // Sonraki vuruşa geç (sondan sonra başa)
+                }
                 break;
         }
     }
 
     private void StartThrust()
     {
+        isFinisher = comboStep == comboLength - 1;
         phase = Phase.Windup;
         timer = windupTime;
-        if (viewModel != null) viewModel.OnThrust(windupTime, activeTime, recoverTime);
+        float recover = isFinisher ? finisherRecoverTime : recoverTime;
+        if (viewModel != null) viewModel.OnThrust(windupTime, activeTime, recover, isFinisher ? 1.5f : 1f);
     }
 
     private void DoHit()
@@ -87,14 +109,16 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         Vector3 flatForward = transform.forward;
         flatForward.y = 0f;
         if (motor != null && flatForward.sqrMagnitude > 0.001f)
-            motor.AddKnockback(flatForward.normalized * lungeSpeed);
+            motor.AddKnockback(flatForward.normalized * (isFinisher ? finisherLunge : lungeSpeed));
 
         // Mızrak boyunca "kalın" bir ışın: yolundaki TÜM düşmanları deler, ilk duvarda durur
-        RaycastHit[] hits = Physics.SphereCastAll(transform.position, hitRadius, transform.forward, reach,
+        float range = isFinisher ? finisherReach : reach;
+        RaycastHit[] hits = Physics.SphereCastAll(transform.position, hitRadius, transform.forward, range,
                                                   ~0, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-        int dmg = damage + (stats != null ? stats.BonusArrowDamage : 0);   // "Çelik Temren" mızrağa da işler
+        int baseDmg = damage + (stats != null ? stats.BonusArrowDamage : 0);   // "Çelik Temren" mızrağa da işler
+        int dmg = isFinisher ? Mathf.RoundToInt(baseDmg * finisherDamageMultiplier) : baseDmg;
         HashSet<IDamageable> alreadyHit = new HashSet<IDamageable>();
         bool hitSomething = false;
 
@@ -113,12 +137,14 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         }
 
         if (hitSomething) hitMarkerTimer = hitMarkerTime;
-        if (shake != null) shake.AddTrauma(hitSomething ? hitTrauma : missTrauma);
+        float trauma = hitSomething ? (isFinisher ? finisherTrauma : hitTrauma) : missTrauma;
+        if (shake != null) shake.AddTrauma(trauma);
     }
 
     private void OnDisable()
     {
         phase = Phase.Ready;
+        comboStep = 0;
     }
 
     private void OnGUI()

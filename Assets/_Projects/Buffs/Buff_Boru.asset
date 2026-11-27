@@ -19,3 +19,4 @@ MonoBehaviour:
   stat: 8
   value: 1
   maxStacks: 3
+  requiredWeapon: 1

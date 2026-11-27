@@ -11,6 +11,7 @@ public class SpearViewModel : MonoBehaviour
     private Quaternion restRot;
     private float t = -1f;                 // -1 = animasyon yok
     private float windup, active, recover;
+    private float scale = 1f;      // Finisher'da daha uzağa uzan
 
     private void Awake()
     {
@@ -18,8 +19,9 @@ public class SpearViewModel : MonoBehaviour
         restRot = transform.localRotation;
     }
 
-    public void OnThrust(float windupTime, float activeTime, float recoverTime)
+    public void OnThrust(float windupTime, float activeTime, float recoverTime, float distanceScale = 1f)
     {
+        scale = distanceScale;
         windup = windupTime;
         active = activeTime;
         recover = recoverTime;
@@ -61,6 +63,6 @@ public class SpearViewModel : MonoBehaviour
         }
 
         // Mızrağın KENDİ ekseni boyunca ileri-geri (hafif açılı dursa bile ucuna doğru gider)
-        transform.localPosition = restPos + restRot * Vector3.forward * offset;
+        transform.localPosition = restPos + restRot * Vector3.forward * (offset * scale);
     }
 }
