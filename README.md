@@ -1,9 +1,9 @@
 # Turkic Roguelite Prototype
 
 A first-person action roguelite with RPG elements, inspired by Turkic mythology, built in Unity.
-Leave the safe camp (**Oba**), fight through the rooms of the underworld (**Tamu**) with a Turkish composite bow, collect the boons of the gods, face the boss — and return, whether in victory or in death.
+Pick your weapon in the safe camp (**Oba**), fight through the rooms of the underworld (**Tamu**), collect the boons of the gods, face the boss — and return, whether in victory or in death.
 
-> **Status:** Gameplay prototype. Movement, bow combat, three enemy types, buff cards and the run loop are playable. The bow and arrow are modeled in Blender; the rest is still greybox.
+> **Status:** Gameplay prototype. Movement, two weapons (bow and spear), three enemy types, buff cards and the run loop are playable. The bow and arrow are modeled in Blender; the rest is still greybox.
 
 ---
 
@@ -15,7 +15,7 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
           └────────────────────────────┴─────────────────────────────┴── death ──► Oba
 ```
 
-- **Oba** — the hub. Enter the portal to start a run.
+- **Oba** — the hub. Pick a weapon at the weapon racks, then enter the portal to start a run. Your weapon choice is remembered between runs.
 - **Tamu rooms** — a few short waves per room. Clearing a room offers **3 random boons**; picking one opens the exit door.
 - **Health and boons carry between rooms** (Hades-style); both reset when the run ends.
 - **Difficulty scales with depth** — more enemies, more health, more speed, and new enemy types.
@@ -35,6 +35,11 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 - Physical arrows with gravity and swept raycasts (no tunneling); arrows stick into surfaces and enemies; piercing support
 - V-shaped bowstring driven by tip anchors
 
+**Combat — Spear**
+- 3-hit combo: two quick thrusts and a heavy lunging finisher (double damage, longer reach, longer recovery)
+- Startup / active / recovery phases, like fighting-game frame data; hold the button to keep the combo flowing
+- Thrusts pierce through every enemy in a line and stop at the first wall
+
 **Enemies** — each type asks for a different answer
 | Enemy | Behavior | Counter |
 |---|---|---|
@@ -43,8 +48,9 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 | **Charger** (green) | Flashes red, then dashes in a straight line; armored during wind-up; stunned if it hits a wall | Dodge sideways at the last moment, punish while tired (grey) |
 
 **Boons (buff cards)** — data-driven, picked after each room
-- *Stat boons:* Bozkır Rüzgârı (move speed), Usta Okçu (draw speed), Çelik Temren (damage), İkiz Ok (extra arrows on full draw), Delici Temren (pierce), Kurt Yüreği (max health), Tulpar (dash cooldown), Kımız (heal)
+- *Stat boons:* Bozkır Rüzgârı (move speed), Usta Okçu (draw speed), Çelik Temren (damage, bow and spear), İkiz Ok (extra arrows on full draw), Delici Temren (pierce), Kurt Yüreği (max health), Tulpar (dash cooldown), Kımız (heal)
 - *Behavior boons:* Börü Sürüsü (arrows ricochet from kills), Tengri'nin Öfkesi (lightning on full-draw hits), Rüzgâr Oku (instant full draw after a dash), Umay'ın Lütfu (heal on room clear)
+- Boons can be weapon-specific: bow-only boons never show up while you carry the spear
 
 **Game feel**
 - Trauma-based camera shake (Perlin noise), FOV kick on dash/sprint, head bob, landing dip
@@ -63,9 +69,10 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 | `Space` | Jump |
 | `Left Shift` (tap) | Dash |
 | `Left Shift` (hold, moving forward) | Sprint |
-| `Left Mouse` (hold / release) | Draw / fire bow |
+| `Left Mouse` (hold / release) | Bow: draw / fire |
+| `Left Mouse` (press or hold) | Spear: thrust combo |
 | `1` `2` `3` | Pick a boon card |
-| `E` | Interact (portal, door, skip return screen) |
+| `E` | Interact (weapon rack, portal, door, skip return screen) |
 | `T` | Debug: test camera shake |
 
 ## Tech
@@ -95,6 +102,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `PlayerLook` | Yaw / pitch and recoil |
 | `PlayerCameraFX` / `CameraShake` | FOV, head bob, landing dip / trauma-based shake |
 | `PlayerBow` / `BowViewModel` / `Arrow` | Bow logic, bow visuals, arrow ballistics |
+| `PlayerSpear` / `SpearViewModel` | Spear thrust combo, spear visuals |
+| `WeaponType` / `WeaponLoadout` / `WeaponPickup` | Weapon list, enabling the selected weapon, weapon racks in Oba |
 | `PlayerHealth` | Health, i-frames, hit stop, death |
 | `PlayerStats` | Current player values computed from collected boons |
 | `EnemyBase` | Shared enemy behavior: health, hit reactions, scaling, death |
@@ -104,7 +113,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `BuffDefinition` / `BuffPool` / `BuffSelection` | Boon data, boon pool, card selection |
 | `BuffEffects` | Behavior boons driven by game events |
 | `GameEvents` | Global event bus (arrow hit, enemy killed, dash, damage, room cleared) |
-| `Run` / `SceneFlow` | Run state across scenes (room, health, boons), scene loading |
+| `Run` / `SceneFlow` | Run state across scenes (room, health, boons, selected weapon), scene loading |
 | `PortalTrigger` / `HazardZone` | Interactable portals, damaging areas |
 
 ### Architecture notes
@@ -117,6 +126,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - **Single source of truth for stats:** `PlayerStats.Rebuild()` recomputes every value from the run's boon list instead of incrementally adding to it.
 - **Template Method for enemies:** `EnemyBase` owns the update skeleton (stun, player-on-top, stop decision, color priority); subclasses only fill in `UpdateBehavior`, `TryGetStateColor` and `OnHit`.
 - **Interfaces over concrete types:** weapons hit anything implementing `IDamageable`; all player weapons are tagged with `IPlayerWeapon`.
+- **All weapons live on the Player, one is enabled:** `WeaponLoadout` switches the selected weapon's logic and visuals on and the others off, so switching is instant and allocates nothing. New `WeaponType` values are appended at the end of the enum.
 - **Run state is static data** (`Run`), so it survives scene loads without a persistent GameObject.
 - **Visuals are separate from logic:** models are children of logic objects, so greybox shapes can be swapped for Blender models without code changes.
 
@@ -143,10 +153,13 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Buff / boon cards after each room
 - [x] Ranged enemy (archer) and charger enemy
 - [x] Behavior-changing boons via an event bus
+- [x] Weapon selection in Oba; spear with a 3-hit combo
+- [ ] Spear throw and recall
+- [ ] Spear-specific boons
 - [ ] Boss prototype
 - [ ] Longer runs: more rooms, room types (elite, rest, merchant)
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [ ] Save system and meta-progression currency
 - [ ] Oba systems: blacksmith, skill tree, NPC dialogue, side quests, rescued souls
-- [ ] Weapon selection in Oba (bow, spear, sword)
+- [ ] More weapons: sword, shield (parry)
 - [ ] Lighting / post-processing pass, then enemy and environment models
