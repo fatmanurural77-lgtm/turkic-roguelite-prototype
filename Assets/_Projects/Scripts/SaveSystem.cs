@@ -15,6 +15,17 @@ public class SaveData
     public int victories;
     public RunResult lastRunResult;  // Oba'ya dönerken "ne olmuştu?" (hikâye buna göre konuşur)
     public List<string> seenBeats = new List<string>();   // Bir kez oynatılan hikâye sahneleri
+
+    public int kut;                                        // Harcanmamış kut (ölünce kaybolmaz)
+    public List<UpgradeLevel> upgrades = new List<UpgradeLevel>();   // Sunaktan alınan kalıcı güçlendirmeler
+}
+
+// JsonUtility Dictionary kaydedemiyor, o yüzden (id, seviye) çiftlerinden bir liste tutuyoruz
+[Serializable]
+public class UpgradeLevel
+{
+    public string id;
+    public int level;
 }
 
 public enum RunResult { None, Death, Victory }
@@ -61,6 +72,21 @@ public static class SaveSystem
         else Data.deaths++;
         Data.lastRunResult = victory ? RunResult.Victory : RunResult.Death;
         Save();
+    }
+
+    public static int GetUpgradeLevel(string id)
+    {
+        if (Data.upgrades == null) return 0;
+        foreach (UpgradeLevel u in Data.upgrades) if (u.id == id) return u.level;
+        return 0;
+    }
+
+    public static void SetUpgradeLevel(string id, int level)
+    {
+        if (Data.upgrades == null) Data.upgrades = new List<UpgradeLevel>();
+        foreach (UpgradeLevel u in Data.upgrades)
+            if (u.id == id) { u.level = level; return; }
+        Data.upgrades.Add(new UpgradeLevel { id = id, level = level });
     }
 
     public static bool HasSeen(string id) => Data.seenBeats.Contains(id);

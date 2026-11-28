@@ -1253,6 +1253,7 @@ GameObject:
   - component: {fileID: 4119937633726516397}
   - component: {fileID: 7359306707959694058}
   - component: {fileID: 3026351220113637279}
+  - component: {fileID: 2614633744888361238}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1422,6 +1423,8 @@ MonoBehaviour:
   flashFadeSpeed: 2.5
   deathSlowMo: 0.25
   returnDelay: 4.5
+  reviveHealthPercent: 0.4
+  reviveInvulnTime: 2
 --- !u!114 &5104013730462233264
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1494,6 +1497,21 @@ MonoBehaviour:
   startDelay: 0.8
   charsPerSecond: 45
   extraReadTime: 1.6
+--- !u!114 &2614633744888361238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098750207693393736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6935c489824c4b344811eb059effbac6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KutWallet
+  perKill: 1
+  perRoomClear: 5
+  perBoss: 25
 --- !u!1001 &1053125534514086248
 PrefabInstance:
   m_ObjectHideFlags: 0

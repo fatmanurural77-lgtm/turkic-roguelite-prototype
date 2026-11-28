@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -21,6 +22,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     [SerializeField] private float hitStun = 0.12f;
     [SerializeField] private float knockbackDistance = 0.25f;
 
+    [Header("Gözler (karanlıkta parlar)")]
+    [SerializeField] private bool glowingEyes = true;
+
     [Header("Ölüm")]
     [SerializeField] private int gibCount = 6;
     [SerializeField] private float gibForce = 5f;
@@ -43,6 +47,68 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     private bool isDead;
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
+    // Aynı renkteki gözler aynı materyali paylaşsın (12 düşman = 12 kopya materyal olmasın)
+    private static readonly Dictionary<Color, Material> eyeMaterials = new Dictionary<Color, Material>();
+    private static Material eyeTemplate;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEyeCache()
+    {
+        eyeMaterials.Clear();
+        eyeTemplate = null;
+    }
+
+    // Modelin ön-üst kısmına iki küçük parlayan küre koy. Model boyutundan hesaplanır:
+    // kapsül de olsa ileride Blender modeli de olsa, boss da olsa oranlar korunur.
+    private void CreateEyes()
+    {
+        Bounds b = rend.bounds;                                  // Modelin dünyadaki kutusu
+        float radius = Mathf.Min(b.extents.x, b.extents.z);      // Gövdenin yarıçapı
+        float size = radius * 0.24f;
+        Vector3 front = b.center + Vector3.up * (b.size.y * 0.28f) + transform.forward * (radius * 0.9f);
+
+        Material mat = GetEyeMaterial(EyeColor);
+        for (int side = -1; side <= 1; side += 2)                // -1 = sol göz, +1 = sağ göz
+        {
+            GameObject eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            eye.name = "Eye";
+            Destroy(eye.GetComponent<Collider>());               // Oklar gözlere takılmasın
+            Renderer r = eye.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            eye.transform.position = front + transform.right * (side * radius * 0.35f);
+            eye.transform.SetParent(transform, true);            // true = dünyadaki yerini koru
+            // Ebeveyn ölçekliyse göz de ölçeklenmesin diye dünya boyutuna göre ayarla
+            Vector3 s = transform.lossyScale;
+            eye.transform.localScale = new Vector3(size / s.x, size / s.y, size / s.z);
+        }
+    }
+
+    private static Material GetEyeMaterial(Color color)
+    {
+        if (eyeMaterials.TryGetValue(color, out Material cached)) return cached;
+
+        if (eyeTemplate == null)
+        {
+            // Assets/_Projects/Resources/M_EnemyEye (Emission açık). Build'de parlamanın çalışması için gerekli.
+            eyeTemplate = Resources.Load<Material>("M_EnemyEye");
+            if (eyeTemplate == null)
+            {
+                Debug.LogWarning("M_EnemyEye bulunamadı (Resources klasörü). Editörde çalışır ama build'de gözler parlamayabilir.");
+                eyeTemplate = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            }
+        }
+
+        Material m = new Material(eyeTemplate);
+        m.SetColor(BaseColorId, color);
+        m.EnableKeyword("_EMISSION");
+        m.SetColor(EmissionColorId, color * 4f);
+        eyeMaterials[color] = m;
+        return m;
+    }
 
     public bool IsDead => isDead;
     public int CurrentHealth => health;
@@ -60,6 +126,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         rend = GetComponentInChildren<Renderer>();   // Child'da: ileride Blender modeli child olacak
         baseColor = rend.material.GetColor(BaseColorId);
         currentColor = baseColor;
+        if (glowingEyes) CreateEyes();
         health = maxHealth;
         MaxHealth = maxHealth;
 
@@ -99,6 +166,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     }
 
     // --- Alt sınıfların dolduracağı "boşluklar" ---
+
+    // Türün göz rengi. Varsayılan: Körmös kızılı. Okçu, hücumcu ve boss kendi rengini verir.
+    protected virtual Color EyeColor => new Color(1f, 0.12f, 0.05f);
 
     // Türe özel davranış. Dönüş değeri: bu frame durmak istiyor mu?
     protected abstract bool UpdateBehavior(float dt);   // C++: virtual bool UpdateBehavior(float) = 0;

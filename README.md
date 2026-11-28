@@ -10,14 +10,16 @@ Pick your weapon in the safe camp (**Oba**), fight through the rooms of the unde
 ## Core Loop
 
 ```
-Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a boon] ──► Boss Room ──► Oba
+Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──► Room 9: Temir Han ──► Oba
+           [a boon after every room]      [small heal on each new floor and before the boss]
  (hub)    │                            │                             │
           └────────────────────────────┴─────────────────────────────┴── death ──► Oba
 ```
 
 - **Oba** — the hub. Pick a weapon at the weapon racks, then enter the portal to start a run. Your weapon choice is remembered between runs.
 - **Tamu rooms** — a few short waves per room. Clearing a room offers **3 random boons**; picking one opens the exit door.
-- **Health and boons carry between rooms** (Hades-style); both reset when the run ends.
+- **Kül Bozkırı, the first region, has 9 rooms** across two floors: 8 combat rooms and the boss. Enemies get a little tougher in every room.
+- **Health and boons carry between rooms** (Hades-style); both reset when the run ends. Reaching a new floor (and the boss) restores 30% health.
 - **Difficulty scales with depth** — more enemies, more health, more speed, and new enemy types.
 - **Death or victory** returns you to Oba.
 
@@ -68,10 +70,19 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 
 **Arena**
 - Walls, ramps, a raised platform, pillars, cover and lava hazards (enemies path around lava)
+- Enemies have glowing eyes so they stay readable in the dark: red Körmös, pale green Yek Okçu, orange Kara Buğa, molten yellow Temir Han
+- Cave atmosphere: no sky, the void and fog share one dark red color; light comes from glowing lava and a soft light around the player
+- Each region keeps one visual identity, but gets darker and more threatening the deeper you go: light turns red and dims, fog thickens, lava burns brighter (`RoomAtmosphere`)
+- Arena pools per floor: 1st floor uses smaller arenas, 2nd floor larger and more dangerous ones
+
+**Meta-progression (kut)**
+- Earn kut from kills (+1), room clears (+5) and the boss (+25); kut is kept when you die
+- Spend it at the Kut Altar in Oba on permanent upgrades: Ata Ruhu (max health), Demirci Ocağı (damage), Tulpar Nalı (dash cooldown), Umay'ın Kucağı (heal on room clear), Davulun Yankısı (survive one death per run)
 
 **Story**
 - Subtitle-style dialogue with a typewriter effect: an intro in Oba, lines when you return after a death or a victory, and Erlik Han speaking at the moment you die
 - Conditional lines: the game picks the highest-priority scene that matches your death and victory counts; special moments (first death, first win, tenth death) play once
+- Talkable NPCs in Oba: Akbaş Kam, Bolat Usta, Ulukay and Kutlu. A **!** above an NPC means they have something new to say; story lines unlock with deaths and victories, and everyday chatter fills the gaps
 - Save file (`save.json`) keeps runs, deaths, victories and which scenes you have already seen
 
 ## Controls
@@ -88,8 +99,9 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 | `Right Mouse` (hold / release) | Spear: aim / throw |
 | `Right Mouse` (spear thrown) | Spear: recall |
 | `1` `2` `3` | Pick a boon card |
+| `1` – `5` (at the Kut Altar) | Buy a permanent upgrade |
 | `Esc` | Pause menu (controls, mouse sensitivity, abandon run, quit) |
-| `E` | Interact (weapon rack, portal, door, skip return screen) |
+| `E` | Interact (weapon rack, portal, door, talk to NPC, skip return screen) |
 | `F` | Dialogue: show full line / next line |
 | `T` | Debug: test camera shake |
 
@@ -130,8 +142,11 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
 | `BossGuardian` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
 | `PauseMenu` | Pause, controls, mouse sensitivity (saved), quit |
-| `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes |
+| `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes, kut, upgrade levels |
+| `RoomAtmosphere` | Cave look (no sky, lava lights, player light) that darkens with run depth |
+| `KutWallet` / `KutAltar` / `MetaUpgrades` | Earning kut, the upgrade altar in Oba, upgrade table |
 | `StoryDatabase` / `NarrativeDirector` | Story scenes with conditions and priorities (asset), choosing and showing them as subtitles |
+| `NpcTalk` | Talkable NPC in Oba: name label, "!" for new story, faces the player |
 | `BuffDefinition` / `BuffPool` / `BuffSelection` | Boon data, boon pool, card selection |
 | `BuffEffects` | Behavior boons driven by game events |
 | `GameEvents` | Global event bus (arrow hit, enemy killed, dash, damage, room cleared, player died) |
@@ -145,7 +160,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
   Other systems send *requests* (`AddTrauma`, `AddRecoil`, `SetAimZoom`, `AddKnockback`) instead of writing directly.
 - **Event bus:** gameplay code announces what happened through `GameEvents`; listeners (boon effects, later quests and stats) subscribe without the source knowing about them. Subscribe in `OnEnable`, unsubscribe in `OnDisable`.
 - **Data-driven boons:** boons are `ScriptableObject` assets. Adding a boon means creating an asset, not writing code. New `StatType` values are appended at the end of the enum so existing assets keep their meaning.
-- **Single source of truth for stats:** `PlayerStats.Rebuild()` recomputes every value from the run's boon list instead of incrementally adding to it.
+- **Single source of truth for stats:** `PlayerStats.Rebuild()` recomputes every value from permanent upgrades plus the run's boon list instead of incrementally adding to it.
 - **Template Method for enemies:** `EnemyBase` owns the update skeleton (stun, player-on-top, stop decision, color priority); subclasses only fill in `UpdateBehavior`, `TryGetStateColor`, `OnHit` and optionally `CanTakeDamage`.
 - **Coroutine boss brain:** the boss's whole AI is one readable loop (chase → choose → attack → maybe enrage); each attack is its own coroutine.
 - **Pause:** `Time.timeScale = 0` freezes game time, but `Update` still runs, so every input reader checks `PauseMenu.IsPaused` first.
@@ -185,10 +200,12 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Boss prototype (Temir Han: three attacks, two phases)
 - [x] Pause menu
 - [ ] Temir Han polish: weak point on its back (bellows), lava growth in phase 2
-- [ ] Longer runs: more rooms, room types (elite, rest, merchant)
+- [x] Longer runs: 9 rooms in Kül Bozkırı, two floors, gentler difficulty curve
+- [ ] More arena layouts and room types (elite, rest, merchant, soul rooms)
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)
-- [ ] Meta-progression currency (kut) and Oba upgrades
+- [x] Meta-progression currency (kut) and the Kut Altar
+- [ ] More Oba systems: blacksmith weapon upgrades, side quests, rescued souls
 - [ ] Oba systems: blacksmith, skill tree, NPC dialogue, side quests, rescued souls
 - [ ] More weapons: sword, shield (parry)
 - [ ] Lighting / post-processing pass, then enemy and environment models

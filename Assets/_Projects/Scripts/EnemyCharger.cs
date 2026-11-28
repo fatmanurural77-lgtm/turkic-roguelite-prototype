@@ -150,6 +150,9 @@ public class EnemyCharger : EnemyBase
         return true;
     }
 
+    // Kara Buğa: kor gibi turuncu gözler
+    protected override Color EyeColor => new Color(1f, 0.5f, 0.05f);
+
     protected override bool TryGetStateColor(out Color color)
     {
         switch (state)

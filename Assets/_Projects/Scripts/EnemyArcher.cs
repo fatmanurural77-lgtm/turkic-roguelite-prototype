@@ -127,6 +127,9 @@ public class EnemyArcher : EnemyBase
         p.Launch(dir * projectileSpeed, projectileDamage);
     }
 
+    // Yek Okçu: soluk, hastalıklı yeşil gözler
+    protected override Color EyeColor => new Color(0.55f, 1f, 0.45f);
+
     protected override bool TryGetStateColor(out Color color)
     {
         color = windupColor;

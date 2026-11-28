@@ -19,6 +19,7 @@ public class PlayerStats : MonoBehaviour
     public int LightningDamage  { get; private set; }
     public int WindArrow        { get; private set; }
     public int RoomClearHeal    { get; private set; }
+    public int Revives          { get; private set; }   // Koşu başına kaç kez ölümden dönebilir
 
     private void Awake()
     {
@@ -40,7 +41,16 @@ public class PlayerStats : MonoBehaviour
         LightningDamage = 0;
         WindArrow = 0;
         RoomClearHeal = 0;
+        Revives = 0;
 
+        // Önce kalıcı (kut) güçlendirmeler: her koşuda baştan gelir
+        MaxHealthBonus += 10 * MetaUpgrades.LevelOf(MetaUpgradeType.MaxHealth);
+        BonusArrowDamage += MetaUpgrades.LevelOf(MetaUpgradeType.Damage);
+        DashCooldownMultiplier *= Mathf.Pow(0.9f, MetaUpgrades.LevelOf(MetaUpgradeType.DashCooldown));
+        RoomClearHeal += 5 * MetaUpgrades.LevelOf(MetaUpgradeType.RoomHeal);
+        Revives += MetaUpgrades.LevelOf(MetaUpgradeType.Revive);
+
+        // Sonra bu koşunun buff'ları
         foreach (BuffDefinition b in Run.Buffs)
         {
             if (b == null) continue;

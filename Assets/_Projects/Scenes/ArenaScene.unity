@@ -454,12 +454,13 @@ MonoBehaviour:
   bossIntroTime: 3
   baseEnemyCount: 3
   enemiesPerWave: 2
-  enemiesPerRoom: 2
+  enemiesPerDepth: 1
   baseSpawnInterval: 1.2
   minSpawnInterval: 0.3
   maxAlive: 12
-  healthPerRoom: 0.6
-  speedPerRoom: 0.12
+  healthPerDepth: 0.15
+  speedPerDepth: 0.04
+  floorHealPercent: 0.3
   intermissionTime: 3
   spawnTelegraph: 0.6
   minSpawnDistance: 6
@@ -1504,6 +1505,69 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1140145923}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &801693864
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 801693866}
+  - component: {fileID: 801693865}
+  m_Layer: 0
+  m_Name: Atmosphere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &801693865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801693864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d5c53e60b16f147bb2379b687f62a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomAtmosphere
+  caveMode: 1
+  shallowVoid: {r: 0.07, g: 0.035, b: 0.03, a: 1}
+  deepVoid: {r: 0.035, g: 0.005, b: 0, a: 1}
+  sun: {fileID: 0}
+  deepLightColor: {r: 1, g: 0.42, b: 0.28, a: 1}
+  shallowIntensityFactor: 0.8
+  deepIntensityFactor: 0.15
+  shallowAmbient: {r: 0.45, g: 0.4, b: 0.38, a: 1}
+  deepAmbient: {r: 0.14901961, g: 0.1, b: 0.08, a: 1}
+  shallowFogDensity: 0.004
+  deepFogDensity: 0.028
+  lightUpLava: 1
+  lavaColor: {r: 1, g: 0.38, b: 0.08, a: 1}
+  lavaLightIntensity: 3
+  lavaGlow: 2.5
+  playerLight: 1
+  playerLightRange: 14
+  playerLightIntensity: 1.5
+  previewDepth: -1
+--- !u!4 &801693866
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801693864}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &813783913
 GameObject:
@@ -2803,3 +2867,4 @@ SceneRoots:
   - {fileID: 2027642817}
   - {fileID: 4346498872739960058}
   - {fileID: 188552237}
+  - {fileID: 801693866}

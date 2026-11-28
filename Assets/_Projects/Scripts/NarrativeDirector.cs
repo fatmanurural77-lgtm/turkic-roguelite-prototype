@@ -63,15 +63,33 @@ public class NarrativeDirector : MonoBehaviour
         Play(StoryDatabase.Trigger.OnDeath, d.deaths + 1, d.victories, d.totalRuns + 1);
     }
 
-    private void Play(StoryDatabase.Trigger trigger, int deaths, int victories, int runs)
+    // --- NPC'ler (NpcTalk) bunları kullanır ---
+    public bool IsPlaying => current != null;
+
+    public bool HasNewTalk(string npc)
     {
-        StoryDatabase.Beat beat = database.Pick(trigger, deaths, victories, runs);
-        if (beat == null) return;
+        if (database == null) return false;
+        SaveData d = SaveSystem.Data;
+        return database.HasNew(npc, d.deaths, d.victories, d.totalRuns);
+    }
+
+    public bool Talk(string npc)
+    {
+        if (database == null || IsPlaying) return false;
+        SaveData d = SaveSystem.Data;
+        return Play(StoryDatabase.Trigger.Talk, d.deaths, d.victories, d.totalRuns, npc);
+    }
+
+    private bool Play(StoryDatabase.Trigger trigger, int deaths, int victories, int runs, string npc = null)
+    {
+        StoryDatabase.Beat beat = database.Pick(trigger, deaths, victories, runs, npc);
+        if (beat == null) return false;
         if (beat.playOnce) SaveSystem.MarkSeen(beat.id);
 
         queue.Clear();
         foreach (StoryDatabase.Line l in beat.lines) queue.Enqueue(l);
         NextLine();
+        return true;
     }
 
     private void NextLine()

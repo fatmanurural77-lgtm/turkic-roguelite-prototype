@@ -71,6 +71,8 @@ public class PlayerHealth : MonoBehaviour
         if (motor != null && away.sqrMagnitude > 0.0001f)
             motor.AddKnockback(away.normalized * knockbackSpeed);
 
+        if (health <= 0 && TryRevive()) return;   // Davulun Yankısı: ölüm yerine geri dön
+
         if (health <= 0)
         {
             Die();
@@ -96,6 +98,7 @@ public class PlayerHealth : MonoBehaviour
         }
 
         invulnTimer -= Time.deltaTime;
+        reviveMessageTimer -= realDt;
         flashAlpha = Mathf.MoveTowards(flashAlpha, 0f, flashFadeSpeed * realDt);
 
         if (isDead && !PauseMenu.IsPaused)   // Menü açıkken Oba'ya dönüş sayacı durur
@@ -108,6 +111,28 @@ public class PlayerHealth : MonoBehaviour
                 Run.Defeat();
             }
         }
+    }
+
+    [Header("Davulun Yankısı (kut güçlendirmesi)")]
+    [SerializeField] private float reviveHealthPercent = 0.4f;
+    [SerializeField] private float reviveInvulnTime = 2f;
+    private float reviveMessageTimer;
+
+    // Kut sunağından "Davulun Yankısı" alındıysa, koşu başına bir kez ölüm yerine ayağa kalk
+    private bool TryRevive()
+    {
+        if (stats == null || Run.RevivesUsed >= stats.Revives) return false;
+
+        Run.RevivesUsed++;
+        health = Mathf.CeilToInt(MaxHealth * reviveHealthPercent);
+        invulnTimer = reviveInvulnTime;
+        flashAlpha = 0f;
+        reviveMessageTimer = 2.5f;
+        if (shake != null) shake.AddTrauma(0.8f);
+
+        Time.timeScale = 0f;      // Uzun bir donma: "bir şey oldu" hissi
+        hitStopTimer = 0.35f;
+        return true;
     }
 
     private void Die()
@@ -158,6 +183,15 @@ public class PlayerHealth : MonoBehaviour
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "ÖLDÜN", style);
             GUIStyle small = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
             GUI.Label(new Rect(0, Screen.height * 0.5f + 40, Screen.width, 30), "Oba'ya dönülüyor...  [E]", small);
+            if (Run.KutEarned > 0)
+                GUI.Label(new Rect(0, Screen.height * 0.5f + 75, Screen.width, 30), $"Kazanılan kut: +{Run.KutEarned}", small);
+        }
+
+        if (reviveMessageTimer > 0f && !isDead)
+        {
+            GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 34, alignment = TextAnchor.MiddleCenter };
+            style.normal.textColor = new Color(0.85f, 0.75f, 0.55f);
+            GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 50), "Davul çaldı. Kut'un seni geri çekti.", style);
         }
 
         GUI.color = old;

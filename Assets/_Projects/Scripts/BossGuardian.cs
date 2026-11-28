@@ -310,6 +310,9 @@ public class BossGuardian : EnemyBase
             pendingPhase2 = true;
     }
 
+    // Temir Han: erimiş demir gibi sarı gözler
+    protected override Color EyeColor => new Color(1f, 0.8f, 0.25f);
+
     protected override bool TryGetStateColor(out Color color)
     {
         if (telegraphing) { color = telegraphColor; return true; }

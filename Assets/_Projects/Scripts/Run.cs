@@ -7,12 +7,16 @@ using UnityEngine;
 public static class Run
 {
     // --- Koşu ayarları (ileride ScriptableObject'e taşınacak) ---
-    public const int RoomsBeforeBoss = 2;
+    public const int RoomsBeforeBoss = 8;      // 8 oda + boss odası = 9 oda
+    public const int RoomsPerFloor = 4;        // Her 4 odada bir yeni kat (Kül Bozkırı = 1. ve 2. kat)
+    public const string RegionTitle = "KÜL BOZKIRI";
 
     // --- Durum ---
     public static bool IsActive { get; private set; }
     public static int RoomIndex { get; private set; }        // 0'dan başlar
     public static int CarriedHealth { get; private set; } = -1; // -1 = tam can ile başla
+    public static int RevivesUsed { get; set; }   // Davulun Yankısı bu koşuda kaç kez kullanıldı
+    public static int KutEarned { get; set; }     // Bu koşuda kazanılan kut (Oba'da da gösterilir)
 
     // Bu koşuda toplanan buff'lar. Dışarıya salt-okunur açılıyor (C++: const std::vector<T>&)
     private static readonly List<BuffDefinition> buffs = new List<BuffDefinition>();
@@ -32,6 +36,15 @@ public static class Run
 
     public static int TotalRooms => RoomsBeforeBoss + 1;      // + boss odası
     public static bool IsBossRoom => RoomIndex >= RoomsBeforeBoss;
+    // 0 = ilk oda, 1 = boss odası. Atmosfer (ışık, sis) bununla koyulaşır.
+    public static float Depth01 => TotalRooms <= 1 ? 1f : Mathf.Clamp01(RoomIndex / (float)(TotalRooms - 1));
+
+    // Oda 1-4 -> 1. kat, oda 5-9 -> 2. kat (boss da 2. katta)
+    public static int Floor => Mathf.Min(RoomIndex / RoomsPerFloor, 1) + 1;
+    // Yeni bir kata (ya da boss'a) ilk adım: burada küçük bir iyileşme verilir
+    public static bool IsFloorStart => RoomIndex > 0 && RoomIndex % RoomsPerFloor == 0;
+
+    private static string lastRoomScene;   // Aynı arena arka arkaya gelmesin
 
     // Oba portalından çağrılır
     public static void Begin()
@@ -39,6 +52,8 @@ public static class Run
         IsActive = true;
         RoomIndex = 0;
         CarriedHealth = -1;
+        RevivesUsed = 0;
+        KutEarned = 0;
         buffs.Clear();
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
@@ -70,6 +85,8 @@ public static class Run
         IsActive = true;
         RoomIndex = 0;
         CarriedHealth = -1;
+        RevivesUsed = 0;
+        KutEarned = 0;
         buffs.Clear();
         Debug.Log("Run: Test koşusu başlatıldı (arena doğrudan açıldı).");
     }
@@ -77,8 +94,15 @@ public static class Run
     private static string RoomSceneFor(int index)
     {
         if (index >= RoomsBeforeBoss) return SceneFlow.BossRoom;
-        string[] pool = SceneFlow.ArenaRooms;
-        return pool[Random.Range(0, pool.Length)];
+        int floor = Mathf.Min(index / RoomsPerFloor, 1) + 1;
+        string[] pool = SceneFlow.RoomsForFloor(floor);
+
+        string pick = pool[Random.Range(0, pool.Length)];
+        // Havuzda birden fazla arena varsa bir öncekini tekrar seçme
+        for (int i = 0; i < 5 && pool.Length > 1 && pick == lastRoomScene; i++)
+            pick = pool[Random.Range(0, pool.Length)];
+        lastRoomScene = pick;
+        return pick;
     }
 
     // Play'e her basışta static'leri sıfırla. ("Domain Reload" kapalıysa static'ler
@@ -89,6 +113,8 @@ public static class Run
         IsActive = false;
         RoomIndex = 0;
         CarriedHealth = -1;
+        RevivesUsed = 0;
+        KutEarned = 0;
         buffs.Clear();
         SelectedWeapon = WeaponType.Bow;
     }

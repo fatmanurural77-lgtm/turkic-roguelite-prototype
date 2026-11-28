@@ -9,8 +9,14 @@ public static class SceneFlow
     public const string Oba = "ObaScene";
     public const string Arena = "ArenaScene";
 
-    // Normal odalar bu havuzdan rastgele seçilir. Yeni arena sahnesi yapınca buraya ekle.
-    public static readonly string[] ArenaRooms = { Arena };
+    // Normal odalar kata göre bu havuzlardan rastgele seçilir. Yeni arena sahnesi yapınca
+    // ilgili kata ekle (ve File > Build Profiles > Scene List'e de ekle!).
+    // 1. kat: küçük/orta arenalar. 2. kat: daha büyük, daha tehlikeli arenalar.
+    public static readonly string[] Floor1Rooms = { Arena };
+    public static readonly string[] Floor2Rooms = { Arena };
+    public static readonly string[] ArenaRooms = Floor1Rooms;   // Eski ad (başka script kullanıyorsa bozulmasın)
+
+    public static string[] RoomsForFloor(int floor) => floor <= 1 ? Floor1Rooms : Floor2Rooms;
     // Boss odası (şimdilik aynı arena, daha zor ayarlarla)
     public const string BossRoom = Arena;
 

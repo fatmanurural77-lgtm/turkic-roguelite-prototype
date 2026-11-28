@@ -38,12 +38,15 @@ public class WaveManager : MonoBehaviour
     [Header("Zorluk")]
     [SerializeField] private int baseEnemyCount = 3;      // İlk odanın ilk dalgası
     [SerializeField] private int enemiesPerWave = 2;      // Oda içinde her dalgada eklenen
-    [SerializeField] private int enemiesPerRoom = 2;      // Her derin odada eklenen
+    [SerializeField] private int enemiesPerDepth = 1;     // Her derin odada eklenen (9 odalık koşuya göre)
     [SerializeField] private float baseSpawnInterval = 1.2f;
     [SerializeField] private float minSpawnInterval = 0.3f;
     [SerializeField] private int maxAlive = 12;
-    [SerializeField] private float healthPerRoom = 0.4f;  // Her derin odada düşman canı +%40
-    [SerializeField] private float speedPerRoom = 0.12f;  // Her derin odada düşman hızı +%12
+    [SerializeField] private float healthPerDepth = 0.15f; // Her derin odada düşman canı +%15 (9. odada ~2.2x)
+    [SerializeField] private float speedPerDepth = 0.04f;  // Her derin odada düşman hızı +%4  (9. odada ~1.3x)
+
+    [Header("Kat Geçişi")]
+    [SerializeField, Range(0f, 1f)] private float floorHealPercent = 0.3f;   // Yeni kata inince maks. canın %30'u
 
     [Header("Zamanlama")]
     [SerializeField] private float intermissionTime = 3f;
@@ -64,6 +67,7 @@ public class WaveManager : MonoBehaviour
     private float intermissionTimer;
     private float victoryTimer;
     private bool isBossFight;
+    private float floorBannerUntil;   // Kat yazısı bu zamana kadar görünür
 
     // Boss'un adı prefab'ından okunur: her boss kendi adını taşır, burada sabit yazı yok.
     // "is" + değişken: C++'taki dynamic_cast<BossGuardian*>(bossPrefab) gibi.
@@ -78,6 +82,14 @@ public class WaveManager : MonoBehaviour
 
         PlayerMotor p = FindFirstObjectByType<PlayerMotor>();
         if (p != null) player = p.transform;
+
+        // Yeni kata (ya da boss'a) inişte Kam'ın davulu duyulur: biraz can
+        if (Run.IsFloorStart && p != null)
+        {
+            PlayerHealth ph = p.GetComponent<PlayerHealth>();
+            if (ph != null) ph.Heal(Mathf.RoundToInt(ph.MaxHealth * floorHealPercent));
+            floorBannerUntil = Time.unscaledTime + 4f;
+        }
 
         if (exitDoor != null) exitDoor.SetActive(false);   // Kapı başta kapalı
         totalWaves = Run.IsBossRoom ? bossRoomWaves : wavesPerRoom;
@@ -117,8 +129,8 @@ public class WaveManager : MonoBehaviour
             // --- 2) DOĞURMA ---
             State = WaveState.Spawning;
             int depth = Run.RoomIndex;   // Ne kadar derindeyiz (0, 1, 2...)
-            int count = baseEnemyCount + enemiesPerWave * (CurrentWave - 1) + enemiesPerRoom * depth;
-            float interval = Mathf.Max(minSpawnInterval, baseSpawnInterval - 0.1f * (CurrentWave - 1 + depth));
+            int count = baseEnemyCount + enemiesPerWave * (CurrentWave - 1) + enemiesPerDepth * depth;
+            float interval = Mathf.Max(minSpawnInterval, baseSpawnInterval - 0.1f * (CurrentWave - 1) - 0.05f * depth);
 
             for (int i = 0; i < count; i++)
             {
@@ -232,7 +244,7 @@ public class WaveManager : MonoBehaviour
         EnemyBase prefab = PickEnemyPrefab(depth);
 
         EnemyBase e = Instantiate(prefab, pos + Vector3.up, Quaternion.identity);
-        e.ApplyScaling(1f + healthPerRoom * depth, 1f + speedPerRoom * depth);
+        e.ApplyScaling(1f + healthPerDepth * depth, 1f + speedPerDepth * depth);
         alive.Add(e);
     }
 
@@ -276,12 +288,22 @@ public class WaveManager : MonoBehaviour
         GUIStyle small = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.UpperCenter };
         GUIStyle big = new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
 
-        string room = Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}";
+        string room = $"{Run.RegionTitle}  ·  {Run.Floor}. KAT  ·  " +
+                      (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}");
         if (isBossFight)
             GUI.Label(new Rect(0, 15, Screen.width, 30), room, small);
         else
             GUI.Label(new Rect(0, 15, Screen.width, 30),
                       $"{room}   |   DALGA {CurrentWave} / {totalWaves}   |   Kalan: {AliveCount()}", small);
+
+        if (Time.unscaledTime < floorBannerUntil)   // OnGUI frame'de birkaç kez çağrılır: sayaç değil zaman damgası
+        {
+            GUIStyle floor = new GUIStyle(small) { fontSize = 22 };
+            floor.normal.textColor = new Color(0.85f, 0.75f, 0.55f);
+            string text = Run.IsBossRoom ? "Kapının ardında demir sesi... Davul sana güç veriyor."
+                                         : $"{Run.Floor}. kata indin. Davulun sesi buraya kadar geliyor.";
+            GUI.Label(new Rect(0, Screen.height * 0.12f, Screen.width, 30), text, floor);
+        }
 
         switch (State)
         {
