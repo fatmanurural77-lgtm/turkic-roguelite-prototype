@@ -17,6 +17,7 @@ public static class Run
     public static int CarriedHealth { get; private set; } = -1; // -1 = tam can ile başla
     public static int RevivesUsed { get; set; }   // Davulun Yankısı bu koşuda kaç kez kullanıldı
     public static int KutEarned { get; set; }     // Bu koşuda kazanılan kut (Oba'da da gösterilir)
+    public static RoomReward CurrentReward { get; private set; } = RoomReward.Boon;   // Bu odayı temizleyince ne gelecek
 
     // Bu koşuda toplanan buff'lar. Dışarıya salt-okunur açılıyor (C++: const std::vector<T>&)
     private static readonly List<BuffDefinition> buffs = new List<BuffDefinition>();
@@ -54,14 +55,19 @@ public static class Run
         CarriedHealth = -1;
         RevivesUsed = 0;
         KutEarned = 0;
+        CurrentReward = RoomReward.Boon;   // İlk oda hep lütuf: koşu bir buff ile başlasın
         buffs.Clear();
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
 
     // Oda temizlenip kapıdan geçilince çağrılır
-    public static void AdvanceRoom(int currentHealth)
+    public static void AdvanceRoom(int currentHealth) => AdvanceRoom(currentHealth, RoomReward.Boon);
+
+    // Seçilen kapının ödülüyle sonraki odaya geç
+    public static void AdvanceRoom(int currentHealth, RoomReward nextReward)
     {
         CarriedHealth = currentHealth;
+        CurrentReward = nextReward;
         RoomIndex++;
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
@@ -87,6 +93,7 @@ public static class Run
         CarriedHealth = -1;
         RevivesUsed = 0;
         KutEarned = 0;
+        CurrentReward = RoomReward.Boon;
         buffs.Clear();
         Debug.Log("Run: Test koşusu başlatıldı (arena doğrudan açıldı).");
     }
@@ -115,6 +122,7 @@ public static class Run
         CarriedHealth = -1;
         RevivesUsed = 0;
         KutEarned = 0;
+        CurrentReward = RoomReward.Boon;
         buffs.Clear();
         SelectedWeapon = WeaponType.Bow;
     }

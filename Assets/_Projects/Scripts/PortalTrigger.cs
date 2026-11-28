@@ -51,7 +51,11 @@ public class PortalTrigger : MonoBehaviour
             switch (action)
             {
                 case PortalAction.StartRun:    Run.Begin(); break;
-                case PortalAction.NextRoom:    Run.AdvanceRoom(playerInside.Health); break;
+                case PortalAction.NextRoom:
+                    // Kapının üstünde bir ödül varsa (DoorReward) sonraki oda onu verir
+                    DoorReward door = GetComponent<DoorReward>();
+                    Run.AdvanceRoom(playerInside.Health, door != null ? door.Reward : RoomReward.Boon);
+                    break;
                 case PortalAction.ReturnToOba: Run.Victory(); break;
             }
         }

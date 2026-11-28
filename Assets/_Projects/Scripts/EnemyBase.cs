@@ -45,6 +45,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     private float stunTimer;
     private float flashTimer;
     private bool isDead;
+    private Vector3 shoveVelocity;   // İtilme hızı (mızrak darbesi): birkaç frame'e yayılır, sönerek biter
+    private const float ShoveDecay = 30f;
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
@@ -87,7 +89,11 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         }
     }
 
-    private static Material GetEyeMaterial(Color color)
+    // Düşman olmayan parlayan şeyler (mermiler) de aynı paylaşılan materyalleri kullansın
+    public static Material GlowMaterial(Color color) => GetEyeMaterial(color);
+
+    // protected: boss'un körüğü gibi başka parlayan parçalar da kullanabilsin
+    protected static Material GetEyeMaterial(Color color)
     {
         if (eyeMaterials.TryGetValue(color, out Material cached)) return cached;
 
@@ -116,6 +122,10 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
     // Alt sınıf "şu an hasar almıyorum" diyebilir (ör. boss'un kükreme anı)
     protected virtual bool CanTakeDamage => true;
+    // Alınan hasar çarpanı (ör. hücumcu yorgunken 2x). 1 = normal
+    protected virtual float DamageTakenMultiplier => 1f;
+    // İtilmeye direnç: 0 = tam itilir, 1 = hiç kıpırdamaz (boss)
+    protected virtual float ShoveResistance => 0f;
     protected bool IsStunned => stunTimer > 0f;
     protected bool PlayerAlive => player != null && playerHealth != null && !playerHealth.IsDead;
 
@@ -146,6 +156,13 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         float dt = Time.deltaTime;
         stunTimer -= dt;
 
+        // İtilme: hız sönene kadar NavMesh üzerinde kaydır (duvarın ve lavın içine girmez)
+        if (shoveVelocity.sqrMagnitude > 0.001f)
+        {
+            agent.Move(shoveVelocity * dt);
+            shoveVelocity = Vector3.MoveTowards(shoveVelocity, Vector3.zero, ShoveDecay * dt);
+        }
+
         bool playerOnTop = HandlePlayerOnTop(dt);
         bool wantsToStop = UpdateBehavior(dt);
 
@@ -165,7 +182,22 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         }
     }
 
+    // Mızrak darbesi: düşmanı "distance" metre geri iter ve "stagger" saniye sendeletir.
+    // Hız, sönme ile tam o mesafeyi gidecek şekilde hesaplanır: v = √(2·a·d)  (zıplamadaki formülün aynısı)
+    public void Shove(Vector3 direction, float distance, float stagger)
+    {
+        if (isDead) return;
+        float k = 1f - ShoveResistance;
+        Vector3 flat = new Vector3(direction.x, 0f, direction.z).normalized;
+        shoveVelocity = flat * Mathf.Sqrt(2f * ShoveDecay * distance * k);
+        stunTimer = Mathf.Max(stunTimer, stagger * k);
+        OnStagger();
+    }
+
     // --- Alt sınıfların dolduracağı "boşluklar" ---
+
+    // Sendeletilince (mızrak) türe özel tepki. Ör. hücumcunun atılması bölünür.
+    protected virtual void OnStagger() { }
 
     // Türün göz rengi. Varsayılan: Körmös kızılı. Okçu, hücumcu ve boss kendi rengini verir.
     protected virtual Color EyeColor => new Color(1f, 0.12f, 0.05f);
@@ -230,7 +262,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     {
         if (isDead || !CanTakeDamage) return;   // Ölüyse ya da dokunulmazsa hasar alma
 
-        health -= damage;
+        health -= Mathf.Max(1, Mathf.RoundToInt(damage * DamageTakenMultiplier));
         flashTimer = flashTime;
         OnHit();
 

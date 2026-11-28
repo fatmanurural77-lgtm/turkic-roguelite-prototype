@@ -19,6 +19,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     [SerializeField] private int minDamage = 1;
     [SerializeField] private int maxDamage = 4;
     [SerializeField] private int perfectBonusDamage = 1;     // Tam gerilimde bırakma ödülü
+    [SerializeField] private int perfectPierce = 1;          // Tam gerilmiş ok bir düşmanı delip arkasındakine de gider
 
     [Header("Çoklu Ok (buff)")]
     [SerializeField] private float extraArrowSpread = 3f;    // Ek oklar arası açı (derece)
@@ -42,6 +43,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     private float nockTimer;
     private float hitMarkerTimer;
     private float instantDrawTimer;   // Rüzgâr Oku: bu süre içinde germeye başlarsan anında tam gerilir
+    private float headshotTimer;      // "KAFA!" yazısı
 
     public Arrow ArrowPrefab => arrowPrefab;   // Börü Sürüsü sekme oklarını aynı prefab'tan üretir
 
@@ -64,10 +66,18 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         stats     = GetComponentInParent<PlayerStats>();
     }
 
+    private void OnEnable()  { GameEvents.ArrowHit += OnArrowHit; }
+
+    private void OnArrowHit(ArrowHitInfo info)
+    {
+        if (info.IsHeadshot) headshotTimer = 0.5f;
+    }
+
     private void Update()
     {
         if (PauseMenu.IsPaused) return;   // Menü açıkken girdi okuma
         float dt = Time.deltaTime;
+        headshotTimer -= dt;
         nockTimer -= dt;
         hitMarkerTimer -= dt;
         instantDrawTimer -= dt;
@@ -107,7 +117,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         float speed = Mathf.Lerp(minSpeed, maxSpeed, d);
         int bonus = stats != null ? stats.BonusArrowDamage : 0;
         int damage = Mathf.RoundToInt(Mathf.Lerp(minDamage, maxDamage, d)) + (perfect ? perfectBonusDamage : 0) + bonus;
-        int pierce = stats != null ? stats.Pierce : 0;
+        int pierce = (stats != null ? stats.Pierce : 0) + (perfect ? perfectPierce : 0);
 
         if (arrowPrefab != null)
         {
@@ -141,6 +151,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     // Silah kapatılırsa (ölüm, silah değiştirme) başkalarına gönderdiğimiz istekleri geri al
     private void OnDisable()
     {
+        GameEvents.ArrowHit -= OnArrowHit;
         isDrawing = false;
         if (motor != null) motor.SpeedMultiplier = 1f;
         if (cameraFx != null) cameraFx.SetAimZoom(0f);
@@ -156,7 +167,8 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         const float len = 7f, w = 2f;
 
         Color old = GUI.color;
-        if (hitMarkerTimer > 0f)  GUI.color = Color.red;
+        if (headshotTimer > 0f)   GUI.color = new Color(1f, 0.85f, 0.2f);   // Kafa: altın isabet
+        else if (hitMarkerTimer > 0f)  GUI.color = Color.red;
         else if (d >= 1f)         GUI.color = new Color(1f, 0.8f, 0.2f);
         else if (instantDrawTimer > 0f) GUI.color = new Color(0.5f, 0.9f, 1f);   // Rüzgâr Oku hazır
         else                      GUI.color = Color.white;
@@ -167,5 +179,12 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         GUI.DrawTexture(new Rect(cx - gap - len, cy - w / 2, len, w), tex);
         GUI.DrawTexture(new Rect(cx + gap,       cy - w / 2, len, w), tex);
         GUI.color = old;
+
+        if (headshotTimer > 0f)
+        {
+            GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            style.normal.textColor = new Color(1f, 0.85f, 0.2f);
+            GUI.Label(new Rect(cx - 60, cy + 22, 120, 26), "KAFA!", style);
+        }
     }
 }

@@ -29,6 +29,12 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     [SerializeField] private float finisherRecoverTime = 0.45f; // Güçlü vuruşun bedeli: daha uzun toparlanma
     [SerializeField] private float finisherTrauma = 0.2f;
 
+    [Header("İtme (dürtmenin gücü)")]
+    [SerializeField] private float thrustShove = 1.5f;        // Normal dürtme düşmanı bu kadar metre iter
+    [SerializeField] private float thrustStagger = 0.3f;      // ve bu kadar saniye sendeletir
+    [SerializeField] private float finisherShove = 4.5f;      // Son vuruş: düşmanı savurur
+    [SerializeField] private float finisherStagger = 0.9f;
+
     [Header("Fırlatma")]
     [SerializeField] private ThrownSpear thrownSpearPrefab;
     [SerializeField] private float throwSpeed = 35f;
@@ -203,6 +209,10 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
             // SphereCast başlangıçta zaten içinde olduğu collider'lar için point = (0,0,0) döner
             Vector3 point = hit.distance > 0f ? hit.point : hit.collider.ClosestPoint(transform.position);
             target.TakeHit(dmg, point, transform.forward);
+            // Dürtme düşmanı geri iter ve sendeletir: araya mesafe girer, hücumcunun atılması kesilir
+            if (target is EnemyBase enemy)
+                enemy.Shove(transform.forward, isFinisher ? finisherShove : thrustShove,
+                            isFinisher ? finisherStagger : thrustStagger);
             hitSomething = true;
         }
 

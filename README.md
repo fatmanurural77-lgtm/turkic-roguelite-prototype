@@ -11,13 +11,13 @@ Pick your weapon in the safe camp (**Oba**), fight through the rooms of the unde
 
 ```
 Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──► Room 9: Temir Han ──► Oba
-           [a boon after every room]      [small heal on each new floor and before the boss]
+           [pick a door: each shows its reward]   [small heal on each new floor and before the boss]
  (hub)    │                            │                             │
           └────────────────────────────┴─────────────────────────────┴── death ──► Oba
 ```
 
 - **Oba** — the hub. Pick a weapon at the weapon racks, then enter the portal to start a run. Your weapon choice is remembered between runs.
-- **Tamu rooms** — a few short waves per room. Clearing a room offers **3 random boons**; picking one opens the exit door.
+- **Tamu rooms** — a few short waves per room. Each cleared room opens **two doors with different rewards**: Tanrı Lütfu (pick 1 of 3 boons), Kut (permanent currency) or Kımız (heal). The reward is given when you clear the room behind that door. The first room always gives a boon.
 - **Kül Bozkırı, the first region, has 9 rooms** across two floors: 8 combat rooms and the boss. Enemies get a little tougher in every room.
 - **Health and boons carry between rooms** (Hades-style); both reset when the run ends. Reaching a new floor (and the boss) restores 30% health.
 - **Difficulty scales with depth** — more enemies, more health, more speed, and new enemy types.
@@ -36,11 +36,14 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 - Perfect full-draw bonus, aim zoom and slowed movement while drawing
 - Physical arrows with gravity and swept raycasts (no tunneling); arrows stick into surfaces and enemies; piercing support
 - V-shaped bowstring driven by tip anchors
+- Headshots: hitting the top of an enemy deals double damage (gold hit marker, "KAFA!")
+- A full-draw arrow pierces one extra enemy
 
 **Combat — Spear**
 - 3-hit combo: two quick thrusts and a heavy lunging finisher (double damage, longer reach, longer recovery)
 - Startup / active / recovery phases, like fighting-game frame data; hold the button to keep the combo flowing
 - Thrusts pierce through every enemy in a line and stop at the first wall
+- Every thrust shoves enemies back and staggers them; the finisher sends them flying. A spear hit interrupts a charger's wind-up or charge
 - Throw and recall: hold right mouse to aim, release to throw (double damage). The spear pierces enemies and sticks into the first wall. Press right mouse again to recall it — it flies back through walls, hitting everything on its way. No thrusting while the spear is away.
 
 **Enemies** — each type asks for a different answer
@@ -48,7 +51,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 |---|---|---|
 | **Chaser** (purple) | Chases, flashes yellow, then strikes | Keep your distance |
 | **Archer** (blue) | Keeps range, flashes orange, fires a slow projectile; repositions when you hide | Use cover, interrupt its wind-up |
-| **Charger** (green) | Flashes red, then dashes in a straight line; armored during wind-up; stunned if it hits a wall | Dodge sideways at the last moment, punish while tired (grey) |
+| **Charger** (green) | Flashes red, then dashes in a straight line; arrows can't stop it; stunned if it hits a wall | Dodge sideways, or interrupt it with the spear; takes double damage while tired (grey) |
 
 **Boss — Temir Han (prototype)**
 - Picks its next attack by distance and never repeats the same one twice in a row
@@ -57,6 +60,8 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
   - *Bull Charge* — a long straight charge; dash aside, and it is stunned if it hits a wall
 - At half health it roars (briefly invulnerable), summons minions and enters an enraged phase: every attack gets faster and doubles up
 - Big health bar with name; all minions die with the boss
+- Weak point: the glowing bellows on his back takes double damage; a full-draw arrow to the bellows hits once more
+- Phase 2 roar makes the lava pools spread, shrinking the arena
 
 **Boons (buff cards)** — data-driven, picked after each room
 - *Stat boons:* Bozkır Rüzgârı (move speed), Usta Okçu (draw speed), Çelik Temren (damage, bow and spear), İkiz Ok (extra arrows on full draw), Delici Temren (pierce), Kurt Yüreği (max health), Tulpar (dash cooldown), Kımız (heal)
@@ -140,10 +145,11 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `Enemy` / `EnemyArcher` / `EnemyCharger` | Chaser, archer and charger behaviors |
 | `EnemyProjectile` | Archer projectile |
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
-| `BossGuardian` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
+| `BossGuardian` / `BossWeakPoint` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
 | `PauseMenu` | Pause, controls, mouse sensitivity (saved), quit |
 | `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes, kut, upgrade levels |
 | `RoomAtmosphere` | Cave look (no sky, lava lights, player light) that darkens with run depth |
+| `RoomReward` / `DoorReward` | Room reward types and weighted rolls, reward doors (color, light, label) |
 | `KutWallet` / `KutAltar` / `MetaUpgrades` | Earning kut, the upgrade altar in Oba, upgrade table |
 | `StoryDatabase` / `NarrativeDirector` | Story scenes with conditions and priorities (asset), choosing and showing them as subtitles |
 | `NpcTalk` | Talkable NPC in Oba: name label, "!" for new story, faces the player |
@@ -199,8 +205,9 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [ ] Spear-specific boons
 - [x] Boss prototype (Temir Han: three attacks, two phases)
 - [x] Pause menu
-- [ ] Temir Han polish: weak point on its back (bellows), lava growth in phase 2
+- [x] Temir Han polish: weak point on its back (bellows), lava growth in phase 2
 - [x] Longer runs: 9 rooms in Kül Bozkırı, two floors, gentler difficulty curve
+- [x] Reward doors: boon, kut or heal
 - [ ] More arena layouts and room types (elite, rest, merchant, soul rooms)
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)

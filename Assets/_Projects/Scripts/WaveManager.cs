@@ -19,11 +19,13 @@ public class WaveManager : MonoBehaviour
     [Header("Düşman Karışımı")]
     [SerializeField] private int archerFromRoom = 1;       // Okçular kaçıncı odadan itibaren çıksın (0 = ilk oda)
     [SerializeField, Range(0f, 1f)] private float archerChance = 0.35f;
+    [SerializeField] private int maxArchersAlive = 3;      // Aynı anda en fazla bu kadar okçu (fazlası kovalayan olur)
     [SerializeField] private EnemyBase chargerPrefab;      // Hücumcu (boş bırakılabilir)
     [SerializeField] private int chargerFromRoom = 1;
     [SerializeField, Range(0f, 1f)] private float chargerChance = 0.25f;
     [SerializeField] private Transform spawnPointsRoot;   // Child'ları doğma noktaları
     [SerializeField] private GameObject exitDoor;         // Oda temizlenince açılan kapı (PortalTrigger: NextRoom)
+    [SerializeField] private GameObject[] extraExitDoors; // Ek kapılar: her kapı farklı ödül gösterir (DoorReward)
 
     [Header("Oda")]
     [SerializeField] private int wavesPerRoom = 2;        // Normal odada dalga sayısı
@@ -34,6 +36,7 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private EnemyBase bossPrefab;        // Boş bırakılırsa boss odası eskisi gibi zor dalgalar olur
     [SerializeField] private Transform bossSpawnPoint;    // Boş bırakılırsa arenanın merkezi
     [SerializeField] private float bossIntroTime = 3f;
+    [SerializeField] private float bossHealthMultiplier = 2.5f;   // 9 odalık koşuda 8 buff ile geliyorsun: boss buna göre dayanıklı
 
     [Header("Zorluk")]
     [SerializeField] private int baseEnemyCount = 3;      // İlk odanın ilk dalgası
@@ -68,6 +71,7 @@ public class WaveManager : MonoBehaviour
     private float victoryTimer;
     private bool isBossFight;
     private float floorBannerUntil;   // Kat yazısı bu zamana kadar görünür
+    private string rewardMessage;     // "+18 kut" gibi, oda temizlenince gösterilir
 
     // Boss'un adı prefab'ından okunur: her boss kendi adını taşır, burada sabit yazı yok.
     // "is" + değişken: C++'taki dynamic_cast<BossGuardian*>(bossPrefab) gibi.
@@ -91,7 +95,7 @@ public class WaveManager : MonoBehaviour
             floorBannerUntil = Time.unscaledTime + 4f;
         }
 
-        if (exitDoor != null) exitDoor.SetActive(false);   // Kapı başta kapalı
+        foreach (GameObject d in AllDoors()) d.SetActive(false);   // Kapılar başta kapalı
         totalWaves = Run.IsBossRoom ? bossRoomWaves : wavesPerRoom;
 
         StartCoroutine(RunRoom());
@@ -148,19 +152,11 @@ public class WaveManager : MonoBehaviour
 
         if (!Run.IsBossRoom)
         {
-            // --- 4a) ODA TEMİZLENDİ: önce buff seç, sonra kapı açılır ---
-            BuffSelection selection = GetComponent<BuffSelection>();
-            if (selection != null)
-            {
-                State = WaveState.ChoosingBuff;
-                bool chosen = false;
-                selection.Show(() => chosen = true);    // Seçilince lambda bayrağı kaldırır
-                while (!chosen) yield return null;      // O ana kadar bekle
-            }
+            // --- 4a) ODA TEMİZLENDİ: önce bu odanın ödülü, sonra kapılar açılır ---
+            yield return GiveRoomReward();
 
             State = WaveState.RoomCleared;
-            if (exitDoor != null) exitDoor.SetActive(true);
-            else Debug.LogWarning("WaveManager: Exit Door atanmamış, sonraki odaya geçilemez.", this);
+            OpenDoors();
             OnRoomCleared?.Invoke();
             GameEvents.RaiseRoomCleared();
             yield break;
@@ -168,6 +164,78 @@ public class WaveManager : MonoBehaviour
 
         // --- 4b) BOSS ODASI (dalga modu) TEMİZLENDİ ---
         yield return VictorySequence();
+    }
+
+    // Odaya girerken seçilen kapının ödülü (Run.CurrentReward)
+    private IEnumerator GiveRoomReward()
+    {
+        switch (Run.CurrentReward)
+        {
+            case RoomReward.Boon:
+                BuffSelection selection = GetComponent<BuffSelection>();
+                if (selection != null)
+                {
+                    State = WaveState.ChoosingBuff;
+                    bool chosen = false;
+                    selection.Show(() => chosen = true);    // Seçilince lambda bayrağı kaldırır
+                    while (!chosen) yield return null;      // O ana kadar bekle
+                }
+                break;
+
+            case RoomReward.Kut:
+                int amount = RoomRewards.KutAmount(Run.RoomIndex);
+                SaveSystem.Data.kut += amount;
+                Run.KutEarned += amount;
+                SaveSystem.Save();
+                rewardMessage = $"+{amount} kut";
+                break;
+
+            case RoomReward.Heal:
+                PlayerHealth ph = player != null ? player.GetComponent<PlayerHealth>() : null;
+                if (ph != null)
+                {
+                    int heal = Mathf.RoundToInt(ph.MaxHealth * RoomRewards.HealPercent);
+                    ph.Heal(heal);
+                    rewardMessage = $"Kımız içtin: +{heal} can";
+                }
+                break;
+        }
+    }
+
+    private List<GameObject> AllDoors()
+    {
+        List<GameObject> doors = new List<GameObject>();
+        if (exitDoor != null) doors.Add(exitDoor);
+        if (extraExitDoors != null)
+            foreach (GameObject d in extraExitDoors) if (d != null) doors.Add(d);
+        return doors;
+    }
+
+    private void OpenDoors()
+    {
+        List<GameObject> doors = AllDoors();
+        if (doors.Count == 0)
+        {
+            Debug.LogWarning("WaveManager: Exit Door atanmamış, sonraki odaya geçilemez.", this);
+            return;
+        }
+
+        bool nextIsBoss = Run.RoomIndex + 1 >= Run.RoomsBeforeBoss;
+        PlayerHealth ph = player != null ? player.GetComponent<PlayerHealth>() : null;
+        float hp = ph != null ? (float)ph.Health / ph.MaxHealth : 1f;
+
+        RoomReward? first = null;
+        foreach (GameObject d in doors)
+        {
+            d.SetActive(true);
+            DoorReward dr = d.GetComponent<DoorReward>();
+            if (dr == null) continue;
+
+            if (nextIsBoss) { dr.SetBoss(); continue; }
+            RoomReward r = RoomRewards.Roll(hp, first);   // İkinci kapı birinciyle aynı olmasın
+            if (first == null) first = r;
+            dr.SetReward(r);
+        }
     }
 
     private IEnumerator BossFight()
@@ -200,6 +268,7 @@ public class WaveManager : MonoBehaviour
 
         State = WaveState.Boss;
         EnemyBase boss = Instantiate(bossPrefab, pos + Vector3.up, Quaternion.identity);
+        boss.ApplyScaling(bossHealthMultiplier, 1f);   // Hız aynı kalsın: sadece daha dayanıklı
 
         while (boss != null) yield return null;   // Boss ölene kadar bekle (Destroy edilince "sahte null")
 
@@ -256,10 +325,24 @@ public class WaveManager : MonoBehaviour
         float archerP  = archerPrefab  != null && depth >= archerFromRoom  ? archerChance  : 0f;
         float chargerP = chargerPrefab != null && depth >= chargerFromRoom ? chargerChance : 0f;
 
+        // Okçu sınırı doluysa yeni okçu çıkmasın: aynı anda her yönden ateş haksız hissettirir
+        if (archerP > 0f && CountAlive(archerPrefab) >= maxArchersAlive) archerP = 0f;
+
         float roll = UnityEngine.Random.value;
         if (roll < archerP) return archerPrefab;
         if (roll < archerP + chargerP) return chargerPrefab;
         return enemyPrefab;
+    }
+
+    // Sahnede bu türden kaç düşman yaşıyor (prefab'ın script türüne göre sayar)
+    private int CountAlive(EnemyBase prefab)
+    {
+        if (prefab == null) return 0;
+        System.Type type = prefab.GetType();
+        int n = 0;
+        foreach (EnemyBase e in alive)
+            if (e != null && !e.IsDead && e.GetType() == type) n++;
+        return n;
     }
 
     private bool TryGetSpawnPosition(out Vector3 result)
@@ -289,7 +372,7 @@ public class WaveManager : MonoBehaviour
         GUIStyle big = new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
 
         string room = $"{Run.RegionTitle}  ·  {Run.Floor}. KAT  ·  " +
-                      (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}");
+                      (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}  ·  Ödül: {RoomRewards.Title(Run.CurrentReward)}");
         if (isBossFight)
             GUI.Label(new Rect(0, 15, Screen.width, 30), room, small);
         else
@@ -324,7 +407,13 @@ public class WaveManager : MonoBehaviour
 
             case WaveState.RoomCleared:
                 GUI.Label(new Rect(0, Screen.height * 0.22f, Screen.width, 60), "ODA TEMİZLENDİ!", big);
-                GUI.Label(new Rect(0, Screen.height * 0.22f + 50, Screen.width, 40), "Kapıya git", small);
+                if (!string.IsNullOrEmpty(rewardMessage))
+                {
+                    GUIStyle reward = new GUIStyle(small) { fontSize = 26 };
+                    reward.normal.textColor = RoomRewards.Tint(Run.CurrentReward);
+                    GUI.Label(new Rect(0, Screen.height * 0.22f + 45, Screen.width, 40), rewardMessage, reward);
+                }
+                GUI.Label(new Rect(0, Screen.height * 0.22f + 85, Screen.width, 40), "Bir kapı seç", small);
                 break;
 
             case WaveState.Victory:

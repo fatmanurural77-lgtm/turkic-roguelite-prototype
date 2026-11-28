@@ -11,6 +11,10 @@ public class Arrow : MonoBehaviour
     [SerializeField] private float stuckLifetime = 5f;   // Saplandıktan sonra kaç saniye kalsın
     [SerializeField] private float tipOffset = 0.35f;    // Pivot ile uç arası mesafe (ne kadar gömülsün)
 
+    [Header("Kafadan Vuruş")]
+    [SerializeField] private float headshotMultiplier = 2f;
+    [SerializeField, Range(0f, 1f)] private float headZone = 0.3f;   // Gövdenin üst %30'u "kafa" sayılır
+
     private Vector3 velocity;
     private int damage;
     private int pierceLeft;      // Kaç düşmanı daha delip geçebilir
@@ -77,7 +81,17 @@ public class Arrow : MonoBehaviour
     // Hasar ver + isabeti duyur (dinleyenler: buff efektleri, ileride görevler)
     private void HitTarget(IDamageable target, Collider col, Vector3 point, Vector3 dir)
     {
-        target.TakeHit(damage, point, dir);
+        // Kafadan mı? Düşmanın collider kutusunun üst kısmına isabet = kafa (okun ustalık ödülü)
+        bool headshot = false;
+        int dealt = damage;
+        if (target is EnemyBase)
+        {
+            Bounds b = col.bounds;
+            headshot = point.y >= b.max.y - b.size.y * headZone;
+            if (headshot) dealt = Mathf.RoundToInt(damage * headshotMultiplier);
+        }
+
+        target.TakeHit(dealt, point, dir);
         onHitTarget?.Invoke();
 
         // "is" ile tür kontrolü + değişken: C++'taki dynamic_cast<EnemyBase*>(target) gibi
@@ -86,7 +100,8 @@ public class Arrow : MonoBehaviour
         GameEvents.RaiseArrowHit(new ArrowHitInfo
         {
             Target = target, Collider = col, Point = point, Direction = dir,
-            Damage = damage, IsPerfect = isPerfect, IsRicochet = isRicochet, Killed = killed
+            Damage = dealt, IsPerfect = isPerfect, IsRicochet = isRicochet, Killed = killed,
+            IsHeadshot = headshot
         });
     }
 

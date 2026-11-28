@@ -52,6 +52,14 @@ public class BossGuardian : EnemyBase
     [SerializeField] private float roarTime = 1.5f;
     [SerializeField] private float roarTrauma = 0.5f;
 
+    [Header("Körük (zayıf nokta, sırtta)")]
+    [SerializeField] private float bellowsMultiplier = 2f;   // Körüğe her vuruş x2
+    [SerializeField] private Color bellowsColor = new Color(1f, 0.55f, 0.1f);
+
+    [Header("Lav Büyümesi (2. aşama)")]
+    [SerializeField] private float lavaGrowth = 1.5f;        // Lav alanları kükreyince bu kadar genişler
+    [SerializeField] private float lavaGrowTime = 2.5f;
+
     [Header("Renkler")]
     [SerializeField] private Color telegraphColor = new Color(1f, 0.2f, 0.1f);
     [SerializeField] private Color angryColor = new Color(0.55f, 0.05f, 0.05f);
@@ -64,13 +72,70 @@ public class BossGuardian : EnemyBase
     private Attack lastAttack = Attack.None;
 
     protected override bool CanTakeDamage => !invulnerable;
+    protected override float ShoveResistance => 0.9f;   // Dev bir demirci: mızrakla neredeyse kıpırdamaz
 
     // 2. aşamada süreleri kısalt
     private float T(float seconds) => phase2 ? seconds * phase2TimeScale : seconds;
 
+    protected override void Awake()
+    {
+        base.Awake();      // Önce ortak kurulum (can, gözler...)
+        CreateBellows();
+    }
+
     private void Start()
     {
         StartCoroutine(Brain());
+    }
+
+    // Sırtına parlayan, nefes alır gibi şişip inen bir körük koy. Arkasına dolanıp
+    // vurmak (özellikle tam gerilmiş okla) ödüllendirilir.
+    private void CreateBellows()
+    {
+        Renderer body = GetComponentInChildren<Renderer>();
+        if (body == null) return;
+        Bounds b = body.bounds;
+        float radius = Mathf.Min(b.extents.x, b.extents.z);
+
+        float size = radius * 0.75f;
+        Vector3 s = transform.lossyScale;
+
+        // Kök: ölçeksiz, çarpışma burada. Oklar buna saplanır, o yüzden kök ASLA ölçeklenmez/şişmez.
+        GameObject bellows = new GameObject("Bellows (Weak Point)");
+        bellows.transform.SetParent(transform, false);
+        bellows.transform.position = b.center + Vector3.up * (b.size.y * 0.1f) - transform.forward * (radius * 0.95f);
+        SphereCollider col = bellows.AddComponent<SphereCollider>();
+        col.radius = size * 0.5f / s.x;   // Boss ölçekliyse yerel birime çevir
+
+        // Görüntü: ayrı bir child, nefes alıp şişen bu
+        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        visual.name = "Visual";
+        Destroy(visual.GetComponent<Collider>());
+        visual.transform.SetParent(bellows.transform, false);
+        visual.transform.localScale = new Vector3(size / s.x, size / s.y, size / s.z);
+        visual.GetComponent<Renderer>().sharedMaterial = GetEyeMaterial(bellowsColor);
+
+        bellows.AddComponent<BossWeakPoint>().Init(this, bellowsMultiplier, visual.transform);
+    }
+
+    // Kükreyince ocağın sıcaklığı lavları genişletir: arena daralır
+    private IEnumerator GrowLava()
+    {
+        HazardZone[] zones = FindObjectsByType<HazardZone>(FindObjectsSortMode.None);
+        Vector3[] start = new Vector3[zones.Length];
+        for (int i = 0; i < zones.Length; i++) start[i] = zones[i].transform.localScale;
+
+        for (float t = 0f; t < lavaGrowTime; t += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / lavaGrowTime);
+            for (int i = 0; i < zones.Length; i++)
+            {
+                if (zones[i] == null) continue;
+                Vector3 target = new Vector3(start[i].x * lavaGrowth, start[i].y, start[i].z * lavaGrowth);   // Sadece yatayda
+                zones[i].transform.localScale = Vector3.Lerp(start[i], target, k);
+            }
+            yield return null;
+        }
     }
 
     // Tabanın her-frame iskeleti çağırır: sadece kovalama modundaysak yürü
@@ -254,6 +319,7 @@ public class BossGuardian : EnemyBase
         telegraphing = true;
         if (shake != null) shake.AddTrauma(roarTrauma);
         SummonMinions();
+        StartCoroutine(GrowLava());   // Beklemeden paralel çalışsın
 
         yield return new WaitForSeconds(roarTime);
 

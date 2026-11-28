@@ -46,4 +46,5 @@ public struct ArrowHitInfo
     public bool IsPerfect;    // Tam gerilimle atılmış ok mu?
     public bool IsRicochet;   // Börü Sürüsü'nün sektirdiği ok mu?
     public bool Killed;       // Bu isabet hedefi öldürdü mü?
+    public bool IsHeadshot;   // Kafadan mı vurdu?
 }

@@ -164,5 +164,13 @@ public class EnemyCharger : EnemyBase
         }
     }
 
-    // OnHit'i override etmiyoruz: hücumcu vurulunca uyarısı/atılması bozulmaz ("zırhlı").
+    // OnHit'i override etmiyoruz: okla vurulunca uyarısı/atılması bozulmaz ("zırhlı").
+    // AMA mızrak darbesi (Shove) onu sendeletir: uyarıyı ya da atılmayı keser, yorgun düşürür.
+    protected override void OnStagger()
+    {
+        if (state == State.Windup || state == State.Charge) EnterRecover(recoverTime);
+    }
+
+    // Yorgunken (gri) savunmasız: iki kat hasar alır. Kaçıp arkasından vurmanın ödülü.
+    protected override float DamageTakenMultiplier => state == State.Recover ? 2f : 1f;
 }

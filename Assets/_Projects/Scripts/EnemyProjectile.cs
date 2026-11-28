@@ -8,11 +8,29 @@ public class EnemyProjectile : MonoBehaviour
     [SerializeField] private float radius = 0.2f;      // Merminin "kalınlığı": görsel boyutuyla uyumlu olsun ki isabetler adil hissettirsin
     [SerializeField] private float lifetime = 4f;
 
+    [Header("Parlama (karanlıkta görünsün)")]
+    [SerializeField] private Color glowColor = new Color(1f, 0.55f, 0.15f);
+    [SerializeField] private float lightRange = 3f;
+
     public float Radius => radius;   // Okçu, görüş kontrolünü bu kalınlıkla yapar
 
     private Vector3 velocity;
     private int damage;
     private float timer;
+
+    private void Awake()
+    {
+        Renderer r = GetComponentInChildren<Renderer>();
+        if (r != null) r.sharedMaterial = EnemyBase.GlowMaterial(glowColor);
+
+        // Küçük bir ışık: mermi geldiği yolu ve çevresini aydınlatsın
+        Light l = new GameObject("ProjectileGlow").AddComponent<Light>();
+        l.transform.SetParent(transform, false);
+        l.type = LightType.Point;
+        l.color = glowColor;
+        l.range = lightRange;
+        l.intensity = 2f;
+    }
 
     public void Launch(Vector3 initialVelocity, int projectileDamage)
     {
