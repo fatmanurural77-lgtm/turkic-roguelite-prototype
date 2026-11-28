@@ -294,7 +294,13 @@ public class WaveManager : MonoBehaviour
 
     private IEnumerator SpawnWithTelegraph()
     {
-        if (!TryGetSpawnPosition(out Vector3 pos)) yield break;
+        if (!TryGetSpawnPosition(out Vector3 pos))
+        {
+            // Sessizce geçme: düşman doğmazsa oda "boş" temizlenir ve sebebi anlaşılmaz
+            Debug.LogError("WaveManager: Düşman doğacak yer bulunamadı! Bu sahnenin NavMesh'i bake edilmiş mi? " +
+                           "(NavMeshSurface > Bake) Spawn noktaları NavMesh'in üstünde mi?", this);
+            yield break;
+        }
 
         pendingSpawns++;
 

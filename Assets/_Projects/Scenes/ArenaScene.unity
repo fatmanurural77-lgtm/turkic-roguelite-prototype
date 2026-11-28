@@ -441,6 +441,7 @@ MonoBehaviour:
   archerPrefab: {fileID: 288021589600289410, guid: d3e612e48ec61cf499a810bdc06fe0dc, type: 3}
   archerFromRoom: 1
   archerChance: 0.35
+  maxArchersAlive: 3
   chargerPrefab: {fileID: 199416649132592880, guid: da85d68c425b27744ba42a802936fa0d, type: 3}
   chargerFromRoom: 2
   chargerChance: 0.25
@@ -454,6 +455,7 @@ MonoBehaviour:
   bossPrefab: {fileID: 4442882875265789956, guid: 97aa8449f3a59f847976fc8446cdeb2f, type: 3}
   bossSpawnPoint: {fileID: 188552237}
   bossIntroTime: 3
+  bossHealthMultiplier: 2.5
   baseEnemyCount: 3
   enemiesPerWave: 2
   enemiesPerDepth: 1
