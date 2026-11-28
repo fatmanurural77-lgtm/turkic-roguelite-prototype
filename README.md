@@ -78,7 +78,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 - Enemies have glowing eyes so they stay readable in the dark: red Körmös, pale green Yek Okçu, orange Kara Buğa, molten yellow Temir Han
 - Cave atmosphere: no sky, the void and fog share one dark red color; light comes from glowing lava and a soft light around the player
 - Each region keeps one visual identity, but gets darker and more threatening the deeper you go: light turns red and dims, fog thickens, lava burns brighter (`RoomAtmosphere`)
-- Arena pools per floor: 1st floor uses smaller arenas, 2nd floor larger and more dangerous ones
+- Arena pools per floor: 1st floor picks between the original arena and **Arena B** (X-shaped lava, raised Ocak Tepesi in the center); 2nd floor uses the **large arena** (45 × 45 m, lava lake with a stone bridge, a high north terrace for archers, exit door on the terrace)
 
 **Meta-progression (kut)**
 - Earn kut from kills (+1), room clears (+5) and the boss (+25); kut is kept when you die
@@ -208,7 +208,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Temir Han polish: weak point on its back (bellows), lava growth in phase 2
 - [x] Longer runs: 9 rooms in Kül Bozkırı, two floors, gentler difficulty curve
 - [x] Reward doors: boon, kut or heal
-- [ ] More arena layouts and room types (elite, rest, merchant, soul rooms)
+- [x] Three arena layouts (two for floor 1, one large for floor 2)
+- [ ] More room types (elite, rest, merchant, soul rooms)
 - [ ] Idea — *Ocak Odası* (survival room): lava drips from the ceiling and slowly floods the room; fight your way to the exit before it rises
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)

@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Projects/Scenes/ArenaScene_B.unity
     guid: 70c4d972e7baa93498e1f81c70d89d8b
+  - enabled: 1
+    path: Assets/_Projects/Scenes/ArenaScene_Large.unity
+    guid: 7d2bffe5358426f4a9b2e0ad353f4c4d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

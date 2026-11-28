@@ -9,12 +9,13 @@ public static class SceneFlow
     public const string Oba = "ObaScene";
     public const string Arena = "ArenaScene";
     public const string ArenaB = "ArenaScene_B";   // X lavlı, ortada Ocak Tepesi
+    public const string ArenaLarge = "ArenaScene_Large";   // 2. kat: kuzeyde teras, ortada lav gölü
 
     // Normal odalar kata göre bu havuzlardan rastgele seçilir. Yeni arena sahnesi yapınca
     // ilgili kata ekle (ve File > Build Profiles > Scene List'e de ekle!).
     // 1. kat: küçük/orta arenalar. 2. kat: daha büyük, daha tehlikeli arenalar.
     public static readonly string[] Floor1Rooms = { Arena, ArenaB };
-    public static readonly string[] Floor2Rooms = { Arena };
+    public static readonly string[] Floor2Rooms = { ArenaLarge };   // Build listesinde yoksa eski arenaya düşer
     public static readonly string[] ArenaRooms = Floor1Rooms;   // Eski ad (başka script kullanıyorsa bozulmasın)
 
     // Sadece Build listesinde olan sahneleri döndür: biri eklenmeyi unutulmuşsa oyun takılmasın
