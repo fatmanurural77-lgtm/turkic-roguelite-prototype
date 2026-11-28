@@ -59,7 +59,7 @@ public class DoorReward : MonoBehaviour
         string hint = LeadsToBoss ? "demirin sesi buradan geliyor" : RoomRewards.Hint(Reward);
         Color c = LeadsToBoss ? new Color(1f, 0.35f, 0.2f) : RoomRewards.Tint(Reward);
 
-        GUIStyle big = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerCenter };
+        GUIStyle big = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerCenter };
         big.normal.textColor = c;
         GUIStyle small = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.UpperCenter };
         small.normal.textColor = new Color(0.9f, 0.85f, 0.75f);

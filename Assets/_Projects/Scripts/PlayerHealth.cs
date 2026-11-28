@@ -167,19 +167,29 @@ public class PlayerHealth : MonoBehaviour
         }
 
         // --- Can barı (sol alt) ---
-        const float w = 220f, h = 18f;
+        const float w = 240f, h = 20f;
         float x = 20f, y = Screen.height - 40f;
         GUI.color = new Color(0f, 0f, 0f, 0.6f);
         GUI.DrawTexture(new Rect(x - 2, y - 2, w + 4, h + 4), tex);
         float fill = (float)health / MaxHealth;
         GUI.color = Color.Lerp(new Color(0.9f, 0.15f, 0.1f), new Color(0.2f, 0.85f, 0.3f), fill);
         GUI.DrawTexture(new Rect(x, y, w * fill, h), tex);
+        // Yazı: barın sol kenarında, kesilmesin (font kutudan taşarsa da çizilsin), arkasında gölge
+        GUIStyle hp = new GUIStyle(GUI.skin.label)
+        {
+            font = GameFonts.Heading, fontSize = 12,
+            alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow,
+            padding = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0)
+        };
+        string hpText = $"{health} / {MaxHealth}";
+        GUI.color = new Color(0f, 0f, 0f, 0.8f);
+        GUI.Label(new Rect(x + 9, y + 1, w, h), hpText, hp);   // Gölge
         GUI.color = Color.white;
-        GUI.Label(new Rect(x + 6, y, w, h), $"{health} / {MaxHealth}");
+        GUI.Label(new Rect(x + 8, y, w, h), hpText, hp);
 
         if (isDead)
         {
-            GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 48, alignment = TextAnchor.MiddleCenter };
+            GUIStyle style = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 64, alignment = TextAnchor.MiddleCenter };
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "ÖLDÜN", style);
             GUIStyle small = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
             GUI.Label(new Rect(0, Screen.height * 0.5f + 40, Screen.width, 30), "Oba'ya dönülüyor...  [E]", small);
@@ -189,7 +199,7 @@ public class PlayerHealth : MonoBehaviour
 
         if (reviveMessageTimer > 0f && !isDead)
         {
-            GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 34, alignment = TextAnchor.MiddleCenter };
+            GUIStyle style = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 34, alignment = TextAnchor.MiddleCenter };
             style.normal.textColor = new Color(0.85f, 0.75f, 0.55f);
             GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 50), "Davul çaldı. Kut'un seni geri çekti.", style);
         }

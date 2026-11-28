@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 // (C++'taki bir namespace içinde constexpr sabitler + serbest fonksiyonlar gibi.)
 public static class SceneFlow
 {
+    public const string MainMenu = "MainMenu";   // Build listesinde EN ÜSTTE olmalı: oyun bununla açılır
     public const string Oba = "ObaScene";
     public const string Arena = "ArenaScene";
     public const string ArenaB = "ArenaScene_B";   // X lavlı, ortada Ocak Tepesi
@@ -34,6 +35,7 @@ public static class SceneFlow
     public const string BossRoom = Arena;
 
     public static void GoToOba()   => Load(Oba);
+    public static void GoToMainMenu() => Load(MainMenu);
     public static void GoToArena() => Load(Arena);
 
     public static void Load(string sceneName)

@@ -156,6 +156,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
                      () => hitMarkerTimer = hitMarkerTime);
 
         hasSpear = false;
+        GameAudio.Play("spear_throw");
         if (viewModel != null) viewModel.SetVisible(false);
         if (shake != null) shake.AddTrauma(hitTrauma);
     }
@@ -167,6 +168,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         phase = Phase.Ready;
         comboStep = 0;
         if (viewModel != null) { viewModel.SetVisible(true); viewModel.OnCatch(); }
+        GameAudio.Play("spear_catch");
         if (shake != null) shake.AddTrauma(catchTrauma);
     }
 
@@ -177,6 +179,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         timer = windupTime;
         float recover = isFinisher ? finisherRecoverTime : recoverTime;
         if (viewModel != null) viewModel.OnThrust(windupTime, activeTime, recover, isFinisher ? 1.5f : 1f);
+        GameAudio.Play("spear_swing", 1f, isFinisher ? 0.85f : 1f);   // Savurma sesi (finisher daha kalın)
     }
 
     private void DoHit()
@@ -217,6 +220,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         }
 
         if (hitSomething) hitMarkerTimer = hitMarkerTime;
+        if (hitSomething) GameAudio.Play(isFinisher ? "spear_finisher" : "spear_hit");
         float trauma = hitSomething ? (isFinisher ? finisherTrauma : hitTrauma) : missTrauma;
         if (shake != null) shake.AddTrauma(trauma);
     }

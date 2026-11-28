@@ -75,13 +75,13 @@ public class PauseMenu : MonoBehaviour
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         GUI.color = old;
 
-        const float w = 460f, h = 560f;
+        const float w = 460f, h = 660f;
         GUILayout.BeginArea(new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h), GUI.skin.box);
 
-        GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        GUIStyle head  = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+        GUIStyle title = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 34, alignment = TextAnchor.MiddleCenter };
+        GUIStyle head  = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 18, fontStyle = FontStyle.Bold };
         GUIStyle body  = new GUIStyle(GUI.skin.label) { fontSize = 15 };
-        GUIStyle btn   = new GUIStyle(GUI.skin.button) { fontSize = 18, fixedHeight = 40 };
+        GUIStyle btn   = new GUIStyle(GUI.skin.button) { font = GameFonts.Heading, fontSize = 18, fixedHeight = 40 };
 
         GUILayout.Space(10);
         GUILayout.Label("DURAKLATILDI", title);
@@ -108,8 +108,13 @@ public class PauseMenu : MonoBehaviour
                 look.Sensitivity = s;
                 PlayerPrefs.SetFloat(PlayerLook.SensitivityKey, s);
             }
-            GUILayout.Space(18);
+            GUILayout.Space(10);
         }
+
+        GUILayout.Label($"Ses: %{Mathf.RoundToInt(GameAudio.Volume * 100)}", head);
+        float v = GUILayout.HorizontalSlider(GameAudio.Volume, 0f, 1f);
+        if (!Mathf.Approximately(v, GameAudio.Volume)) GameAudio.Volume = v;
+        GUILayout.Space(18);
 
         // --- Butonlar ---
         if (GUILayout.Button("Devam et  (Esc)", btn)) Resume();
@@ -119,6 +124,13 @@ public class PauseMenu : MonoBehaviour
         {
             Resume();
             Run.Defeat();
+        }
+
+        // Ana menüye dönüş sadece Oba'dayken: Tamu'daysan önce koşuyu bırakmalısın
+        if (!inTamu && GUILayout.Button("Ana menüye dön", btn))
+        {
+            Resume();
+            SceneFlow.GoToMainMenu();
         }
 
         if (GUILayout.Button("Oyundan çık", btn)) QuitGame();

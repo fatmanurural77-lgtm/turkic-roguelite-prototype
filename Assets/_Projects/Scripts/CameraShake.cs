@@ -30,7 +30,7 @@ public class CameraShake : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (testKey && Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
+        if (testKey && Application.isEditor && Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
             AddTrauma(0.5f);
 
         // Kare alınca: küçük trauma -> çok hafif, büyük trauma -> sert. Daha doğal hissettirir.

@@ -397,7 +397,7 @@ public class BossGuardian : EnemyBase
         Texture2D tex = Texture2D.whiteTexture;
         Color old = GUI.color;
 
-        GUIStyle nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.LowerCenter };
+        GUIStyle nameStyle = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 26, alignment = TextAnchor.LowerCenter };
         GUI.Label(new Rect(0, y - 32, Screen.width, 30), phase2 ? $"{bossName} — ÖFKELİ" : bossName, nameStyle);
 
         GUI.color = new Color(0f, 0f, 0f, 0.7f);

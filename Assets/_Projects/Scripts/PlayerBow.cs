@@ -142,6 +142,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         if (shake != null) shake.AddTrauma(maxShotTrauma * d);
         if (look != null) look.AddRecoil(maxRecoil * d, 0f);
         if (viewModel != null) viewModel.OnRelease();
+        GameAudio.Play("bow_release", 0.5f + 0.5f * d);          // Okun havayı yarması (gerdikçe güçlü)
 
         isDrawing = false;
         drawTimer = 0f;

@@ -118,6 +118,10 @@ public class Arrow : MonoBehaviour
             // ölçeklenmiş bir duvarın child'ı olursa ok da o ölçekle çarpılıp bozulur.)
             transform.SetParent(hit.collider.transform, true);
         }
+        else
+        {
+            GameAudio.PlayAt("arrow_wall", hit.point);   // Taşa/duvara saplanma (hafif)
+        }
 
         Destroy(gameObject, stuckLifetime);
     }

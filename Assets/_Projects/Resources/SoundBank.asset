@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83144b20e1b4eff498856319a59b6136, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Assembly-CSharp::SoundBank
+  entries:
+  - id: bow_release
+    note: "Ok b\u0131rak\u0131l\u0131nca (gerdik\xE7e daha y\xFCksek)"
+    clips:
+    - {fileID: 8300000, guid: bacb5657ce2747229100851a9d047e8f, type: 3}
+    volume: 0.7
+    pitchVariation: 0.06
+  - id: arrow_hit
+    note: "Ok d\xFC\u015Fmana saplan\u0131nca (3D)"
+    clips:
+    - {fileID: 8300000, guid: bd2245ca959e4d2b8debea831f54b947, type: 3}
+    volume: 0.8
+    pitchVariation: 0.06
+  - id: arrow_wall
+    note: "Ok duvara/zemine saplan\u0131nca (3D)"
+    clips:
+    - {fileID: 8300000, guid: c1f259bee1b541449cc58d4e9734a057, type: 3}
+    volume: 0.5
+    pitchVariation: 0.06
+  - id: headshot
+    note: "Kafadan vuru\u015F: k\u0131sa, tatmin edici bir 't\u0131ng'"
+    clips:
+    - {fileID: 8300000, guid: 480a74577dbe4468a9bbf385d1d7a712, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+  - id: spear_swing
+    note: "M\u0131zrak d\xFCrtme savuru\u015Fu (finisher'da perde d\xFC\u015Fer)"
+    clips:
+    - {fileID: 8300000, guid: 88de96624d1645c5bd9b4d7877645bf2, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+  - id: spear_hit
+    note: "M\u0131zrak isabeti"
+    clips:
+    - {fileID: 8300000, guid: 789cdb0d22fc49ff968a264ebe003b86, type: 3}
+    volume: 0.8
+    pitchVariation: 0.06
+  - id: spear_finisher
+    note: "\xDC\xE7\xFCnc\xFC vuru\u015F (finisher) isabeti: daha a\u011F\u0131r"
+    clips:
+    - {fileID: 8300000, guid: 2c748af9074140ab80d29d18755d66d0, type: 3}
+    volume: 0.9
+    pitchVariation: 0.06
+  - id: spear_throw
+    note: "M\u0131zrak f\u0131rlatma"
+    clips:
+    - {fileID: 8300000, guid: c1e107bfd4aa4791be2d66d267c01b2f, type: 3}
+    volume: 0.7
+    pitchVariation: 0.06
+  - id: spear_catch
+    note: "M\u0131zrak ele geri d\xF6n\xFCnce"
+    clips:
+    - {fileID: 8300000, guid: 23cb14f632964c269c67d8a59501cd17, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+  - id: dash
+    note: "Dash (h\u0131zl\u0131 at\u0131lma)"
+    clips:
+    - {fileID: 8300000, guid: bc03edab2de64b498995d8ff90c23e2a, type: 3}
+    volume: 0.5
+    pitchVariation: 0.06
+  - id: land
+    note: "Y\xFCksekten sert ini\u015F"
+    clips:
+    - {fileID: 8300000, guid: 9d9576c5add349bcb2d29663d592f0ba, type: 3}
+    volume: 0.5
+    pitchVariation: 0.06
+  - id: step_grass
+    note: "Oba'da ayak sesi (\xE7imen)"
+    clips:
+    - {fileID: 8300000, guid: cf4129068647421885c1a493de1ebb96, type: 3}
+    - {fileID: 8300000, guid: 5b872fa3652c4fcb9336342d5cf43c67, type: 3}
+    volume: 0.199
+    pitchVariation: 0.22
+  - id: step_stone
+    note: "Tamu'da ayak sesi (ta\u015F)"
+    clips:
+    - {fileID: 8300000, guid: 190fd55e3bcc442babb07fae0d9d77fc, type: 3}
+    - {fileID: 8300000, guid: 4ddd9760b4f74ee9ad919ce1e737ad10, type: 3}
+    - {fileID: 8300000, guid: acd51a1013cb41a88bd7413fa45c50eb, type: 3}
+    volume: 0.184
+    pitchVariation: 0.227
+  - id: player_hurt
+    note: "Oyuncu hasar al\u0131nca"
+    clips: []
+    volume: 0.8
+    pitchVariation: 0.06
+  - id: player_death
+    note: "Oyuncu \xF6l\xFCnce"
+    clips:
+    - {fileID: 8300000, guid: 34ee677f213d45afbeada2bc788dd5d4, type: 3}
+    volume: 0.9
+    pitchVariation: 0.06
+  - id: enemy_death
+    note: "D\xFC\u015Fman \xF6l\xFCnce (3D)"
+    clips:
+    - {fileID: 8300000, guid: a50fd025845e4cdc9c12656395f7ab04, type: 3}
+    - {fileID: 8300000, guid: fe8b8680cd444db1b238a33013b6e068, type: 3}
+    volume: 0.7
+    pitchVariation: 0.06
+  - id: archer_shot
+    note: "Yek Ok\xE7u ate\u015F edince (3D, uyar\u0131)"
+    clips:
+    - {fileID: 8300000, guid: c111d8d8b8a04894b7208c4ff5b48665, type: 3}
+    volume: 0.7
+    pitchVariation: 0.06
+  - id: charger_windup
+    note: "Kara Bu\u011Fa h\xFCcuma haz\u0131rlan\u0131rken (3D, uyar\u0131)"
+    clips:
+    - {fileID: 8300000, guid: 51a1523c24ec45908431fb9a3fdf2cc1, type: 3}
+    volume: 0.8
+    pitchVariation: 0.06
+  - id: boss_slam
+    note: "Temir Han \xE7ekici yere vurunca (3D)"
+    clips:
+    - {fileID: 8300000, guid: 7552fb02b47f414ca926eb540699f5e7, type: 3}
+    volume: 1
+    pitchVariation: 0.06
+  - id: bellows_hit
+    note: "Temir Han'\u0131n k\xF6r\xFC\u011F\xFCne vuru\u015F (3D)"
+    clips:
+    - {fileID: 8300000, guid: 8e481be4b526411f895eef2f36c956f0, type: 3}
+    volume: 0.8
+    pitchVariation: 0.06
+  - id: boss_death
+    note: "Temir Han \xF6l\xFCnce"
+    clips:
+    - {fileID: 8300000, guid: c192966f5df046a7a9a139d623729ae6, type: 3}
+    volume: 1
+    pitchVariation: 0.06
+  - id: door_open
+    note: "Oda temizlenip kap\u0131lar a\xE7\u0131l\u0131nca"
+    clips:
+    - {fileID: 8300000, guid: 39feafadee144bbcb7d6a0fb5765c5ca, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+  - id: door_enter
+    note: "Kap\u0131dan / portaldan ge\xE7ince"
+    clips:
+    - {fileID: 8300000, guid: f5f9d2ed6f38467481547671921bdc99, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+  - id: coins
+    note: "Kut kazan\u0131nca / sunaktan bir \u015Fey al\u0131nca"
+    clips:
+    - {fileID: 8300000, guid: 40bf5dc68b6845c3aa39a63857d88c83, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06
+  - id: altar_fail
+    note: Sunakta kut yetmeyince
+    clips:
+    - {fileID: 8300000, guid: 444c9b8512524016913ea8cc965c5397, type: 3}
+    volume: 0.6
+    pitchVariation: 0.06

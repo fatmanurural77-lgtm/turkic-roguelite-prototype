@@ -47,7 +47,8 @@ public class KutAltar : MonoBehaviour
     private void Buy(MetaUpgrade u)
     {
         if (MetaUpgrades.IsMaxed(u)) { Say($"{u.Name} zaten tam."); return; }
-        if (!MetaUpgrades.TryBuy(u)) { Say("Kut'un yetmiyor, avcı."); return; }
+        if (!MetaUpgrades.TryBuy(u)) { Say("Kut'un yetmiyor, avcı."); GameAudio.Play("altar_fail"); return; }
+        GameAudio.Play("coins");
 
         Say($"{u.Name} artık seninle.");
         // Yeni değerleri hemen uygula ve canı doldur (Oba'dayız, ceza yok)
@@ -72,7 +73,7 @@ public class KutAltar : MonoBehaviour
         GUI.DrawTexture(box, Texture2D.whiteTexture);
         GUI.color = old;
 
-        GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+        GUIStyle title = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 22, fontStyle = FontStyle.Bold };
         title.normal.textColor = new Color(0.95f, 0.8f, 0.35f);
         GUIStyle row = new GUIStyle(GUI.skin.label) { fontSize = 17 };
         GUIStyle right = new GUIStyle(row) { alignment = TextAnchor.UpperRight };

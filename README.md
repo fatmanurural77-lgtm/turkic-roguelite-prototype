@@ -68,6 +68,10 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 - *Behavior boons:* Börü Sürüsü (arrows ricochet from kills), Tengri'nin Öfkesi (lightning on full-draw hits), Rüzgâr Oku (instant full draw after a dash), Umay'ın Lütfu (heal on room clear)
 - Boons can be weapon-specific: bow-only boons never show up while you carry the spear
 
+**Audio**
+- Sound bank asset (`Resources/SoundBank`): every game event has a named slot (bow release, arrow hit, headshot, spear swing, footsteps, archer shot, charger wind-up, boss slam...) where clips are assigned in the Inspector; an empty slot is silent
+- Several clips per slot are picked at random with slight pitch variation; per-slot volume; master volume in the main menu and pause menu
+
 **Game feel**
 - Trauma-based camera shake (Perlin noise), FOV kick on dash/sprint, head bob, landing dip
 - Hit stop, red damage flash, low-health pulse, invulnerability frames
@@ -105,7 +109,8 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 | `Right Mouse` (spear thrown) | Spear: recall |
 | `1` `2` `3` | Pick a boon card |
 | `1` – `5` (at the Kut Altar) | Buy a permanent upgrade |
-| `Esc` | Pause menu (controls, mouse sensitivity, abandon run, quit) |
+| `Esc` | Pause menu (controls, mouse sensitivity, abandon run, main menu, quit) |
+| `Enter` / `Space` (main menu) | Start |
 | `E` | Interact (weapon rack, portal, door, talk to NPC, skip return screen) |
 | `F` | Dialogue: show full line / next line |
 | `T` | Debug: test camera shake |
@@ -146,7 +151,10 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `EnemyProjectile` | Archer projectile |
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
 | `BossGuardian` / `BossWeakPoint` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
-| `PauseMenu` | Pause, controls, mouse sensitivity (saved), quit |
+| `MainMenu` | Title screen with embers: start/continue, settings, delete save, quit |
+| `GameAudio` / `SoundBank` | Voice pool, 2D/3D playback, event-driven sounds, footsteps, master volume / event → clips table edited in the Inspector |
+| `GameFonts` / `GameFontApplier` | Game fonts loaded from Resources; sets the default UI font |
+| `PauseMenu` | Pause, controls, mouse sensitivity (saved), back to main menu (in Oba), quit |
 | `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes, kut, upgrade levels |
 | `RoomAtmosphere` | Cave look (no sky, lava lights, player light) that darkens with run depth |
 | `RoomReward` / `DoorReward` | Room reward types and weighted rolls, reward doors (color, light, label) |
@@ -218,3 +226,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [ ] Oba systems: blacksmith, skill tree, NPC dialogue, side quests, rescued souls
 - [ ] More weapons: sword, shield (parry)
 - [ ] Lighting / post-processing pass, then enemy and environment models
+
+## Credits
+
+- Fonts: [Cinzel Decorative](https://fonts.google.com/specimen/Cinzel+Decorative) and [Cinzel](https://fonts.google.com/specimen/Cinzel) by Natanael Gama, [Alegreya](https://fonts.google.com/specimen/Alegreya) by Huerta Tipográfica — SIL Open Font License 1.1 (license files in `Assets/_Projects/Resources/Fonts/`)

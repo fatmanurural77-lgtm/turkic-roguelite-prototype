@@ -62,6 +62,7 @@ public class EnemyCharger : EnemyBase
         if (dist <= chargeTriggerRange && dist >= minChargeRange && HasClearPath())
         {
             state = State.Windup;
+            GameAudio.PlayAt("charger_windup", transform.position);   // Hücum öncesi derin "tump": uyarı
             stateTimer = windupTime;
             return true;
         }

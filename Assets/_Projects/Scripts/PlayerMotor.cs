@@ -236,7 +236,7 @@ public class PlayerMotor : MonoBehaviour
     // Debug: Ekrana anlık durum yazdır (Dear ImGui mantığı)
     private void OnGUI()
     {
-        if (!showDebug) return;
+        if (!showDebug || !Application.isEditor) return;   // Build'de asla görünmesin
         GUI.Label(new Rect(10, 10, 300, 25), $"Hız: {horizontalVelocity.magnitude:F2} m/s");
         GUI.Label(new Rect(10, 30, 300, 25), $"Yerde: {controller.isGrounded}  |  Y hızı: {verticalVelocity:F2}");
         string dashState = isDashing ? "DASH!" : (dashCooldownTimer > 0f ? $"bekle {dashCooldownTimer:F2}s" : "hazır");

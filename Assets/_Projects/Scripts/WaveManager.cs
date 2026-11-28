@@ -188,6 +188,7 @@ public class WaveManager : MonoBehaviour
                 Run.KutEarned += amount;
                 SaveSystem.Save();
                 rewardMessage = $"+{amount} kut";
+                GameAudio.Play("coins");
                 break;
 
             case RoomReward.Heal:
@@ -255,7 +256,7 @@ public class WaveManager : MonoBehaviour
 
         // Doğma noktası (NavMesh'e yapıştır)
         Vector3 pos = bossSpawnPoint != null ? bossSpawnPoint.position : Vector3.zero;
-        if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 5f, NavMesh.AllAreas)) pos = hit.position;
+        if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 5f, SpawnAreaMask)) pos = hit.position;
 
         // Büyük bir doğma işareti
         GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -340,6 +341,18 @@ public class WaveManager : MonoBehaviour
         return enemyPrefab;
     }
 
+    // Düşmanlar lavın içinden yürüyebilir (Navigation > Areas: "Lava", maliyeti yüksek) ama
+    // lavın içinde DOĞMASINLAR: doğma noktası ararken Lava alanını maskeden çıkar.
+    // (Bit maskesi: her alan bir bit. ~ ile Lava bitini kapatıp gerisini açık bırakıyoruz.)
+    private static int SpawnAreaMask
+    {
+        get
+        {
+            int lava = NavMesh.GetAreaFromName("Lava");   // Alan tanımlı değilse -1 döner
+            return lava >= 0 ? NavMesh.AllAreas & ~(1 << lava) : NavMesh.AllAreas;
+        }
+    }
+
     // Sahnede bu türden kaç düşman yaşıyor (prefab'ın script türüne göre sayar)
     private int CountAlive(EnemyBase prefab)
     {
@@ -363,7 +376,7 @@ public class WaveManager : MonoBehaviour
 
             if (player != null && Vector3.Distance(candidate, player.position) < minSpawnDistance) continue;
 
-            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, SpawnAreaMask))
             {
                 result = hit.position;
                 return true;
@@ -374,8 +387,8 @@ public class WaveManager : MonoBehaviour
 
     private void OnGUI()
     {
-        GUIStyle small = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.UpperCenter };
-        GUIStyle big = new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
+        GUIStyle small = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 20, alignment = TextAnchor.UpperCenter };
+        GUIStyle big = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 40, alignment = TextAnchor.MiddleCenter };
 
         string room = $"{Run.RegionTitle}  ·  {Run.Floor}. KAT  ·  " +
                       (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}  ·  Ödül: {RoomRewards.Title(Run.CurrentReward)}");
@@ -412,18 +425,19 @@ public class WaveManager : MonoBehaviour
                 break;
 
             case WaveState.RoomCleared:
-                GUI.Label(new Rect(0, Screen.height * 0.22f, Screen.width, 60), "ODA TEMİZLENDİ!", big);
+                // Ekranın üst kısmında: kapıların üstündeki ödül yazılarıyla çakışmasın
+                GUI.Label(new Rect(0, Screen.height * 0.08f, Screen.width, 60), "ODA TEMİZLENDİ!", big);
                 if (!string.IsNullOrEmpty(rewardMessage))
                 {
                     GUIStyle reward = new GUIStyle(small) { fontSize = 26 };
                     reward.normal.textColor = RoomRewards.Tint(Run.CurrentReward);
-                    GUI.Label(new Rect(0, Screen.height * 0.22f + 45, Screen.width, 40), rewardMessage, reward);
+                    GUI.Label(new Rect(0, Screen.height * 0.08f + 52, Screen.width, 40), rewardMessage, reward);
                 }
-                GUI.Label(new Rect(0, Screen.height * 0.22f + 85, Screen.width, 40), "Bir kapı seç", small);
+                GUI.Label(new Rect(0, Screen.height * 0.08f + 88, Screen.width, 40), "Bir kapı seç", small);
                 break;
 
             case WaveState.Victory:
-                GUIStyle win = new GUIStyle(GUI.skin.label) { fontSize = 48, alignment = TextAnchor.MiddleCenter };
+                GUIStyle win = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 52, alignment = TextAnchor.MiddleCenter };
                 GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 70), "TAMU TEMİZLENDİ!", win);
                 GUI.Label(new Rect(0, Screen.height * 0.3f + 65, Screen.width, 40),
                           $"Oba'ya dönülüyor... {Mathf.CeilToInt(victoryTimer)}   [E]", small);

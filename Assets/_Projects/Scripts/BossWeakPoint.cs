@@ -49,6 +49,7 @@ public class BossWeakPoint : MonoBehaviour, IDamageable
     {
         if (owner == null || owner.IsDead) return;
         owner.TakeHit(Mathf.RoundToInt(damage * multiplier), point, direction);
+        GameAudio.PlayAt("bellows_hit", transform.position);   // Körüğün metal gövdesi
         Feedback("KÖRÜK!");
     }
 

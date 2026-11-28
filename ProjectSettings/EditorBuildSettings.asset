@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Projects/Scenes/MainMenu.unity
+    guid: 7ab11f9768387ca41bf9ef243d07586f
+  - enabled: 1
     path: Assets/_Projects/Scenes/ObaScene.unity
     guid: fff3c682af0c8b447bdce5ab5cc71322
   - enabled: 1

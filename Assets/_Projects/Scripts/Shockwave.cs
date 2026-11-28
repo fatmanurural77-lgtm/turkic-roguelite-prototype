@@ -22,6 +22,7 @@ public class Shockwave : MonoBehaviour
     public static void Spawn(Vector3 groundCenter, float startR, float endR, float seconds,
                              float ringThickness, int ringDamage, Color color, PlayerHealth target)
     {
+        GameAudio.PlayAt("boss_slam", groundCenter);   // Çekicin yere inişi
         GameObject go = new GameObject("Shockwave");
         go.transform.position = groundCenter;
         go.AddComponent<Shockwave>().Init(startR, endR, seconds, ringThickness, ringDamage, color, target);

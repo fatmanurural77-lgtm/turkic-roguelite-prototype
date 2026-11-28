@@ -130,7 +130,7 @@ public class NarrativeDirector : MonoBehaviour
         GUI.color = old;
 
         Color speakerColor = SpeakerColors.TryGetValue(current.speaker, out Color c) ? c : Color.white;
-        GUIStyle name = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Bold };
+        GUIStyle name = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 19, fontStyle = FontStyle.Bold };
         name.normal.textColor = speakerColor;
         GUIStyle text = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true };
         GUIStyle hint = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerRight };

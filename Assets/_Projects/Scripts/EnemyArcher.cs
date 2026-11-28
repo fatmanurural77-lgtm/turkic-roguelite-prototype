@@ -125,6 +125,7 @@ public class EnemyArcher : EnemyBase
         Vector3 dir = (player.position - from).normalized;   // Atış anındaki konuma: hareket edersen ıskalar
         EnemyProjectile p = Instantiate(projectilePrefab, from, Quaternion.LookRotation(dir));
         p.Launch(dir * projectileSpeed, projectileDamage);
+        GameAudio.PlayAt("archer_shot", transform.position);   // Atış sesi: nereden geldiğini duy
     }
 
     // Yek Okçu: soluk, hastalıklı yeşil gözler

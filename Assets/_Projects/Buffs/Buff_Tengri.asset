@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Buff_Tengri
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
   title: "Tengri'nin \xD6fkesi"
-  description: "\xD6ld\xFCrd\xFC\u011F\xFCn d\xFC\u015Fmandan ok yak\u0131ndakine
-    seker"
+  description: "Tam gerilimli isabet y\u0131ld\u0131r\u0131m \xE7a\u011F\u0131r\u0131r"
   color: {r: 1, g: 1, b: 1, a: 1}
   stat: 9
   value: 3

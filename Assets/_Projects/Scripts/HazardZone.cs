@@ -9,8 +9,34 @@ public class HazardZone : MonoBehaviour
     [SerializeField] private float tickInterval = 0.5f;   // saniye
     [SerializeField] private float firstTickDelay = 0.1f; // Kenara değer değmez değil, minik bir tolerans
 
+    [SerializeField] private float safeHeight = 0.1f;     // Ayaklar lav yüzeyinin bu kadar üstündeyse (köprü, zıplama) yanmaz
+
     private PlayerHealth playerInside;
+    private CharacterController playerBody;
     private float tickTimer;
+    private float meshTopLocal = 0.5f;   // Lav modelinin üst yüzeyi, KENDİ yerel uzayında (küp için 0.5)
+
+    private void Awake()
+    {
+        // Modelin üst yüzeyini yerel uzayda bul. (Dünya kutusu kullanmıyoruz: lav biraz eğikse
+        // uzun bir şeridin dünya kutusu olduğundan çok daha yüksek çıkar.)
+        MeshFilter mf = GetComponent<MeshFilter>();
+        if (mf != null && mf.sharedMesh != null) meshTopLocal = mf.sharedMesh.bounds.max.y;
+    }
+
+    // Oyuncu lavın üstünde bir şeyde mi duruyor (köprü) ya da havada mı (lavın üstünden zıplıyor)?
+    private bool FeetAboveLava()
+    {
+        if (playerBody == null) return false;
+        Bounds b = playerBody.bounds;
+        Vector3 feet = new Vector3(b.center.x, b.min.y, b.center.z);
+
+        // Ayakların TAM ALTINDAKİ lav yüzeyi: ayağı lavın yerel uzayına çevir, yüksekliği
+        // yüzeye eşitle, dünyaya geri çevir. Lav eğik ya da dönük olsa da doğru çıkar.
+        Vector3 local = transform.InverseTransformPoint(feet);
+        Vector3 surface = transform.TransformPoint(new Vector3(local.x, meshTopLocal, local.z));
+        return feet.y > surface.y + safeHeight;
+    }
 
     private void Reset()
     {
@@ -22,6 +48,7 @@ public class HazardZone : MonoBehaviour
         PlayerHealth p = other.GetComponentInParent<PlayerHealth>();
         if (p == null) return;
         playerInside = p;
+        playerBody = p.GetComponent<CharacterController>();
         tickTimer = firstTickDelay;
     }
 
@@ -33,6 +60,7 @@ public class HazardZone : MonoBehaviour
     private void Update()
     {
         if (playerInside == null) return;
+        if (FeetAboveLava()) { tickTimer = firstTickDelay; return; }   // Köprüdesin: yanma, inersen sayaç baştan
 
         tickTimer -= Time.deltaTime;
         if (tickTimer <= 0f)

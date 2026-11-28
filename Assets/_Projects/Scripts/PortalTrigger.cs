@@ -48,6 +48,7 @@ public class PortalTrigger : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             used = true;
+            GameAudio.Play("door_enter");
             switch (action)
             {
                 case PortalAction.StartRun:    Run.Begin(); break;
