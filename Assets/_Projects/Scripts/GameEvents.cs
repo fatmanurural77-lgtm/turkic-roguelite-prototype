@@ -12,12 +12,14 @@ public static class GameEvents
     public static event Action PlayerDashed;                    // Oyuncu dash attı
     public static event Action<int> PlayerDamaged;              // Oyuncu hasar aldı (miktar)
     public static event Action RoomCleared;                     // Oda temizlendi
+    public static event Action PlayerDied;                      // Oyuncu öldü
 
     public static void RaiseArrowHit(ArrowHitInfo info)              => ArrowHit?.Invoke(info);
     public static void RaiseEnemyKilled(EnemyBase enemy, Vector3 at) => EnemyKilled?.Invoke(enemy, at);
     public static void RaisePlayerDashed()                           => PlayerDashed?.Invoke();
     public static void RaisePlayerDamaged(int amount)                => PlayerDamaged?.Invoke(amount);
     public static void RaiseRoomCleared()                            => RoomCleared?.Invoke();
+    public static void RaisePlayerDied()                             => PlayerDied?.Invoke();
 
     // Static event'ler sahneler arası (ve Domain Reload kapalıysa Play oturumları arası) yaşar.
     // Her Play başında aboneleri temizle: ölü objelere bağlı "sarkık" abonelikler kalmasın.
@@ -29,6 +31,7 @@ public static class GameEvents
         PlayerDashed = null;
         PlayerDamaged = null;
         RoomCleared = null;
+        PlayerDied = null;
     }
 }
 

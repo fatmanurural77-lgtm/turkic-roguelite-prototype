@@ -44,7 +44,7 @@ public class PortalTrigger : MonoBehaviour
     {
         transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
 
-        if (used || playerInside == null || playerInside.IsDead) return;
+        if (used || playerInside == null || playerInside.IsDead || PauseMenu.IsPaused) return;
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             used = true;

@@ -1,0 +1,132 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+// Player prefab'ının köküne takılır (her sahnede vardır). Hikâye sahnelerini seçer ve
+// ekranın altında altyazı gibi gösterir: Oba'ya varışta, ölüp dönünce, kazanıp dönünce
+// ve Tamu'da ölüm anında (Erlik). Satırlar kendiliğinden ilerler; [F] ile hızlandırılır.
+public class NarrativeDirector : MonoBehaviour
+{
+    [SerializeField] private StoryDatabase database;
+    [SerializeField] private float startDelay = 0.8f;      // Sahne açılınca biraz bekle
+    [SerializeField] private float charsPerSecond = 45f;   // Daktilo hızı
+    [SerializeField] private float extraReadTime = 1.6f;   // Satır tamamlandıktan sonra okuma süresi
+
+    private readonly Queue<StoryDatabase.Line> queue = new Queue<StoryDatabase.Line>();
+    private StoryDatabase.Line current;
+    private float revealed;     // Kaç harf göründü (daktilo efekti)
+    private float lineTimer;
+
+    private static readonly Dictionary<string, Color> SpeakerColors = new Dictionary<string, Color>
+    {
+        { "Akbaş Kam",  new Color(0.85f, 0.75f, 0.55f) },
+        { "Tolun",      new Color(0.55f, 0.8f, 1f) },
+        { "Erlik Han",  new Color(0.9f, 0.2f, 0.2f) },
+        { "Ulukay",     new Color(0.6f, 0.9f, 0.5f) },
+        { "Kutlu",      new Color(1f, 0.85f, 0.4f) },
+        { "Bolat Usta", new Color(1f, 0.55f, 0.25f) },
+    };
+
+    private void OnEnable()  { GameEvents.PlayerDied += OnPlayerDied; }
+    private void OnDisable() { GameEvents.PlayerDied -= OnPlayerDied; }
+
+    private void Start()
+    {
+        if (database != null && SceneManager.GetActiveScene().name == SceneFlow.Oba)
+            StartCoroutine(PlayObaArrival());
+    }
+
+    private IEnumerator PlayObaArrival()
+    {
+        yield return new WaitForSecondsRealtime(startDelay);   // timeScale'den bağımsız bekle
+
+        SaveData d = SaveSystem.Data;
+        StoryDatabase.Trigger t = d.lastRunResult switch
+        {
+            RunResult.Death   => StoryDatabase.Trigger.ReturnAfterDeath,
+            RunResult.Victory => StoryDatabase.Trigger.ReturnAfterVictory,
+            _                 => StoryDatabase.Trigger.ArriveOba
+        };
+        Play(t, d.deaths, d.victories, d.totalRuns);
+
+        d.lastRunResult = RunResult.None;   // Bu dönüşün hikâyesi anlatıldı
+        SaveSystem.Save();
+    }
+
+    private void OnPlayerDied()
+    {
+        if (database == null) return;
+        SaveData d = SaveSystem.Data;
+        // Ölüm sayısı henüz kayda işlenmedi (Oba'ya dönerken işlenecek): bu ölümü de say
+        Play(StoryDatabase.Trigger.OnDeath, d.deaths + 1, d.victories, d.totalRuns + 1);
+    }
+
+    private void Play(StoryDatabase.Trigger trigger, int deaths, int victories, int runs)
+    {
+        StoryDatabase.Beat beat = database.Pick(trigger, deaths, victories, runs);
+        if (beat == null) return;
+        if (beat.playOnce) SaveSystem.MarkSeen(beat.id);
+
+        queue.Clear();
+        foreach (StoryDatabase.Line l in beat.lines) queue.Enqueue(l);
+        NextLine();
+    }
+
+    private void NextLine()
+    {
+        if (queue.Count == 0) { current = null; return; }
+        current = queue.Dequeue();
+        revealed = 0f;
+        lineTimer = current.text.Length / charsPerSecond + extraReadTime;
+    }
+
+    private void Update()
+    {
+        if (current == null || PauseMenu.IsPaused) return;
+
+        float dt = Time.unscaledDeltaTime;   // Ölüm ağır çekiminde de normal hızda akar
+        revealed += charsPerSecond * dt;
+        lineTimer -= dt;
+
+        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+        {
+            if (revealed < current.text.Length) revealed = current.text.Length;   // Önce tamamını göster
+            else { NextLine(); return; }                                          // Sonra geç
+        }
+
+        if (lineTimer <= 0f) NextLine();
+    }
+
+    private void OnGUI()
+    {
+        if (current == null || PauseMenu.IsPaused) return;
+
+        float w = Mathf.Min(900f, Screen.width - 80f), h = 104f;
+        Rect box = new Rect((Screen.width - w) * 0.5f, Screen.height - h - 70f, w, h);
+
+        Color old = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.75f);
+        GUI.DrawTexture(box, Texture2D.whiteTexture);
+        GUI.color = old;
+
+        Color speakerColor = SpeakerColors.TryGetValue(current.speaker, out Color c) ? c : Color.white;
+        GUIStyle name = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Bold };
+        name.normal.textColor = speakerColor;
+        GUIStyle text = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true };
+        GUIStyle hint = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerRight };
+
+        int count = Mathf.Min(current.text.Length, Mathf.FloorToInt(revealed));
+        GUI.Label(new Rect(box.x + 16, box.y + 8, w - 32, 26), current.speaker, name);
+        GUI.Label(new Rect(box.x + 16, box.y + 36, w - 32, h - 44), current.text.Substring(0, count), text);
+        GUI.Label(new Rect(box.x, box.y, w - 10, h - 4), "[F] geç", hint);
+    }
+
+    // Test için: Inspector'da component'in ⋮ menüsünden çalıştır
+    [ContextMenu("Kayıt dosyasını sıfırla (hikâyeyi baştan göster)")]
+    private void ResetSave()
+    {
+        SaveSystem.ResetAll();
+    }
+}

@@ -66,6 +66,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;   // Menü açıkken girdi okuma
         float dt = Time.deltaTime;
         nockTimer -= dt;
         hitMarkerTimer -= dt;

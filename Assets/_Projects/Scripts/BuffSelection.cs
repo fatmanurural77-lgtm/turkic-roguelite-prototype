@@ -30,7 +30,7 @@ public class BuffSelection : MonoBehaviour
 
     private void Update()
     {
-        if (!isOpen) return;
+        if (!isOpen || PauseMenu.IsPaused) return;
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 

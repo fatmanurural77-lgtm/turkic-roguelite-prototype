@@ -82,6 +82,7 @@ public class PlayerMotor : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;   // Menü açıkken girdi okuma
         float dt = Time.deltaTime;
         Keyboard kb = Keyboard.current;
 

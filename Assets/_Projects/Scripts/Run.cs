@@ -51,8 +51,9 @@ public static class Run
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
 
-    public static void Victory() => End();   // İleride: ödül hesapla
-    public static void Defeat()  => End();   // İleride: ödül hesapla (daha az)
+    // Koşunun sonucunu kalıcı kayda yaz (hikâye ve ileride kut ödülü buna bakar)
+    public static void Victory() { SaveSystem.RecordRunEnd(true);  End(); }
+    public static void Defeat()  { SaveSystem.RecordRunEnd(false); End(); }
 
     private static void End()
     {

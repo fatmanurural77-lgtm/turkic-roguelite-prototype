@@ -91,13 +91,14 @@ public class PlayerHealth : MonoBehaviour
         if (hitStopTimer > 0f)
         {
             hitStopTimer -= realDt;
-            if (hitStopTimer <= 0f && !isDead) Time.timeScale = 1f;
+            // Menü açıksa zamanı başlatma: menü kapanınca PauseMenu kendisi geri açar
+            if (hitStopTimer <= 0f && !isDead && !PauseMenu.IsPaused) Time.timeScale = 1f;
         }
 
         invulnTimer -= Time.deltaTime;
         flashAlpha = Mathf.MoveTowards(flashAlpha, 0f, flashFadeSpeed * realDt);
 
-        if (isDead)
+        if (isDead && !PauseMenu.IsPaused)   // Menü açıkken Oba'ya dönüş sayacı durur
         {
             restartTimer -= realDt;
             bool skip = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
@@ -112,6 +113,7 @@ public class PlayerHealth : MonoBehaviour
     private void Die()
     {
         isDead = true;
+        GameEvents.RaisePlayerDied();   // Erlik'in ölüm satırı vb. dinleyenler için
         restartTimer = returnDelay;
         Time.timeScale = deathSlowMo;
         flashAlpha = 0.6f;

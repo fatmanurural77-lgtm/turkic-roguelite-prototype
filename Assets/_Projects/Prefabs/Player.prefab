@@ -1251,6 +1251,8 @@ GameObject:
   - component: {fileID: 5104013730462233264}
   - component: {fileID: 4005463340984221790}
   - component: {fileID: 4119937633726516397}
+  - component: {fileID: 7359306707959694058}
+  - component: {fileID: 3026351220113637279}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1419,7 +1421,7 @@ MonoBehaviour:
   hitFlashAlpha: 0.35
   flashFadeSpeed: 2.5
   deathSlowMo: 0.25
-  returnDelay: 2.5
+  returnDelay: 4.5
 --- !u!114 &5104013730462233264
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1462,6 +1464,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f15ecc969f493c3448dfb4ae2c4cfc0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponLoadout
+--- !u!114 &7359306707959694058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098750207693393736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0495e5a16dcb31479f20dd7c01290d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
+  minSensitivity: 0.02
+  maxSensitivity: 0.4
+--- !u!114 &3026351220113637279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098750207693393736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6995eb89be463b14383326d6eb1fb98a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeDirector
+  database: {fileID: 11400000, guid: 9b4ac77f9ceed0344ad73267e20d4bdd, type: 2}
+  startDelay: 0.8
+  charsPerSecond: 45
+  extraReadTime: 1.6
 --- !u!1001 &1053125534514086248
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -32,6 +32,7 @@ public class WeaponPickup : MonoBehaviour
     {
         if (display != null) display.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
 
+        if (PauseMenu.IsPaused) return;
         if (!playerInside || Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame) return;
 
         Run.SelectedWeapon = weapon;

@@ -24,8 +24,19 @@ public class PlayerLook : MonoBehaviour
         recoilYaw += side;
     }
 
+    // Duraklatma menüsü okur/yazar; kalıcı olarak PlayerPrefs'te saklanır
+    public const string SensitivityKey = "MouseSensitivity";
+    public float Sensitivity
+    {
+        get => sensitivity;
+        set => sensitivity = value;
+    }
+
     private void Start()
     {
+        // Kayıtlı hassasiyet varsa onu kullan (oyunu kapatıp açsan da hatırlanır)
+        sensitivity = PlayerPrefs.GetFloat(SensitivityKey, sensitivity);
+
         // İmleci ekranın ortasına kilitle ve gizle
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -33,6 +44,7 @@ public class PlayerLook : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;   // Menü açıkken girdi okuma
         if (Mouse.current == null) return;  // Mouse yoksa (nullptr kontrolü gibi)
 
         Vector2 delta = Mouse.current.delta.ReadValue() * sensitivity;

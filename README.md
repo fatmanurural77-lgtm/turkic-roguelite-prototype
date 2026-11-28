@@ -3,7 +3,7 @@
 A first-person action roguelite with RPG elements, inspired by Turkic mythology, built in Unity.
 Pick your weapon in the safe camp (**Oba**), fight through the rooms of the underworld (**Tamu**), collect the boons of the gods, face the boss — and return, whether in victory or in death.
 
-> **Status:** Gameplay prototype. Movement, two weapons (bow and spear), three enemy types, buff cards and the run loop are playable. The bow and arrow are modeled in Blender; the rest is still greybox.
+> **Status:** Gameplay prototype. Movement, two weapons (bow and spear), three enemy types, a two-phase boss, buff cards and the run loop are playable. The bow and arrow are modeled in Blender; the rest is still greybox.
 
 ---
 
@@ -48,6 +48,14 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 | **Archer** (blue) | Keeps range, flashes orange, fires a slow projectile; repositions when you hide | Use cover, interrupt its wind-up |
 | **Charger** (green) | Flashes red, then dashes in a straight line; armored during wind-up; stunned if it hits a wall | Dodge sideways at the last moment, punish while tired (grey) |
 
+**Boss — Temir Han (prototype)**
+- Picks its next attack by distance and never repeats the same one twice in a row
+  - *Ground Slam* — an expanding ring of rocks; jump over it
+  - *Ember Fan* — a fan of slow projectiles; slip through the gaps or use cover
+  - *Bull Charge* — a long straight charge; dash aside, and it is stunned if it hits a wall
+- At half health it roars (briefly invulnerable), summons minions and enters an enraged phase: every attack gets faster and doubles up
+- Big health bar with name; all minions die with the boss
+
 **Boons (buff cards)** — data-driven, picked after each room
 - *Stat boons:* Bozkır Rüzgârı (move speed), Usta Okçu (draw speed), Çelik Temren (damage, bow and spear), İkiz Ok (extra arrows on full draw), Delici Temren (pierce), Kurt Yüreği (max health), Tulpar (dash cooldown), Kımız (heal)
 - *Behavior boons:* Börü Sürüsü (arrows ricochet from kills), Tengri'nin Öfkesi (lightning on full-draw hits), Rüzgâr Oku (instant full draw after a dash), Umay'ın Lütfu (heal on room clear)
@@ -60,6 +68,11 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 
 **Arena**
 - Walls, ramps, a raised platform, pillars, cover and lava hazards (enemies path around lava)
+
+**Story**
+- Subtitle-style dialogue with a typewriter effect: an intro in Oba, lines when you return after a death or a victory, and Erlik Han speaking at the moment you die
+- Conditional lines: the game picks the highest-priority scene that matches your death and victory counts; special moments (first death, first win, tenth death) play once
+- Save file (`save.json`) keeps runs, deaths, victories and which scenes you have already seen
 
 ## Controls
 
@@ -75,7 +88,9 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 | `Right Mouse` (hold / release) | Spear: aim / throw |
 | `Right Mouse` (spear thrown) | Spear: recall |
 | `1` `2` `3` | Pick a boon card |
+| `Esc` | Pause menu (controls, mouse sensitivity, abandon run, quit) |
 | `E` | Interact (weapon rack, portal, door, skip return screen) |
+| `F` | Dialogue: show full line / next line |
 | `T` | Debug: test camera shake |
 
 ## Tech
@@ -90,7 +105,7 @@ Oba ──► Room 1 ──► [pick a boon] ──► Room 2 ──► [pick a 
 Assets/_Projects/
 ├── Scenes/      ObaScene (build index 0), ArenaScene (1)
 ├── Scripts/     All gameplay code
-├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, EnemyProjectile, Arrow, ThrownSpear, Target
+├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, Boss, EnemyProjectile, Arrow, ThrownSpear, Target
 ├── Buffs/       Boon assets (BuffDefinition) and the BuffPool
 ├── Models/      FBX exports from Blender (+ extracted materials)
 └── Materials/   Greybox materials
@@ -112,10 +127,14 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `EnemyBase` | Shared enemy behavior: health, hit reactions, scaling, death |
 | `Enemy` / `EnemyArcher` / `EnemyCharger` | Chaser, archer and charger behaviors |
 | `EnemyProjectile` | Archer projectile |
-| `WaveManager` | Waves within a room, enemy mix, room clear, boss victory |
+| `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
+| `BossGuardian` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
+| `PauseMenu` | Pause, controls, mouse sensitivity (saved), quit |
+| `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes |
+| `StoryDatabase` / `NarrativeDirector` | Story scenes with conditions and priorities (asset), choosing and showing them as subtitles |
 | `BuffDefinition` / `BuffPool` / `BuffSelection` | Boon data, boon pool, card selection |
 | `BuffEffects` | Behavior boons driven by game events |
-| `GameEvents` | Global event bus (arrow hit, enemy killed, dash, damage, room cleared) |
+| `GameEvents` | Global event bus (arrow hit, enemy killed, dash, damage, room cleared, player died) |
 | `Run` / `SceneFlow` | Run state across scenes (room, health, boons, selected weapon), scene loading |
 | `PortalTrigger` / `HazardZone` | Interactable portals, damaging areas |
 
@@ -127,10 +146,14 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - **Event bus:** gameplay code announces what happened through `GameEvents`; listeners (boon effects, later quests and stats) subscribe without the source knowing about them. Subscribe in `OnEnable`, unsubscribe in `OnDisable`.
 - **Data-driven boons:** boons are `ScriptableObject` assets. Adding a boon means creating an asset, not writing code. New `StatType` values are appended at the end of the enum so existing assets keep their meaning.
 - **Single source of truth for stats:** `PlayerStats.Rebuild()` recomputes every value from the run's boon list instead of incrementally adding to it.
-- **Template Method for enemies:** `EnemyBase` owns the update skeleton (stun, player-on-top, stop decision, color priority); subclasses only fill in `UpdateBehavior`, `TryGetStateColor` and `OnHit`.
+- **Template Method for enemies:** `EnemyBase` owns the update skeleton (stun, player-on-top, stop decision, color priority); subclasses only fill in `UpdateBehavior`, `TryGetStateColor`, `OnHit` and optionally `CanTakeDamage`.
+- **Coroutine boss brain:** the boss's whole AI is one readable loop (chase → choose → attack → maybe enrage); each attack is its own coroutine.
+- **Pause:** `Time.timeScale = 0` freezes game time, but `Update` still runs, so every input reader checks `PauseMenu.IsPaused` first.
 - **Interfaces over concrete types:** weapons hit anything implementing `IDamageable`; all player weapons are tagged with `IPlayerWeapon`.
 - **All weapons live on the Player, one is enabled:** `WeaponLoadout` switches the selected weapon's logic and visuals on and the others off, so switching is instant and allocates nothing. New `WeaponType` values are appended at the end of the enum.
 - **Run state is static data** (`Run`), so it survives scene loads without a persistent GameObject.
+- **Two kinds of memory:** `Run` lives only for one run; `SaveSystem` is written to disk (`Application.persistentDataPath/save.json`) and survives closing the game. `PlayerPrefs` is used only for settings.
+- **Data-driven story:** dialogue lives in a `StoryDatabase` asset. Each scene has a trigger, conditions and a priority, so new lines are added without code.
 - **Visuals are separate from logic:** models are children of logic objects, so greybox shapes can be swapped for Blender models without code changes.
 
 ## Art Pipeline (Blender → Unity)
@@ -159,10 +182,13 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Weapon selection in Oba; spear with a 3-hit combo
 - [x] Spear throw and recall
 - [ ] Spear-specific boons
-- [ ] Boss prototype
+- [x] Boss prototype (Temir Han: three attacks, two phases)
+- [x] Pause menu
+- [ ] Temir Han polish: weak point on its back (bellows), lava growth in phase 2
 - [ ] Longer runs: more rooms, room types (elite, rest, merchant)
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
-- [ ] Save system and meta-progression currency
+- [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)
+- [ ] Meta-progression currency (kut) and Oba upgrades
 - [ ] Oba systems: blacksmith, skill tree, NPC dialogue, side quests, rescued souls
 - [ ] More weapons: sword, shield (parry)
 - [ ] Lighting / post-processing pass, then enemy and environment models

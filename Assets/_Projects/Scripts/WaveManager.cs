@@ -7,10 +7,10 @@ using UnityEngine.InputSystem;
 
 // Her arena sahnesinde bir tane. Bir ODAyı yönetir:
 // Ara -> Doğurma -> Savaş  (x dalga sayısı)  -> Oda Temizlendi (kapı açılır)
-// Boss odasıysa: -> Zafer -> Oba
+// Boss odasıysa (ve Boss Prefab atanmışsa): -> Boss dövüşü -> Zafer -> Oba
 public class WaveManager : MonoBehaviour
 {
-    public enum WaveState { Intermission, Spawning, Fighting, ChoosingBuff, RoomCleared, Victory }
+    public enum WaveState { Intermission, Spawning, Fighting, ChoosingBuff, RoomCleared, Victory, Boss }
 
     [Header("Referanslar")]
     [SerializeField] private EnemyBase enemyPrefab;        // Yakın dövüşçü (kovalayan)
@@ -29,6 +29,11 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private int wavesPerRoom = 2;        // Normal odada dalga sayısı
     [SerializeField] private int bossRoomWaves = 3;       // Boss odasında (şimdilik zor bir oda)
     [SerializeField] private float victoryReturnDelay = 3f;
+
+    [Header("Boss")]
+    [SerializeField] private EnemyBase bossPrefab;        // Boş bırakılırsa boss odası eskisi gibi zor dalgalar olur
+    [SerializeField] private Transform bossSpawnPoint;    // Boş bırakılırsa arenanın merkezi
+    [SerializeField] private float bossIntroTime = 3f;
 
     [Header("Zorluk")]
     [SerializeField] private int baseEnemyCount = 3;      // İlk odanın ilk dalgası
@@ -58,6 +63,11 @@ public class WaveManager : MonoBehaviour
     private int pendingSpawns;
     private float intermissionTimer;
     private float victoryTimer;
+    private bool isBossFight;
+
+    // Boss'un adı prefab'ından okunur: her boss kendi adını taşır, burada sabit yazı yok.
+    // "is" + değişken: C++'taki dynamic_cast<BossGuardian*>(bossPrefab) gibi.
+    private string BossDisplayName => bossPrefab is BossGuardian guardian ? guardian.BossName : "Boss";
     private Transform player;
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -83,6 +93,14 @@ public class WaveManager : MonoBehaviour
 
     private IEnumerator RunRoom()
     {
+        // --- BOSS ODASI: dalgalar yerine tek bir büyük düşman ---
+        if (Run.IsBossRoom && bossPrefab != null)
+        {
+            yield return BossFight();         // Coroutine içinden başka bir coroutine'i bekle
+            yield return VictorySequence();
+            yield break;
+        }
+
         while (CurrentWave < totalWaves)
         {
             CurrentWave++;
@@ -136,14 +154,58 @@ public class WaveManager : MonoBehaviour
             yield break;
         }
 
-        // --- 4b) BOSS TEMİZLENDİ: zafer, sonra Oba ---
+        // --- 4b) BOSS ODASI (dalga modu) TEMİZLENDİ ---
+        yield return VictorySequence();
+    }
+
+    private IEnumerator BossFight()
+    {
+        isBossFight = true;
+        CurrentWave = 1;
+        totalWaves = 1;
+
+        // Giriş: kısa bir gerilim anı
+        State = WaveState.Intermission;
+        intermissionTimer = bossIntroTime;
+        while (intermissionTimer > 0f)
+        {
+            intermissionTimer -= Time.deltaTime;
+            yield return null;
+        }
+
+        // Doğma noktası (NavMesh'e yapıştır)
+        Vector3 pos = bossSpawnPoint != null ? bossSpawnPoint.position : Vector3.zero;
+        if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 5f, NavMesh.AllAreas)) pos = hit.position;
+
+        // Büyük bir doğma işareti
+        GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        Destroy(marker.GetComponent<Collider>());
+        marker.transform.position = pos + Vector3.up * 0.02f;
+        marker.transform.localScale = new Vector3(4f, 0.01f, 4f);
+        marker.GetComponent<Renderer>().material.SetColor(BaseColorId, new Color(0.9f, 0.1f, 0.1f));
+        yield return new WaitForSeconds(1.2f);
+        Destroy(marker);
+
+        State = WaveState.Boss;
+        EnemyBase boss = Instantiate(bossPrefab, pos + Vector3.up, Quaternion.identity);
+
+        while (boss != null) yield return null;   // Boss ölene kadar bekle (Destroy edilince "sahte null")
+
+        // Boss ölünce çağırdığı yardımcılar da ölsün
+        foreach (EnemyBase e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            if (e != null && !e.IsDead) e.TakeHit(9999, e.transform.position, Vector3.up);
+        alive.Clear();
+    }
+
+    private IEnumerator VictorySequence()
+    {
         State = WaveState.Victory;
         OnRunCompleted?.Invoke();
         victoryTimer = victoryReturnDelay;
         while (victoryTimer > 0f)
         {
             victoryTimer -= Time.unscaledDeltaTime;
-            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) break;
+            if (!PauseMenu.IsPaused && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) break;
             yield return null;
         }
         Run.Victory();
@@ -215,8 +277,11 @@ public class WaveManager : MonoBehaviour
         GUIStyle big = new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
 
         string room = Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}";
-        GUI.Label(new Rect(0, 15, Screen.width, 30),
-                  $"{room}   |   DALGA {CurrentWave} / {totalWaves}   |   Kalan: {AliveCount()}", small);
+        if (isBossFight)
+            GUI.Label(new Rect(0, 15, Screen.width, 30), room, small);
+        else
+            GUI.Label(new Rect(0, 15, Screen.width, 30),
+                      $"{room}   |   DALGA {CurrentWave} / {totalWaves}   |   Kalan: {AliveCount()}", small);
 
         switch (State)
         {
@@ -225,8 +290,10 @@ public class WaveManager : MonoBehaviour
                     ? (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1}")
                     : $"DALGA {CurrentWave - 1} TEMİZLENDİ!";
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), title, big);
-                GUI.Label(new Rect(0, Screen.height * 0.25f + 55, Screen.width, 60),
-                          $"Dalga {CurrentWave}: {Mathf.CeilToInt(intermissionTimer)}", big);
+                string sub = isBossFight
+                    ? $"{BossDisplayName} uyanıyor... {Mathf.CeilToInt(intermissionTimer)}"
+                    : $"Dalga {CurrentWave}: {Mathf.CeilToInt(intermissionTimer)}";
+                GUI.Label(new Rect(0, Screen.height * 0.25f + 55, Screen.width, 60), sub, big);
                 break;
 
             case WaveState.ChoosingBuff:

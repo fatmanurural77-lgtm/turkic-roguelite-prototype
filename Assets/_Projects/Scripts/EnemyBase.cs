@@ -45,6 +45,11 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     public bool IsDead => isDead;
+    public int CurrentHealth => health;
+    public int MaxHealth { get; private set; }   // Ölçeklenmiş maksimum can (can barları için)
+
+    // Alt sınıf "şu an hasar almıyorum" diyebilir (ör. boss'un kükreme anı)
+    protected virtual bool CanTakeDamage => true;
     protected bool IsStunned => stunTimer > 0f;
     protected bool PlayerAlive => player != null && playerHealth != null && !playerHealth.IsDead;
 
@@ -56,6 +61,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         baseColor = rend.material.GetColor(BaseColorId);
         currentColor = baseColor;
         health = maxHealth;
+        MaxHealth = maxHealth;
 
         PlayerMotor p = FindFirstObjectByType<PlayerMotor>();
         if (p != null)
@@ -145,13 +151,14 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     public void ApplyScaling(float healthMultiplier, float speedMultiplier)
     {
         health = Mathf.CeilToInt(maxHealth * healthMultiplier);
+        MaxHealth = health;
         agent.speed *= speedMultiplier;
         agent.acceleration *= speedMultiplier;
     }
 
     public void TakeHit(int damage, Vector3 point, Vector3 direction)
     {
-        if (isDead) return;   // Delici ok aynı frame'de ölü düşmana tekrar vurmasın
+        if (isDead || !CanTakeDamage) return;   // Ölüyse ya da dokunulmazsa hasar alma
 
         health -= damage;
         flashTimer = flashTime;

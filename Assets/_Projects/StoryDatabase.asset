@@ -1,0 +1,192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0225f36a07959ca4f8d2e7614ddccd07, type: 3}
+  m_Name: StoryDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::StoryDatabase
+  beats:
+  - id: intro
+    trigger: 0
+    priority: 100
+    playOnce: 1
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: 0
+    lines:
+    - speaker: "Akba\u015F Kam"
+      text: "Ayaru'nun davulu h\xE2l\xE2 \xE7al\u0131yor, avc\u0131. Kut'u burada
+        de\u011Fil. Tamu'da, Erlik'in elinde."
+    - speaker: Tolun
+      text: O zaman ben inerim.
+    - speaker: "Akba\u015F Kam"
+      text: "Bedeniyle Tamu'ya inen olmad\u0131. T\xF6reye ayk\u0131r\u0131 bu."
+    - speaker: "Akba\u015F Kam"
+      text: "...Ama kap\u0131y\u0131 a\xE7aca\u011F\u0131m. Silah\u0131n\u0131 se\xE7,
+        sonra ta\u015F halkaya git."
+  - id: first_death_return
+    trigger: 1
+    priority: 100
+    playOnce: 1
+    minDeaths: 1
+    maxDeaths: 1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: "Akba\u015F Kam"
+      text: "Ate\u015Ften \xE7\u0131kan ilk adam sen de\u011Filsin. Ama \xE7\u0131plak
+        \xE7\u0131kan ilk adam olabilirsin."
+    - speaker: Tolun
+      text: Davul. Davul beni geri getirdi.
+    - speaker: "Akba\u015F Kam"
+      text: "Ayaru'nun davulu. Gitmeden \xF6nce kut'unun bir ucunu buna ba\u011Flam\u0131\u015F.
+        Kendisi d\xF6nemedi... ama sen ayn\u0131 kandans\u0131n."
+    - speaker: Tolun
+      text: "O zaman \xE7almaya devam et."
+    - speaker: "Akba\u015F Kam"
+      text: "Ellerim ya\u015Fl\u0131, avc\u0131. Sen ne kadar \xE7abuk \xF6l\xFCrsen,
+        ben o kadar \xE7abuk yorulurum."
+  - id: death_ulukay
+    trigger: 1
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Ulukay
+      text: "Yine mi? Sana ok atmay\u0131 ben \xF6\u011Frettim, ka\xE7may\u0131 de\u011Fil.
+        Belli oluyor."
+  - id: death_kam_drum
+    trigger: 1
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: "Akba\u015F Kam"
+      text: "Davul \xE7atlad\u0131 m\u0131 diye bak\u0131yorum, avc\u0131. \u015Eimdilik
+        dayan\u0131yor. \u015Eimdilik."
+  - id: death_kutlu
+    trigger: 1
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Kutlu
+      text: "Tolun abi! Tamu'da ne vard\u0131? Erlik'i g\xF6rd\xFCn m\xFC? B\xFCy\xFCk
+        m\xFCyd\xFC?"
+    - speaker: Tolun
+      text: "B\xFCy\xFCkt\xFC, Kutlu."
+  - id: first_victory_return
+    trigger: 2
+    priority: 100
+    playOnce: 1
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: 1
+    maxVictories: 1
+    maxRuns: -1
+    lines:
+    - speaker: Bolat Usta
+      text: "(Temir Han'\u0131n ad\u0131n\u0131 duyunca uzun bir sessizlik.) O demirciyi
+        tan\u0131yorum."
+    - speaker: Tolun
+      text: "Nas\u0131l?"
+    - speaker: Bolat Usta
+      text: "Bir kere \xF6ld\xFCm, Tolun. Gen\xE7ken. \xDC\xE7 g\xFCn. Kimse sormad\u0131
+        nereye gitti\u011Fimi."
+    - speaker: Bolat Usta
+      text: "Yar\u0131n gel. Yay\u0131n\u0131 da getir."
+  - id: victory_kam
+    trigger: 2
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: "Akba\u015F Kam"
+      text: "Canl\u0131 d\xF6nd\xFCn. Davul bile \u015Fa\u015F\u0131rd\u0131."
+  - id: erlik_first
+    trigger: 3
+    priority: 100
+    playOnce: 1
+    minDeaths: 1
+    maxDeaths: 1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Erlik Han
+      text: "Bedeniyle gelen bir canl\u0131. Ne zamand\u0131r g\xF6rmemi\u015Ftim
+        bunu. Ne ar\u0131yorsun burada, Ayaru'nun karde\u015Fi?"
+  - id: erlik_ten
+    trigger: 3
+    priority: 100
+    playOnce: 1
+    minDeaths: 10
+    maxDeaths: 10
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Erlik Han
+      text: "On. Ben saymay\u0131 b\u0131rakmam, avc\u0131. Benim i\u015Fim saymakt\u0131r."
+  - id: erlik_shadow
+    trigger: 3
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Erlik Han
+      text: "Yine mi sen, g\xF6lge?"
+  - id: erlik_patient
+    trigger: 3
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Erlik Han
+      text: "Tamu sab\u0131rl\u0131d\u0131r, avc\u0131. Ben daha da sab\u0131rl\u0131y\u0131m."
+  - id: erlik_sister
+    trigger: 3
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    lines:
+    - speaker: Erlik Han
+      text: "Karde\u015Fin seni bekliyor mu san\u0131yorsun?"
