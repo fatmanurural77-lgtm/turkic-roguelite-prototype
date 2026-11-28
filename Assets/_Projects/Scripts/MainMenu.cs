@@ -144,6 +144,10 @@ public class MainMenu : MonoBehaviour
                 GUILayout.Label($"Ses: %{Mathf.RoundToInt(GameAudio.Volume * 100)}", label);
                 float nv = GUILayout.HorizontalSlider(GameAudio.Volume, 0f, 1f);
                 if (!Mathf.Approximately(nv, GameAudio.Volume)) GameAudio.Volume = nv;
+                GUILayout.Space(16);
+                GUILayout.Label($"Müzik: %{Mathf.RoundToInt(MusicPlayer.Volume * 100)}", label);
+                float nm = GUILayout.HorizontalSlider(MusicPlayer.Volume, 0f, 1f);
+                if (!Mathf.Approximately(nm, MusicPlayer.Volume)) MusicPlayer.Volume = nm;
                 GUILayout.Space(24);
                 if (GUILayout.Button("Geri", btn)) { PlayerPrefs.Save(); panel = Panel.Main; }
                 break;

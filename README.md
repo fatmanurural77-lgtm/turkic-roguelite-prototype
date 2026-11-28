@@ -71,6 +71,8 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 **Audio**
 - Sound bank asset (`Resources/SoundBank`): every game event has a named slot (bow release, arrow hit, headshot, spear swing, footsteps, archer shot, charger wind-up, boss slam...) where clips are assigned in the Inspector; an empty slot is silent
 - Several clips per slot are picked at random with slight pitch variation; per-slot volume; master volume in the main menu and pause menu
+- Music per place (main menu, Oba, Tamu, Temir Han) with crossfades; the Tamu track keeps playing across rooms; separate music volume
+- Tamu theme: a procedurally synthesized Altai piece (shaman frame drums, kargyraa throat singing with an overtone melody, igil, kopuz, rattles)
 
 **Game feel**
 - Trauma-based camera shake (Perlin noise), FOV kick on dash/sprint, head bob, landing dip
@@ -152,6 +154,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
 | `BossGuardian` / `BossWeakPoint` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
 | `MainMenu` | Title screen with embers: start/continue, settings, delete save, quit |
+| `MusicPlayer` | Background music per scene from `Resources/Music`, crossfades, music volume |
 | `GameAudio` / `SoundBank` | Voice pool, 2D/3D playback, event-driven sounds, footsteps, master volume / event → clips table edited in the Inspector |
 | `GameFonts` / `GameFontApplier` | Game fonts loaded from Resources; sets the default UI font |
 | `PauseMenu` | Pause, controls, mouse sensitivity (saved), back to main menu (in Oba), quit |

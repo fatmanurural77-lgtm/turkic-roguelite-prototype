@@ -75,7 +75,7 @@ public class PauseMenu : MonoBehaviour
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         GUI.color = old;
 
-        const float w = 460f, h = 660f;
+        const float w = 460f, h = 715f;
         GUILayout.BeginArea(new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h), GUI.skin.box);
 
         GUIStyle title = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 34, alignment = TextAnchor.MiddleCenter };
@@ -114,6 +114,10 @@ public class PauseMenu : MonoBehaviour
         GUILayout.Label($"Ses: %{Mathf.RoundToInt(GameAudio.Volume * 100)}", head);
         float v = GUILayout.HorizontalSlider(GameAudio.Volume, 0f, 1f);
         if (!Mathf.Approximately(v, GameAudio.Volume)) GameAudio.Volume = v;
+        GUILayout.Space(6);
+        GUILayout.Label($"Müzik: %{Mathf.RoundToInt(MusicPlayer.Volume * 100)}", head);
+        float mv = GUILayout.HorizontalSlider(MusicPlayer.Volume, 0f, 1f);
+        if (!Mathf.Approximately(mv, MusicPlayer.Volume)) MusicPlayer.Volume = mv;
         GUILayout.Space(18);
 
         // --- Butonlar ---
