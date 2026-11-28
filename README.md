@@ -209,6 +209,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Longer runs: 9 rooms in Kül Bozkırı, two floors, gentler difficulty curve
 - [x] Reward doors: boon, kut or heal
 - [ ] More arena layouts and room types (elite, rest, merchant, soul rooms)
+- [ ] Idea — *Ocak Odası* (survival room): lava drips from the ceiling and slowly floods the room; fight your way to the exit before it rises
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)
 - [x] Meta-progression currency (kut) and the Kut Altar

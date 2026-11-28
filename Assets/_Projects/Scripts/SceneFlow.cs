@@ -8,15 +8,27 @@ public static class SceneFlow
 {
     public const string Oba = "ObaScene";
     public const string Arena = "ArenaScene";
+    public const string ArenaB = "ArenaScene_B";   // X lavlı, ortada Ocak Tepesi
 
     // Normal odalar kata göre bu havuzlardan rastgele seçilir. Yeni arena sahnesi yapınca
     // ilgili kata ekle (ve File > Build Profiles > Scene List'e de ekle!).
     // 1. kat: küçük/orta arenalar. 2. kat: daha büyük, daha tehlikeli arenalar.
-    public static readonly string[] Floor1Rooms = { Arena };
+    public static readonly string[] Floor1Rooms = { Arena, ArenaB };
     public static readonly string[] Floor2Rooms = { Arena };
     public static readonly string[] ArenaRooms = Floor1Rooms;   // Eski ad (başka script kullanıyorsa bozulmasın)
 
-    public static string[] RoomsForFloor(int floor) => floor <= 1 ? Floor1Rooms : Floor2Rooms;
+    // Sadece Build listesinde olan sahneleri döndür: biri eklenmeyi unutulmuşsa oyun takılmasın
+    public static string[] RoomsForFloor(int floor)
+    {
+        string[] pool = floor <= 1 ? Floor1Rooms : Floor2Rooms;
+        System.Collections.Generic.List<string> ok = new System.Collections.Generic.List<string>();
+        foreach (string scene in pool)
+        {
+            if (Application.CanStreamedLevelBeLoaded(scene)) ok.Add(scene);
+            else Debug.LogWarning($"'{scene}' Build Profiles > Scene List'te yok, havuzdan atlandı.");
+        }
+        return ok.Count > 0 ? ok.ToArray() : new[] { Arena };
+    }
     // Boss odası (şimdilik aynı arena, daha zor ayarlarla)
     public const string BossRoom = Arena;
 
