@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 //  1) Eski "--- Environment ---" objesini siler (materyallerini önce alır)
 //  2) Ortada 3 basamaklı bir tepe (zigurat), rampalar, siperler ve duvarlar kurar
 //  3) Yükselen lavı (RisingLava + HazardZone) ekler
-//  4) Doğma noktalarını basamaklara, çıkış kapılarını tepeye, oyuncuyu güney kenarına taşır
+//  4) Doğma noktalarını basamaklara, çıkış kapılarını tepeye, oyuncuyu güney kenarına taşır, bir portal çifti koyar
 //  5) Sahneyi Build listesine ekler
 // Sonra sen: NavMeshSurface > Bake.  (C++ benzetmesi: elle yerleştirmek yerine sahneyi üreten bir "script")
 public static class OcakRoomBuilder
@@ -48,7 +48,8 @@ public static class OcakRoomBuilder
         wallMat = wallMat ? wallMat : stoneMat;
 
         foreach (GameObject root in scene.GetRootGameObjects())
-            if (root.name == "--- Environment ---" || root.name == "--- Ocak Environment ---" || root.name == "Ocak Lavı")
+            if (root.name == "--- Environment ---" || root.name == "--- Ocak Environment ---" || root.name == "Ocak Lavı" ||
+                root.name == "--- Portallar ---")
                 Undo.DestroyObjectImmediate(root);
 
         // --- 2) Yeni çevre ---
@@ -151,6 +152,12 @@ public static class OcakRoomBuilder
                 root.transform.position = new Vector3(0, 7.5f, 0);
             }
         }
+
+        // Işınlanma portalı: güneydoğu zemin köşesinden kuzeybatıdaki 1. basamağa kaçış yolu.
+        // Lav zemini doldurmadan önce kullanışlı; 2. yükselişte (1. basamak dolunca) işe yaramaz olur.
+        PortalTools.CreatePair(new Vector3(19f, 0f, -19f), Quaternion.LookRotation(new Vector3(-1f, 0f, 1f)),
+                               new Vector3(-10.5f, 2.5f, 10.5f), Quaternion.LookRotation(new Vector3(1f, 0f, -1f)),
+                               PortalTools.FindOrCreateRoot().transform);
 
         // --- 5) Build listesi ---
         AddToBuild(scene.path);
