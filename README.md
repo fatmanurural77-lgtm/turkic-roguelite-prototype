@@ -18,6 +18,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 
 - **Oba** — the hub. Pick a weapon at the weapon racks, then enter the portal to start a run. Your weapon choice is remembered between runs.
 - **Tamu rooms** — a few short waves per room. Each cleared room opens **two doors with different rewards**: Tanrı Lütfu (pick 1 of 3 boons), Kut (permanent currency) or Kımız (heal). The reward is given when you clear the room behind that door. The first room always gives a boon.
+- **Ocak Odası** — a survival room that can show up behind a glowing orange door, at most once per floor. A stepped hill stands in the middle; lava rises in three stages (floor, first terrace, second terrace) while enemies keep coming. The ground rumbles and embers drip from the ceiling before each rise. Survive 60 seconds on the hill and you get double kut and a boon. Enemies that wander into the lava burn too.
 - **Kül Bozkırı, the first region, has 9 rooms** across two floors: 8 combat rooms and the boss. Enemies get a little tougher in every room.
 - **Health and boons carry between rooms** (Hades-style); both reset when the run ends. Reaching a new floor (and the boss) restores 30% health.
 - **Difficulty scales with depth** — more enemies, more health, more speed, and new enemy types.
@@ -164,6 +165,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes, kut, upgrade levels |
 | `RoomAtmosphere` | Cave look (no sky, lava lights, player light) that darkens with run depth |
 | `RoomReward` / `DoorReward` | Room reward types and weighted rolls, reward doors (color, light, label) |
+| `RisingLava` | Ocak Odası lava: rises in timed stages with warnings and ember drips, burns enemies below the surface |
+| `OcakRoomBuilder` (Editor) | *Tamu > Ocak Odasını Kur* menu: builds the Ocak arena (hill, ramps, cover, lava, spawn points, doors) in the open scene |
 | `KutWallet` / `KutAltar` / `MetaUpgrades` | Earning kut, the upgrade altar in Oba, upgrade table |
 | `StoryDatabase` / `NarrativeDirector` | Story scenes with conditions and priorities (asset), choosing and showing them as subtitles |
 | `NpcTalk` | Talkable NPC in Oba: name label, "!" for new story, faces the player |
@@ -224,7 +227,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Reward doors: boon, kut or heal
 - [x] Three arena layouts (two for floor 1, one large for floor 2)
 - [ ] More room types (elite, rest, merchant, soul rooms)
-- [ ] Idea — *Ocak Odası* (survival room): lava drips from the ceiling and slowly floods the room; fight your way to the exit before it rises
+- [x] *Ocak Odası* survival room: rising lava, stepped hill, exit doors at the summit
+- [ ] Idea — shielded enemy: blocks hits from the front, so you have to flank it, shove it with the spear's third hit, or shoot it from above
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)
 - [x] Meta-progression currency (kut) and the Kut Altar

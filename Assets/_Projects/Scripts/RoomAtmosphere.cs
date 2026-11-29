@@ -91,6 +91,8 @@ public class RoomAtmosphere : MonoBehaviour
     {
         foreach (HazardZone lava in FindObjectsByType<HazardZone>(FindObjectsSortMode.None))
         {
+            if (lava.GetComponent<RisingLava>() != null) continue;   // Yükselen lav kendi ışığını yönetir
+
             Renderer r = lava.GetComponentInChildren<Renderer>();
             Bounds b = r != null ? r.bounds : new Bounds(lava.transform.position, Vector3.one * 3f);
 

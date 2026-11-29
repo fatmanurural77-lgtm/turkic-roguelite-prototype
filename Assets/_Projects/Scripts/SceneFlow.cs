@@ -11,6 +11,10 @@ public static class SceneFlow
     public const string Arena = "ArenaScene";
     public const string ArenaB = "ArenaScene_B";   // X lavlı, ortada Ocak Tepesi
     public const string ArenaLarge = "ArenaScene_Large";   // 2. kat: kuzeyde teras, ortada lav gölü
+    public const string OcakRoom = "ArenaScene_Ocak";      // Ocak Odası: basamaklı tepe, lav yükselir
+
+    // Ocak sahnesi Build listesinde mi? Değilse Ocak kapısı hiç çıkmaz.
+    public static bool HasOcakRoom => Application.CanStreamedLevelBeLoaded(OcakRoom);
 
     // Normal odalar kata göre bu havuzlardan rastgele seçilir. Yeni arena sahnesi yapınca
     // ilgili kata ekle (ve File > Build Profiles > Scene List'e de ekle!).

@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 // Boss odasıysa (ve Boss Prefab atanmışsa): -> Boss dövüşü -> Zafer -> Oba
 public class WaveManager : MonoBehaviour
 {
-    public enum WaveState { Intermission, Spawning, Fighting, ChoosingBuff, RoomCleared, Victory, Boss }
+    public enum WaveState { Intermission, Spawning, Fighting, ChoosingBuff, RoomCleared, Victory, Boss, Survival }
 
     [Header("Referanslar")]
     [SerializeField] private EnemyBase enemyPrefab;        // Yakın dövüşçü (kovalayan)
@@ -48,6 +48,12 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private float healthPerDepth = 0.15f; // Her derin odada düşman canı +%15 (9. odada ~2.2x)
     [SerializeField] private float speedPerDepth = 0.04f;  // Her derin odada düşman hızı +%4  (9. odada ~1.3x)
 
+    [Header("Ocak Odası (sahnede RisingLava varsa)")]
+    [SerializeField] private int survivalBaseAlive = 4;         // Aynı anda kaç düşman olsun (ilk odalarda)
+    [SerializeField] private float survivalAlivePerDepth = 0.5f; // Derine indikçe kalabalıklaşır
+    [SerializeField] private float survivalSpawnInterval = 1.8f; // Biri ölünce yenisi bu kadar sonra gelir
+    [SerializeField] private int ocakKutMultiplier = 2;          // Kut ödülü normal odanın kaç katı
+
     [Header("Kat Geçişi")]
     [SerializeField, Range(0f, 1f)] private float floorHealPercent = 0.3f;   // Yeni kata inince maks. canın %30'u
 
@@ -72,6 +78,9 @@ public class WaveManager : MonoBehaviour
     private bool isBossFight;
     private float floorBannerUntil;   // Kat yazısı bu zamana kadar görünür
     private string rewardMessage;     // "+18 kut" gibi, oda temizlenince gösterilir
+    private RisingLava risingLava;    // Varsa bu oda bir Ocak Odası: dalga yok, hayatta kalma var
+    private bool isSurvival;
+    private float survivalTimer;
 
     // Boss'un adı prefab'ından okunur: her boss kendi adını taşır, burada sabit yazı yok.
     // "is" + değişken: C++'taki dynamic_cast<BossGuardian*>(bossPrefab) gibi.
@@ -86,6 +95,7 @@ public class WaveManager : MonoBehaviour
 
         PlayerMotor p = FindFirstObjectByType<PlayerMotor>();
         if (p != null) player = p.transform;
+        risingLava = FindFirstObjectByType<RisingLava>();
 
         // Yeni kata (ya da boss'a) inişte Kam'ın davulu duyulur: biraz can
         if (Run.IsFloorStart && p != null)
@@ -114,6 +124,13 @@ public class WaveManager : MonoBehaviour
         {
             yield return BossFight();         // Coroutine içinden başka bir coroutine'i bekle
             yield return VictorySequence();
+            yield break;
+        }
+
+        // --- OCAK ODASI: dalgaları temizlemek yerine lav yükselirken hayatta kal ---
+        if (risingLava != null && !Run.IsBossRoom)
+        {
+            yield return SurvivalRoom();
             yield break;
         }
 
@@ -164,6 +181,72 @@ public class WaveManager : MonoBehaviour
 
         // --- 4b) BOSS ODASI (dalga modu) TEMİZLENDİ ---
         yield return VictorySequence();
+    }
+
+    private IEnumerator SurvivalRoom()
+    {
+        isSurvival = true;
+        CurrentWave = 1;
+        totalWaves = 1;
+
+        // Kısa bir nefes: oyuncu odaya ve tepeye bir göz atsın
+        State = WaveState.Intermission;
+        intermissionTimer = intermissionTime + 2f;
+        while (intermissionTimer > 0f)
+        {
+            intermissionTimer -= Time.deltaTime;
+            yield return null;
+        }
+
+        State = WaveState.Survival;
+        risingLava.Begin();
+        survivalTimer = risingLava.Duration;
+
+        int depth = Run.RoomIndex;
+        int target = Mathf.Min(maxAlive, survivalBaseAlive + Mathf.FloorToInt(survivalAlivePerDepth * depth));
+        float spawnTimer = 0f;
+
+        while (survivalTimer > 0f)
+        {
+            survivalTimer -= Time.deltaTime;
+            spawnTimer -= Time.deltaTime;
+            // Ölen düşmanın yerine yenisi gelir: oda hep kalabalık kalsın
+            if (spawnTimer <= 0f && AliveCount() < target)
+            {
+                // Lav her yeri kapladıysa doğacak yer kalmaz: hata vermeden bekle
+                if (TryGetSpawnPosition(out _)) StartCoroutine(SpawnWithTelegraph());
+                spawnTimer = survivalSpawnInterval;
+            }
+            yield return null;
+        }
+
+        // Dayandın: kalan düşmanlar kora dönüşür, lav çekilir
+        foreach (EnemyBase e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            if (e != null && !e.IsDead) e.TakeHit(9999, e.transform.position, Vector3.up);
+        alive.Clear();
+        risingLava.Recede();
+
+        // Ödül: çifte kut + bir lütuf
+        int amount = RoomRewards.KutAmount(Run.RoomIndex) * ocakKutMultiplier;
+        SaveSystem.Data.kut += amount;
+        Run.KutEarned += amount;
+        SaveSystem.Save();
+        rewardMessage = $"Ocaktan sağ çıktın: +{amount} kut";
+        GameAudio.Play("coins");
+
+        BuffSelection selection = GetComponent<BuffSelection>();
+        if (selection != null)
+        {
+            State = WaveState.ChoosingBuff;
+            bool chosen = false;
+            selection.Show(() => chosen = true);
+            while (!chosen) yield return null;
+        }
+
+        State = WaveState.RoomCleared;
+        OpenDoors();
+        OnRoomCleared?.Invoke();
+        GameEvents.RaiseRoomCleared();
     }
 
     // Odaya girerken seçilen kapının ödülü (Run.CurrentReward)
@@ -233,7 +316,8 @@ public class WaveManager : MonoBehaviour
             if (dr == null) continue;
 
             if (nextIsBoss) { dr.SetBoss(); continue; }
-            RoomReward r = RoomRewards.Roll(hp, first);   // İkinci kapı birinciyle aynı olmasın
+            // İkinci kapı birinciyle aynı olmasın. Ocak Odası katta bir kez çıkabilir.
+            RoomReward r = RoomRewards.Roll(hp, first, Run.CanOfferOcak);
             if (first == null) first = r;
             dr.SetReward(r);
         }
@@ -369,7 +453,7 @@ public class WaveManager : MonoBehaviour
         result = Vector3.zero;
         if (spawnPointsRoot == null || spawnPointsRoot.childCount == 0) return false;
 
-        for (int attempt = 0; attempt < 10; attempt++)
+        for (int attempt = 0; attempt < 20; attempt++)
         {
             Transform sp = spawnPointsRoot.GetChild(UnityEngine.Random.Range(0, spawnPointsRoot.childCount));
             Vector3 candidate = sp.position + new Vector3(UnityEngine.Random.Range(-1.5f, 1.5f), 0f, UnityEngine.Random.Range(-1.5f, 1.5f));
@@ -378,6 +462,8 @@ public class WaveManager : MonoBehaviour
 
             if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, SpawnAreaMask))
             {
+                // Ocak Odası: lavın altında kalan yerlerde doğma (doğar doğmaz yanmasın)
+                if (risingLava != null && hit.position.y < risingLava.SurfaceY + 0.5f) continue;
                 result = hit.position;
                 return true;
             }
@@ -392,7 +478,9 @@ public class WaveManager : MonoBehaviour
 
         string room = $"{Run.RegionTitle}  ·  {Run.Floor}. KAT  ·  " +
                       (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1} / {Run.TotalRooms}  ·  Ödül: {RoomRewards.Title(Run.CurrentReward)}");
-        if (isBossFight)
+        if (isSurvival)
+            room = $"{Run.RegionTitle}  ·  {Run.Floor}. KAT  ·  OCAK ODASI  ·  ODA {Run.RoomIndex + 1} / {Run.TotalRooms}";
+        if (isBossFight || isSurvival)
             GUI.Label(new Rect(0, 15, Screen.width, 30), room, small);
         else
             GUI.Label(new Rect(0, 15, Screen.width, 30),
@@ -410,14 +498,24 @@ public class WaveManager : MonoBehaviour
         switch (State)
         {
             case WaveState.Intermission:
-                string title = CurrentWave == 1
+                string title = isSurvival ? "OCAK ODASI"
+                    : CurrentWave == 1
                     ? (Run.IsBossRoom ? "BOSS ODASI" : $"ODA {Run.RoomIndex + 1}")
                     : $"DALGA {CurrentWave - 1} TEMİZLENDİ!";
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), title, big);
                 string sub = isBossFight
                     ? $"{BossDisplayName} uyanıyor... {Mathf.CeilToInt(intermissionTimer)}"
+                    : isSurvival
+                    ? $"Lav yükselecek. Yukarı çık, {Mathf.CeilToInt(risingLava.Duration)} saniye dayan: {Mathf.CeilToInt(intermissionTimer)}"
                     : $"Dalga {CurrentWave}: {Mathf.CeilToInt(intermissionTimer)}";
                 GUI.Label(new Rect(0, Screen.height * 0.25f + 55, Screen.width, 60), sub, big);
+                break;
+
+            case WaveState.Survival:
+                GUIStyle timer = new GUIStyle(big) { fontSize = 46 };
+                timer.normal.textColor = survivalTimer <= 10f ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.55f, 0.2f);
+                GUI.Label(new Rect(0, 48, Screen.width, 60), Mathf.CeilToInt(survivalTimer).ToString(), timer);
+                GUI.Label(new Rect(0, 100, Screen.width, 30), "dayan", small);
                 break;
 
             case WaveState.ChoosingBuff:

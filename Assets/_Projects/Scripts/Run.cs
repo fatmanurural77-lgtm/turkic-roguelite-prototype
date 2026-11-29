@@ -47,6 +47,21 @@ public static class Run
 
     private static string lastRoomScene;   // Aynı arena arka arkaya gelmesin
 
+    // Ocak Odası her katta en fazla bir kez çıksın: hangi katlarda kullanıldı?
+    private static readonly HashSet<int> ocakFloors = new HashSet<int>();
+
+    private static int FloorOf(int roomIndex) => Mathf.Min(roomIndex / RoomsPerFloor, 1) + 1;
+
+    // Bir sonraki oda için Ocak kapısı sunulabilir mi?
+    public static bool CanOfferOcak
+    {
+        get
+        {
+            int next = RoomIndex + 1;
+            return next < RoomsBeforeBoss && !ocakFloors.Contains(FloorOf(next)) && SceneFlow.HasOcakRoom;
+        }
+    }
+
     // Oba portalından çağrılır
     public static void Begin()
     {
@@ -57,6 +72,7 @@ public static class Run
         KutEarned = 0;
         CurrentReward = RoomReward.Boon;   // İlk oda hep lütuf: koşu bir buff ile başlasın
         buffs.Clear();
+        ocakFloors.Clear();
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
 
@@ -69,6 +85,7 @@ public static class Run
         CarriedHealth = currentHealth;
         CurrentReward = nextReward;
         RoomIndex++;
+        if (nextReward == RoomReward.Ocak) ocakFloors.Add(FloorOf(RoomIndex));
         SceneFlow.Load(RoomSceneFor(RoomIndex));
     }
 
@@ -101,7 +118,12 @@ public static class Run
     private static string RoomSceneFor(int index)
     {
         if (index >= RoomsBeforeBoss) return SceneFlow.BossRoom;
-        int floor = Mathf.Min(index / RoomsPerFloor, 1) + 1;
+        if (CurrentReward == RoomReward.Ocak && SceneFlow.HasOcakRoom)
+        {
+            lastRoomScene = SceneFlow.OcakRoom;
+            return SceneFlow.OcakRoom;
+        }
+        int floor = FloorOf(index);
         string[] pool = SceneFlow.RoomsForFloor(floor);
 
         string pick = pool[Random.Range(0, pool.Length)];
@@ -124,6 +146,7 @@ public static class Run
         KutEarned = 0;
         CurrentReward = RoomReward.Boon;
         buffs.Clear();
+        ocakFloors.Clear();
         SelectedWeapon = WeaponType.Bow;
     }
 }
