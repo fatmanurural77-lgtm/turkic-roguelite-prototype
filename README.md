@@ -223,7 +223,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Behavior-changing boons via an event bus
 - [x] Weapon selection in Oba; spear with a 3-hit combo
 - [x] Spear throw and recall
-- [ ] Spear-specific boons
+- [x] Spear-specific boons
 - [x] Boss prototype (Temir Han: three attacks, two phases)
 - [x] Pause menu
 - [x] Temir Han polish: weak point on its back (bellows), lava growth in phase 2
@@ -232,14 +232,15 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Three arena layouts (two for floor 1, one large for floor 2)
 - [ ] More room types (elite, rest, merchant, soul rooms)
 - [x] *Ocak Odası* survival room: rising lava, stepped hill, exit doors at the summit
+- [x] Teleport portals inside arenas
 - [ ] Idea — shortcut portal in Oba: after beating Temir Han once, start a run from the 2nd floor
 - [ ] Idea — enemy rifts: enemies pour out of red portals; break a rift to stop that side
 - [ ] Idea — shielded enemy: blocks hits from the front, so you have to flank it, shove it with the spear's third hit, or shoot it from above
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)
+- [x] Painted opening cinematic, NPC dialogue and character voices
 - [x] Meta-progression currency (kut) and the Kut Altar
-- [ ] More Oba systems: blacksmith weapon upgrades, side quests, rescued souls
-- [ ] Oba systems: blacksmith, skill tree, NPC dialogue, side quests, rescued souls
+- [ ] More Oba systems: blacksmith weapon upgrades, skill tree, side quests, rescued souls
 - [ ] More weapons: sword, shield (parry)
 - [ ] Lighting / post-processing pass, then enemy and environment models
 
