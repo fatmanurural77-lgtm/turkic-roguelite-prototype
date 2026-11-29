@@ -16,6 +16,7 @@ public class NarrativeDirector : MonoBehaviour
 
     private readonly Queue<StoryDatabase.Line> queue = new Queue<StoryDatabase.Line>();
     private StoryDatabase.Line current;
+    private string pendingSeenId;   // Sahne SONUNA KADAR oynayınca "görüldü" sayılır (yarıda kesilirse tekrar oynar)
     private float revealed;     // Kaç harf göründü (daktilo efekti)
     private float lineTimer;
 
@@ -84,7 +85,7 @@ public class NarrativeDirector : MonoBehaviour
     {
         StoryDatabase.Beat beat = database.Pick(trigger, deaths, victories, runs, npc);
         if (beat == null) return false;
-        if (beat.playOnce) SaveSystem.MarkSeen(beat.id);
+        pendingSeenId = beat.playOnce ? beat.id : null;
 
         queue.Clear();
         foreach (StoryDatabase.Line l in beat.lines) queue.Enqueue(l);
@@ -94,7 +95,12 @@ public class NarrativeDirector : MonoBehaviour
 
     private void NextLine()
     {
-        if (queue.Count == 0) { current = null; return; }
+        if (queue.Count == 0)
+        {
+            current = null;
+            if (pendingSeenId != null) { SaveSystem.MarkSeen(pendingSeenId); pendingSeenId = null; }
+            return;
+        }
         current = queue.Dequeue();
         revealed = 0f;
         lineTimer = current.text.Length / charsPerSecond + extraReadTime;

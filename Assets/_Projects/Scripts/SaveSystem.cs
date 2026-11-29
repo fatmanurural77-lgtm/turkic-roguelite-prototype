@@ -91,6 +91,12 @@ public static class SaveSystem
 
     public static bool HasSeen(string id) => Data.seenBeats.Contains(id);
 
+    // Kayıtta herhangi bir ilerleme var mı? (Koşu bitmemiş olsa bile: izlenen sahne, kut, güçlendirme)
+    public static bool HasProgress =>
+        Data.totalRuns > 0 || Data.kut > 0 ||
+        (Data.seenBeats != null && Data.seenBeats.Count > 0) ||
+        (Data.upgrades != null && Data.upgrades.Count > 0);
+
     public static void MarkSeen(string id)
     {
         if (!Data.seenBeats.Contains(id)) Data.seenBeats.Add(id);

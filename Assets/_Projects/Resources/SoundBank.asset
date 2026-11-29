@@ -84,7 +84,7 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: cf4129068647421885c1a493de1ebb96, type: 3}
     - {fileID: 8300000, guid: 5b872fa3652c4fcb9336342d5cf43c67, type: 3}
-    volume: 0.199
+    volume: 0.536
     pitchVariation: 0.22
   - id: step_stone
     note: "Tamu'da ayak sesi (ta\u015F)"
@@ -92,12 +92,15 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 190fd55e3bcc442babb07fae0d9d77fc, type: 3}
     - {fileID: 8300000, guid: 4ddd9760b4f74ee9ad919ce1e737ad10, type: 3}
     - {fileID: 8300000, guid: acd51a1013cb41a88bd7413fa45c50eb, type: 3}
-    volume: 0.184
+    volume: 0.459
     pitchVariation: 0.227
   - id: player_hurt
     note: "Oyuncu hasar al\u0131nca"
-    clips: []
-    volume: 0.8
+    clips:
+    - {fileID: 8300000, guid: e19ee01a5dfd42e5b6c0b24d8aa1db85, type: 3}
+    - {fileID: 8300000, guid: 5a5604ac37b9456fb15085ccab50b119, type: 3}
+    - {fileID: 8300000, guid: 06a1f8d51a0b4ad2be9f9d0d6747d501, type: 3}
+    volume: 0.6
     pitchVariation: 0.06
   - id: player_death
     note: "Oyuncu \xF6l\xFCnce"

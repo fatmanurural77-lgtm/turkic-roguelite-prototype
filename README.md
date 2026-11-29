@@ -91,10 +91,11 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 - Spend it at the Kut Altar in Oba on permanent upgrades: Ata Ruhu (max health), Demirci Ocağı (damage), Tulpar Nalı (dash cooldown), Umay'ın Kucağı (heal on room clear), Davulun Yankısı (survive one death per run)
 
 **Story**
+- Opening cinematic on the first start: six painted scenes with slow pan and zoom, crossfades, embers and typewriter subtitles — Kutlu falls ill, Ayaru goes down into Tamu to bring his kut back and never wakes up, Tolun swears to save her. It can't be skipped the first time; after that, hold [F] to skip. Images go in `Resources/Intro/intro_1..6`
 - Subtitle-style dialogue with a typewriter effect: an intro in Oba, lines when you return after a death or a victory, and Erlik Han speaking at the moment you die
 - Conditional lines: the game picks the highest-priority scene that matches your death and victory counts; special moments (first death, first win, tenth death) play once
 - Talkable NPCs in Oba: Akbaş Kam, Bolat Usta, Ulukay and Kutlu. A **!** above an NPC means they have something new to say; story lines unlock with deaths and victories, and everyday chatter fills the gaps
-- Save file (`save.json`) keeps runs, deaths, victories and which scenes you have already seen
+- Save file (`save.json`) keeps runs, deaths, victories and which scenes you have already seen; a scene only counts as seen once it has played to the end
 
 ## Controls
 
@@ -153,7 +154,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `EnemyProjectile` | Archer projectile |
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
 | `BossGuardian` / `BossWeakPoint` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
-| `MainMenu` | Title screen with embers: start/continue, settings, delete save, quit |
+| `MainMenu` | Title screen with embers and a drum-pulsing title: start/continue, settings, delete save, quit |
+| `IntroCutscene` | Opening cinematic: painted scenes with pan/zoom, subtitles, title card; plays before the first visit to Oba |
 | `MusicPlayer` | Background music per scene from `Resources/Music`, crossfades, music volume |
 | `GameAudio` / `SoundBank` | Voice pool, 2D/3D playback, event-driven sounds, footsteps, master volume / event → clips table edited in the Inspector |
 | `GameFonts` / `GameFontApplier` | Game fonts loaded from Resources; sets the default UI font |
