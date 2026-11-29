@@ -169,3 +169,50 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 444c9b8512524016913ea8cc965c5397, type: 3}
     volume: 0.6
     pitchVariation: 0.06
+  - id: voice_kam
+    note: "Akba\u015F Kam konu\u015Fmaya ba\u015Flay\u0131nca"
+    clips:
+    - {fileID: 8300000, guid: 88fc06391ab743d797e3874b9ede5e8c, type: 3}
+    - {fileID: 8300000, guid: 9f4b85d2dffd4a9c8c5799fd9488c46f, type: 3}
+    - {fileID: 8300000, guid: 0c1f4932f3d84563a728ec02963599e4, type: 3}
+    volume: 0.45
+    pitchVariation: 0.05
+  - id: voice_bolat
+    note: "Bolat Usta konu\u015Fmaya ba\u015Flay\u0131nca"
+    clips:
+    - {fileID: 8300000, guid: c7be274ea9f948058cc7f945359091fc, type: 3}
+    - {fileID: 8300000, guid: a1cd7bea2ece4f8aaab39685d2deab36, type: 3}
+    volume: 0.45
+    pitchVariation: 0.05
+  - id: voice_ulukay
+    note: "Ulukay konu\u015Fmaya ba\u015Flay\u0131nca"
+    clips:
+    - {fileID: 8300000, guid: bc3ed1f1c7d24294ab27c7d82743a914, type: 3}
+    - {fileID: 8300000, guid: cddf3849fa254d8aae47a19dd059a8ed, type: 3}
+    - {fileID: 8300000, guid: d4627b3bd0ae48b685452930c2a35313, type: 3}
+    volume: 0.45
+    pitchVariation: 0.05
+  - id: voice_kutlu
+    note: "Kutlu konu\u015Fmaya ba\u015Flay\u0131nca"
+    clips:
+    - {fileID: 8300000, guid: 87724c4cba344226be233656d988fb0e, type: 3}
+    - {fileID: 8300000, guid: bdab9836981d441eb61578584f96a56d, type: 3}
+    - {fileID: 8300000, guid: 62878a06c8e64dd0aa8fde145daf30f8, type: 3}
+    volume: 0.45
+    pitchVariation: 0.05
+  - id: voice_tolun
+    note: "Tolun konu\u015Funca"
+    clips:
+    - {fileID: 8300000, guid: bfe1e14ce2c54414965e2810731c3683, type: 3}
+    - {fileID: 8300000, guid: 04dc0a564092466ebf9d31241f628758, type: 3}
+    - {fileID: 8300000, guid: 82101aa7607249638f91cb4b46a1749a, type: 3}
+    volume: 0.45
+    pitchVariation: 0.05
+  - id: voice_erlik
+    note: "Erlik Han konu\u015Funca"
+    clips:
+    - {fileID: 8300000, guid: 31040e4e69e146f888ea23d3af2d4357, type: 3}
+    - {fileID: 8300000, guid: c0b6612c433645bd8de193c784152dad, type: 3}
+    - {fileID: 8300000, guid: a09b875c87624e5dbafc912bef03b8c6, type: 3}
+    volume: 0.6
+    pitchVariation: 0.05

@@ -69,6 +69,7 @@ public class IntroCutscene : MonoBehaviour
     private float totalShots;   // Bütün çekimlerin bitiş zamanı
     private float t;            // Sinemanın başından beri geçen süre
     private float skipTimer;
+    private int lastVoiceKey = -1;   // Hangi replik için ses çaldık (çekim*100 + satır)
     private bool canSkip;
     private bool finished;
     private Action onDone;
@@ -163,6 +164,19 @@ public class IntroCutscene : MonoBehaviour
             if (!string.IsNullOrEmpty(Shots[i].sfx) && t - dt < shotStart[i] && t >= shotStart[i])
                 GameAudio.Play(Shots[i].sfx, 0.7f);
         if (t - dt < totalShots && t >= totalShots) GameAudio.Play("player_death", 0.8f, 0.85f);   // Başlık vuruşu
+
+        // Konuşan biri yeni bir repliğe başladıysa onun kısa sesini çal
+        int shot = CurrentShot();
+        if (shot >= 0 && t < totalShots)
+        {
+            int line = CurrentLine(shot);
+            int key = shot * 100 + line;
+            if (line >= 0 && key != lastVoiceKey)
+            {
+                lastVoiceKey = key;
+                NarrativeDirector.PlayVoice(Shots[shot].lines[line].speaker);
+            }
+        }
 
         // Geçme: sadece daha önce sonuna kadar izlendiyse
         Keyboard kb = Keyboard.current;
@@ -281,6 +295,22 @@ public class IntroCutscene : MonoBehaviour
         GUI.color = new Color(1f, 1f, 1f, alpha);
         GUI.DrawTextureWithTexCoords(new Rect(0, 0, sw, sh), tex, uv);
         GUI.color = old;
+    }
+
+    // Bu çekimde şu an hangi satır yazılıyor? (boşluktaysa ya da henüz başlamadıysa -1)
+    private int CurrentLine(int cur)
+    {
+        float local = t - shotStart[cur] - ShotLead;
+        if (local < 0f) return -1;
+        Line[] lines = Shots[cur].lines;
+        for (int k = 0; k < lines.Length; k++)
+        {
+            float span = lines[k].text.Length / CharsPerSecond + LineHold;
+            if (local < span) return k;
+            local -= span + LineGap;
+            if (local < 0f) return -1;
+        }
+        return -1;
     }
 
     private void DrawSubtitle(int cur, float sw, float sh, float bar)

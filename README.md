@@ -70,6 +70,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 
 **Audio**
 - Sound bank asset (`Resources/SoundBank`): every game event has a named slot (bow release, arrow hit, headshot, spear swing, footsteps, archer shot, charger wind-up, boss slam...) where clips are assigned in the Inspector; an empty slot is silent
+- Character voices: every speaker has a short vocal bark (Akbaş Kam's hum, Bolat's grunt, Ulukay's scoff, Kutlu's curious "hm?", Erlik's growl) that plays once at the start of each line, in dialogue and in the opening cinematic
 - Several clips per slot are picked at random with slight pitch variation; per-slot volume; master volume in the main menu and pause menu
 - Music per place (main menu, Oba, Tamu, Temir Han) with crossfades; the Tamu track keeps playing across rooms; separate music volume
 - Tamu theme: a procedurally synthesized Altai piece (shaman frame drums, kargyraa throat singing with an overtone melody, igil, kopuz, rattles)

@@ -64,6 +64,12 @@ public class SoundBank : ScriptableObject
         ("door_enter",     "Kapıdan / portaldan geçince"),
         ("coins",          "Kut kazanınca / sunaktan bir şey alınca"),
         ("altar_fail",     "Sunakta kut yetmeyince"),
+        ("voice_kam",      "Akbaş Kam konuşmaya başlayınca: kısa 'hmm'"),
+        ("voice_bolat",    "Bolat Usta konuşmaya başlayınca: kısa homurtu"),
+        ("voice_ulukay",   "Ulukay konuşmaya başlayınca: alaycı 'heh'"),
+        ("voice_kutlu",    "Kutlu konuşmaya başlayınca: meraklı 'hm?'"),
+        ("voice_tolun",    "Tolun (oyuncu) konuşunca: kısa nefes"),
+        ("voice_erlik",    "Erlik Han konuşunca: derin hırıltı"),
     };
 
     [ContextMenu("Slotları oluştur (eksikleri ekle)")]

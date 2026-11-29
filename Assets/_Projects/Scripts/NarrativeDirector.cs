@@ -20,6 +20,23 @@ public class NarrativeDirector : MonoBehaviour
     private float revealed;     // Kaç harf göründü (daktilo efekti)
     private float lineTimer;
 
+    // Her konuşanın kısa "sesi": replik başında bir kez çalar (Hades / Darkest Dungeon tarzı).
+    // SoundBank'teki id'ler; listede olmayan (ör. Ayaru) sessiz kalır.
+    private static readonly Dictionary<string, string> SpeakerVoices = new Dictionary<string, string>
+    {
+        { "Akbaş Kam",  "voice_kam" },
+        { "Bolat Usta", "voice_bolat" },
+        { "Ulukay",     "voice_ulukay" },
+        { "Kutlu",      "voice_kutlu" },
+        { "Tolun",      "voice_tolun" },
+        { "Erlik Han",  "voice_erlik" },
+    };
+
+    public static void PlayVoice(string speaker)
+    {
+        if (speaker != null && SpeakerVoices.TryGetValue(speaker, out string id)) GameAudio.Play(id);
+    }
+
     private static readonly Dictionary<string, Color> SpeakerColors = new Dictionary<string, Color>
     {
         { "Akbaş Kam",  new Color(0.85f, 0.75f, 0.55f) },
@@ -102,6 +119,7 @@ public class NarrativeDirector : MonoBehaviour
             return;
         }
         current = queue.Dequeue();
+        PlayVoice(current.speaker);
         revealed = 0f;
         lineTimer = current.text.Length / charsPerSecond + extraReadTime;
     }
