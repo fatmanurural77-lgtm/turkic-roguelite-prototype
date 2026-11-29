@@ -38,6 +38,7 @@ public class StoryDatabase : ScriptableObject
         [Tooltip("-1 = koşul yok")] public int minVictories = -1;
         [Tooltip("-1 = koşul yok")] public int maxVictories = -1;
         [Tooltip("-1 = koşul yok")] public int maxRuns = -1;
+        [Tooltip("Boş değilse: bu olay yaşanmış olmalı (ör. met_demir_kormos)")] public string requireSeen;
         public List<Line> lines = new List<Line>();
 
         // Koşulları zincirle ekle: Make(...).When(minDeaths: 1, maxDeaths: 1)
@@ -50,6 +51,13 @@ public class StoryDatabase : ScriptableObject
             return this;   // Kendini döndür ki zincir devam edebilsin (C++'ta return *this)
         }
 
+        // Ancak oyuncu bir şeyi yaşadıktan sonra: Make(...).After("met_demir_kormos")
+        public Beat After(string seenId)
+        {
+            requireSeen = seenId;
+            return this;
+        }
+
         public bool Matches(Trigger t, int deaths, int victories, int runs, string npcName = null)
         {
             if (trigger != t) return false;
@@ -60,6 +68,7 @@ public class StoryDatabase : ScriptableObject
             if (minVictories >= 0 && victories < minVictories) return false;
             if (maxVictories >= 0 && victories > maxVictories) return false;
             if (maxRuns >= 0 && runs > maxRuns) return false;
+            if (!string.IsNullOrEmpty(requireSeen) && !SaveSystem.HasSeen(requireSeen)) return false;
             return lines.Count > 0;
         }
     }
@@ -181,6 +190,12 @@ public class StoryDatabase : ScriptableObject
             TalkBeat("bolat_anvil", Bolat, 100, true,
                 (Bolat, "Dün gece rüyamda örs sesi duydum. Benim örsüm değildi."),
                 (Bolat, "Aşağıda biri demir dövüyor, Tolun. Hem de iyi dövüyor. Bu hoşuma gitmedi.")).When(minDeaths: 2),
+            TalkBeat("bolat_demir", Bolat, 100, true,
+                (Bolat, "Kalkanlı bir Körmös mü? Anlat bakayım."),
+                ("Tolun", "Önünden hiçbir şey geçmiyor, usta. Ok da mızrak da sekiyor."),
+                (Bolat, "Kenarı çekiçle kıvrılmış, ortası kalın, değil mi? Temir Han'ın işi. Elini tanırım."),
+                (Bolat, "Ama her kalkanın bir kulpu var. Mızrağın son vuruşunu sonuna kadar sür, kulpu kopar."),
+                (Bolat, "Okçuysan arkasına dolan. Ya da başına nişan al: kalkan oraya yetişmez.")).After("met_demir_kormos"),
             TalkBeat("bolat_idle_1", Bolat, 1, false, (Bolat, "Demir sabırlıdır. Ateşe girer, çıkar, yine girer. Sana benziyor.")),
             TalkBeat("bolat_idle_2", Bolat, 1, false, (Bolat, "Mızrağın ucu körelmiş. Kime saplıyorsun bunu, kayaya mı?")),
 

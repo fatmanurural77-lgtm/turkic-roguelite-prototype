@@ -10,6 +10,8 @@ public class Enemy : EnemyBase
     [SerializeField] private float windupTime = 0.35f;     // Vurmadan önceki uyarı süresi (sararır)
     [SerializeField] private float attackCooldown = 1f;
     [SerializeField] private Color windupColor = new Color(1f, 0.85f, 0.1f);
+    [Tooltip("Saldırı animasyonu klibin neresinden başlasın (0-1). 0.15 = kol kalkarken: pençe tam vuruş anında iner")]
+    [SerializeField, Range(0f, 1f)] private float attackAnimStart = 0.15f;
 
     private bool isWindingUp;
     private float windupTimer;
@@ -52,6 +54,7 @@ public class Enemy : EnemyBase
         {
             isWindingUp = true;
             windupTimer = windupTime;
+            PlayAnim("Attack", attackAnimStart);
         }
     }
 

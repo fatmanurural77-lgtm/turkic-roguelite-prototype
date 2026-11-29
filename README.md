@@ -17,6 +17,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 ```
 
 - **Oba** — the hub. Pick a weapon at the weapon racks, then enter the portal to start a run. Your weapon choice is remembered between runs.
+- **Oba layout** — a winter-evening camp on the snowy steppe: the sacred hearth in the middle with log seats and felt rugs, felt yurts facing the fire (Akbaş Kam, Bolat Usta, Tolun and Ayaru) and the bare poles of an abandoned one, Kam's ring of standing stones holding the gate to Tamu, Bolat's forge and anvil, and his workbench where the bow and spear lie ready to pick, a sacred tree hung with cloth strips, and Ulukay's archery targets. Low hills close the camp in; snowy mountains stand on the horizon. Built with *Tamu > Oba'yı Düzenle*.
 - **Tamu rooms** — a few short waves per room. Each cleared room opens **two doors with different rewards**: Tanrı Lütfu (pick 1 of 3 boons), Kut (permanent currency) or Kımız (heal). The reward is given when you clear the room behind that door. The first room always gives a boon.
 - **Ocak Odası** — a survival room that can show up behind a glowing orange door, at most once per floor. A stepped hill stands in the middle; lava rises in three stages (floor, first terrace, second terrace) while enemies keep coming. The ground rumbles and embers drip from the ceiling before each rise. Survive 60 seconds on the hill and you get double kut and a boon. Enemies that wander into the lava burn too. A teleport portal links a floor corner with the first terrace for a quick escape.
 - **Teleport portals** — linked pairs of glowing gates: step into one and come out of the other, facing its direction. Only the player can use them. Add a pair to any arena with *Tamu > Portal Çifti Ekle*.
@@ -54,6 +55,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 | **Chaser** (purple) | Chases, flashes yellow, then strikes | Keep your distance |
 | **Archer** (blue) | Keeps range, flashes orange, fires a slow projectile; repositions when you hide | Use cover, interrupt its wind-up |
 | **Charger** (green) | Flashes red, then dashes in a straight line; arrows can't stop it; stunned if it hits a wall | Dodge sideways, or interrupt it with the spear; takes double damage while tired (grey) |
+| **Demir Körmös** (iron, shielded) | Slow and heavy; its shield blocks arrows, thrusts and thrown spears from the front, and it turns slowly | Dash behind it, aim for the head above the shield, or knock the shield away with the spear's third hit; lightning ignores the shield. Bolat Usta has something to say after you meet one |
 
 **Boss — Temir Han (prototype)**
 - Picks its next attack by distance and never repeats the same one twice in a row
@@ -136,7 +138,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 Assets/_Projects/
 ├── Scenes/      ObaScene (build index 0), ArenaScene (1)
 ├── Scripts/     All gameplay code
-├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, Boss, EnemyProjectile, Arrow, ThrownSpear, Target
+├── Prefabs/     Player, Enemy, EnemyArcher, EnemyCharger, DemirKormos, Boss, EnemyProjectile, Arrow, ThrownSpear, Target
 ├── Buffs/       Boon assets (BuffDefinition) and the BuffPool
 ├── Models/      FBX exports from Blender (+ extracted materials)
 └── Materials/   Greybox materials
@@ -157,6 +159,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `PlayerStats` | Current player values computed from collected boons |
 | `EnemyBase` | Shared enemy behavior: health, hit reactions, scaling, death |
 | `Enemy` / `EnemyArcher` / `EnemyCharger` | Chaser, archer and charger behaviors |
+| `DemirKormos` | Shielded enemy: front block, exposed head, slow turn, shield knocked away by heavy shoves |
 | `EnemyProjectile` | Archer projectile |
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |
 | `BossGuardian` / `BossWeakPoint` / `Shockwave` | Boss brain (coroutine-driven attack patterns, two phases, health bar), expanding shockwave ring |
@@ -173,6 +176,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `RisingLava` | Ocak Odası lava: rises in timed stages with warnings and ember drips, burns enemies below the surface |
 | `TeleportPortal` / `PortalTools` (Editor) | Linked teleport gates for the player / *Tamu > Portal Çifti Ekle* menu |
 | `FxPulse` | Short-lived glowing shapes for effects (shockwave ring, portal flash) |
+| `DemirKormosBuilder` (Editor) | *Tamu > Demir Körmös Prefabını Oluştur* menu: builds the shielded enemy prefab and assigns it to every arena's WaveManager |
+| `ObaBuilder` (Editor) | *Tamu > Oba'yı Düzenle* menu: builds the Oba camp, its surroundings and winter-evening lighting, and moves NPCs, racks and the portal into place |
 | `OcakRoomBuilder` (Editor) | *Tamu > Ocak Odasını Kur* menu: builds the Ocak arena (hill, ramps, cover, lava, spawn points, doors) in the open scene |
 | `KutWallet` / `KutAltar` / `MetaUpgrades` | Earning kut, the upgrade altar in Oba, upgrade table |
 | `StoryDatabase` / `NarrativeDirector` | Story scenes with conditions and priorities (asset), choosing and showing them as subtitles |
@@ -238,7 +243,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 - [x] Teleport portals inside arenas
 - [ ] Idea — shortcut portal in Oba: after beating Temir Han once, start a run from the 2nd floor
 - [ ] Idea — enemy rifts: enemies pour out of red portals; break a rift to stop that side
-- [ ] Idea — shielded enemy: blocks hits from the front, so you have to flank it, shove it with the spear's third hit, or shoot it from above
+- [x] Shielded enemy (Demir Körmös), from the 3rd room on
 - [ ] Clickable card UI and proper HUD (replace debug `OnGUI`)
 - [x] Save file and first story scenes (intro, death/victory returns, Erlik on death)
 - [x] Painted opening cinematic, NPC dialogue and character voices

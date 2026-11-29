@@ -116,14 +116,19 @@ public class BuffEffects : MonoBehaviour
     {
         // Alandaki tüm hasar alabilenleri bul; aynı düşmanın birden fazla collider'ı olabilir -> HashSet
         HashSet<IDamageable> hit = new HashSet<IDamageable>();
-        foreach (Collider c in Physics.OverlapSphere(point, lightningRadius, ~0, QueryTriggerInteraction.Ignore))
+        EnemyBase.BypassGuard = true;   // Yıldırım gökten iner: kalkan onu durduramaz
+        try
         {
-            IDamageable d = c.GetComponentInParent<IDamageable>();
-            if (d == null || !hit.Add(d)) continue;   // Add false dönerse zaten vurduk
-            Vector3 away = c.transform.position - point;
-            away.y = 0f;
-            d.TakeHit(damage, c.ClosestPoint(point), away.sqrMagnitude > 0.001f ? away.normalized : Vector3.forward);
+            foreach (Collider c in Physics.OverlapSphere(point, lightningRadius, ~0, QueryTriggerInteraction.Ignore))
+            {
+                IDamageable d = c.GetComponentInParent<IDamageable>();
+                if (d == null || !hit.Add(d)) continue;   // Add false dönerse zaten vurduk
+                Vector3 away = c.transform.position - point;
+                away.y = 0f;
+                d.TakeHit(damage, c.ClosestPoint(point), away.sqrMagnitude > 0.001f ? away.normalized : Vector3.forward);
+            }
         }
+        finally { EnemyBase.BypassGuard = false; }   // Hata olsa bile kapat (C++'ta RAII gibi)
 
         if (shake != null) shake.AddTrauma(lightningTrauma);
         SpawnLightningVisual(point);

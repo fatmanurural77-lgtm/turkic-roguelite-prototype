@@ -61,6 +61,14 @@ public class Arrow : MonoBehaviour
             if (alreadyHit.Contains(hit.collider)) continue;
 
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
+
+            // Kalkana geldi: delip geçemez, kalkana saplanır
+            if (target is EnemyBase guarded && guarded.WouldBlock(hit.point, velocity.normalized))
+            {
+                Impact(hit, target);
+                return;
+            }
+
             if (target != null && pierceLeft > 0)
             {
                 // Delip geç: hasar ver, bu collider'ı unut, uçmaya devam et
@@ -92,6 +100,7 @@ public class Arrow : MonoBehaviour
         }
 
         target.TakeHit(dealt, point, dir);
+        if (target is EnemyBase blocker && blocker.LastHitBlocked) return;   // Kalkan: isabet sayılmaz (buff tetiklenmez)
         onHitTarget?.Invoke();
 
         // "is" ile tür kontrolü + değişken: C++'taki dynamic_cast<EnemyBase*>(target) gibi

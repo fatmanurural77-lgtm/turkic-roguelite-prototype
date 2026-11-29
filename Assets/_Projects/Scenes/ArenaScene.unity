@@ -445,6 +445,10 @@ MonoBehaviour:
   chargerPrefab: {fileID: 199416649132592880, guid: da85d68c425b27744ba42a802936fa0d, type: 3}
   chargerFromRoom: 2
   chargerChance: 0.25
+  shieldPrefab: {fileID: 4602666965057556166, guid: 2864e1a9d2e1bfd4ab730f11ae7d1afe, type: 3}
+  shieldFromRoom: 2
+  shieldChance: 0.2
+  maxShieldsAlive: 2
   spawnPointsRoot: {fileID: 1140145923}
   exitDoor: {fileID: 2027642812}
   extraExitDoors:

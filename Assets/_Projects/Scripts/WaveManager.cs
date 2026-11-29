@@ -23,6 +23,10 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private EnemyBase chargerPrefab;      // Hücumcu (boş bırakılabilir)
     [SerializeField] private int chargerFromRoom = 1;
     [SerializeField, Range(0f, 1f)] private float chargerChance = 0.25f;
+    [SerializeField] private EnemyBase shieldPrefab;       // Demir Körmös, kalkanlı (boş bırakılabilir)
+    [SerializeField] private int shieldFromRoom = 2;
+    [SerializeField, Range(0f, 1f)] private float shieldChance = 0.2f;
+    [SerializeField] private int maxShieldsAlive = 2;      // Aynı anda en fazla bu kadar kalkanlı
     [SerializeField] private Transform spawnPointsRoot;   // Child'ları doğma noktaları
     [SerializeField] private GameObject exitDoor;         // Oda temizlenince açılan kapı (PortalTrigger: NextRoom)
     [SerializeField] private GameObject[] extraExitDoors; // Ek kapılar: her kapı farklı ödül gösterir (DoorReward)
@@ -409,12 +413,14 @@ public class WaveManager : MonoBehaviour
     }
 
     // Tek bir zar at, olasılık aralıklarına bak:
-    //   [0 .. okçu) -> okçu,  [okçu .. okçu+hücumcu) -> hücumcu,  geri kalanı -> yakın dövüşçü
+    //   [0 .. okçu) -> okçu,  [okçu .. okçu+hücumcu) -> hücumcu,  sonra kalkanlı, geri kalanı -> yakın dövüşçü
     // Henüz açılmamış türlerin olasılığı 0 sayılır.
     private EnemyBase PickEnemyPrefab(int depth)
     {
         float archerP  = archerPrefab  != null && depth >= archerFromRoom  ? archerChance  : 0f;
         float chargerP = chargerPrefab != null && depth >= chargerFromRoom ? chargerChance : 0f;
+        float shieldP  = shieldPrefab  != null && depth >= shieldFromRoom  ? shieldChance  : 0f;
+        if (shieldP > 0f && CountAlive(shieldPrefab) >= maxShieldsAlive) shieldP = 0f;
 
         // Okçu sınırı doluysa yeni okçu çıkmasın: aynı anda her yönden ateş haksız hissettirir
         if (archerP > 0f && CountAlive(archerPrefab) >= maxArchersAlive) archerP = 0f;
@@ -422,6 +428,7 @@ public class WaveManager : MonoBehaviour
         float roll = UnityEngine.Random.value;
         if (roll < archerP) return archerPrefab;
         if (roll < archerP + chargerP) return chargerPrefab;
+        if (roll < archerP + chargerP + shieldP) return shieldPrefab;
         return enemyPrefab;
     }
 

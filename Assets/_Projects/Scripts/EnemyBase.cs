@@ -39,6 +39,14 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
     private Renderer rend;
     protected CameraShake shake;
+
+    // 3D model (Mixamo) varsa: kapsülün yerine o görünür ve Animator ile oynar.
+    // Yoksa eski kapsül görünümü aynen çalışır.
+    protected Animator anim;
+    private bool hasModel;
+    private Color baseEmission;
+    private bool wasFlashing;
+    private static readonly int SpeedId = Animator.StringToHash("Speed");
     private Color baseColor;
     private Color currentColor;
     private int health;
@@ -55,11 +63,15 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     private static readonly Dictionary<Color, Material> eyeMaterials = new Dictionary<Color, Material>();
     private static Material eyeTemplate;
 
+    // true iken kalkanlar hiçbir şeyi engellemez (gökten inen yıldırım kalkanın üstünden gelir)
+    public static bool BypassGuard;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetEyeCache()
     {
         eyeMaterials.Clear();
         eyeTemplate = null;
+        BypassGuard = false;
     }
 
     // Modelin ön-üst kısmına iki küçük parlayan küre koy. Model boyutundan hesaplanır:
@@ -117,6 +129,10 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     }
 
     public bool IsDead => isDead;
+    public bool LastHitBlocked { get; private set; }   // Son darbe kalkana mı geldi? (ok buna göre saplanır)
+
+    // Bu darbe kalkana gelir mi? (Ok, delip geçmeden önce sorar)
+    public bool WouldBlock(Vector3 point, Vector3 direction) => !isDead && !BypassGuard && BlocksHit(point, direction);
     public int CurrentHealth => health;
     public int MaxHealth { get; private set; }   // Ölçeklenmiş maksimum can (can barları için)
 
@@ -133,8 +149,13 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     protected virtual void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        rend = GetComponentInChildren<Renderer>();   // Child'da: ileride Blender modeli child olacak
+        // Modelin derili (skinned) gövdesi varsa onu kullan; yoksa kapsülün kendisi
+        SkinnedMeshRenderer skin = GetComponentInChildren<SkinnedMeshRenderer>();
+        hasModel = skin != null;
+        rend = hasModel ? skin : GetComponentInChildren<Renderer>();
+        anim = hasModel ? GetComponentInChildren<Animator>() : null;
         baseColor = rend.material.GetColor(BaseColorId);
+        if (rend.material.HasProperty(EmissionColorId)) baseEmission = rend.material.GetColor(EmissionColorId);
         currentColor = baseColor;
         if (glowingEyes) CreateEyes();
         health = maxHealth;
@@ -169,17 +190,43 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         // Yürüyüp yürümeme kararı TEK yerden verilir
         agent.isStopped = IsStunned || playerOnTop || wantsToStop;
 
+        // Animasyon: yürüme/koşma hızı NavMeshAgent'ın gerçek hızından (Animator'daki blend tree bunu kullanır)
+        if (anim != null) anim.SetFloat(SpeedId, agent.velocity.magnitude, 0.1f, dt);
+
         // Renk önceliği: vurulma > türe özel durum (ör. uyarı) > normal
         flashTimer -= dt;
+        bool flashing = flashTimer > 0f;
         Color desired = baseColor;
-        if (flashTimer > 0f) desired = flashColor;
+        if (flashing) desired = flashColor;
         else if (TryGetStateColor(out Color stateColor)) desired = stateColor;
 
-        if (desired != currentColor)
+        if (desired != currentColor || flashing != wasFlashing)
         {
             currentColor = desired;
-            rend.material.SetColor(BaseColorId, desired);
+            wasFlashing = flashing;
+            ApplyColor(desired, flashing);
         }
+    }
+
+    // Kapsül: rengi doğrudan boya. Model: dokusu bozulmasın diye sadece hafif TON ver,
+    // vurulma parlamasını da ışıma (emission) ile yap.
+    private void ApplyColor(Color desired, bool flashing)
+    {
+        if (!hasModel)
+        {
+            rend.material.SetColor(BaseColorId, desired);
+            return;
+        }
+        Color tint = (flashing || desired == baseColor) ? baseColor : Color.Lerp(baseColor, desired, 0.65f);
+        rend.material.SetColor(BaseColorId, tint);
+        rend.material.SetColor(EmissionColorId, flashing ? baseEmission + new Color(0.9f, 0.9f, 0.9f) : baseEmission);
+    }
+
+    // Animator'da bir duruma geç (model yoksa hiçbir şey yapmaz).
+    // startAt: klibin neresinden başlasın (0 = baş, 0.5 = ortası)
+    protected void PlayAnim(string state, float startAt = 0f)
+    {
+        if (anim != null) anim.CrossFade(state, 0.05f, 0, startAt);
     }
 
     // Mızrak darbesi: düşmanı "distance" metre geri iter ve "stagger" saniye sendeletir.
@@ -192,12 +239,23 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         shoveVelocity = flat * Mathf.Sqrt(2f * ShoveDecay * distance * k);
         stunTimer = Mathf.Max(stunTimer, stagger * k);
         OnStagger();
+        OnShoved(flat, stagger);
     }
 
     // --- Alt sınıfların dolduracağı "boşluklar" ---
 
     // Sendeletilince (mızrak) türe özel tepki. Ör. hücumcunun atılması bölünür.
     protected virtual void OnStagger() { }
+
+    // İtilince, itmenin YÖNÜ ve GÜCÜ ile (direnç uygulanmadan önceki sendeletme süresi).
+    // Ör. Demir Körmös: yeterince sert bir darbe kalkanını elinden düşürür.
+    protected virtual void OnShoved(Vector3 direction, float stagger) { }
+
+    // Kalkan: bu darbeyi engelliyor mu? (point: isabet noktası, direction: darbenin gidiş yönü)
+    protected virtual bool BlocksHit(Vector3 point, Vector3 direction) => false;
+
+    // Engellenen darbeye tepki (kıvılcım, çınlama)
+    protected virtual void OnBlocked(Vector3 point, Vector3 direction) { }
 
     // Türün göz rengi. Varsayılan: Körmös kızılı. Okçu, hücumcu ve boss kendi rengini verir.
     protected virtual Color EyeColor => new Color(1f, 0.12f, 0.05f);
@@ -260,11 +318,20 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
     public void TakeHit(int damage, Vector3 point, Vector3 direction)
     {
+        LastHitBlocked = false;
         if (isDead || !CanTakeDamage) return;   // Ölüyse ya da dokunulmazsa hasar alma
+
+        if (!BypassGuard && BlocksHit(point, direction))   // Kalkana geldi: hasar yok
+        {
+            LastHitBlocked = true;
+            OnBlocked(point, direction);
+            return;
+        }
 
         health -= Mathf.Max(1, Mathf.RoundToInt(damage * DamageTakenMultiplier));
         flashTimer = flashTime;
         OnHit();
+        if (health > 0) PlayAnim("Hit");
 
         stunTimer = hitStun;
         Vector3 push = new Vector3(direction.x, 0f, direction.z).normalized * knockbackDistance;
@@ -279,12 +346,22 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         GameEvents.RaiseEnemyKilled(this, transform.position);
         if (shake != null) shake.AddTrauma(killTrauma);
 
+        // Model varsa: gövdeden ayır, ölme animasyonunu oynat, biraz sonra sil (kapsül hemen gider)
+        Color gibColor = baseColor;
+        if (hasModel && anim != null)
+        {
+            anim.transform.SetParent(null, true);
+            anim.CrossFadeInFixedTime("Death", 0.05f);
+            Destroy(anim.gameObject, 3.5f);
+            gibColor = new Color(0.1f, 0.08f, 0.08f);   // Kül rengi parçalar
+        }
+
         for (int i = 0; i < gibCount; i++)
         {
             GameObject gib = GameObject.CreatePrimitive(PrimitiveType.Cube);
             gib.transform.position = transform.position + Random.insideUnitSphere * 0.5f;
             gib.transform.localScale = Vector3.one * Random.Range(0.15f, 0.3f);
-            gib.GetComponent<Renderer>().material.SetColor(BaseColorId, baseColor);
+            gib.GetComponent<Renderer>().material.SetColor(BaseColorId, gibColor);
 
             Rigidbody rb = gib.AddComponent<Rigidbody>();
             Vector3 dir = (direction + Random.insideUnitSphere + Vector3.up).normalized;
