@@ -53,9 +53,9 @@ public class IntroCutscene : MonoBehaviour
     };
 
     // Zamanlama (saniye)
-    private const float CharsPerSecond = 32f;   // Daktilo hızı (menüdekinden yavaş: sinematik)
-    private const float LineHold = 2.2f;        // Satır tamamlandıktan sonra ekranda kalma
-    private const float LineGap = 0.5f;         // Satırlar arası boşluk
+    private const float CharsPerSecond = 20f;   // Daktilo hızı (yavaş: herkes okuyabilsin)
+    private const float LineHold = 4f;          // Satır tamamlandıktan sonra ekranda kalma
+    private const float LineGap = 0.6f;         // Satırlar arası boşluk
     private const float ShotLead = 1.2f;        // Resim belirdikten sonra ilk satıra kadar
     private const float ShotTail = 1.0f;        // Son satırdan sonra resmin kalma süresi
     private const float Crossfade = 1.4f;       // İki resim arası geçiş

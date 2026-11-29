@@ -6,13 +6,16 @@ using UnityEngine.SceneManagement;
 
 // Player prefab'ının köküne takılır (her sahnede vardır). Hikâye sahnelerini seçer ve
 // ekranın altında altyazı gibi gösterir: Oba'ya varışta, ölüp dönünce, kazanıp dönünce
-// ve Tamu'da ölüm anında (Erlik). Satırlar kendiliğinden ilerler; [F] ile hızlandırılır.
+// ve Tamu'da ölüm anında (Erlik). Satır yazıldıktan sonra oyuncu [F]'ye basana kadar ekranda kalır:
+// herkes kendi hızında okusun. (Çok uzun beklenirse yine de kendiliğinden geçer, takılı kalmasın.)
 public class NarrativeDirector : MonoBehaviour
 {
     [SerializeField] private StoryDatabase database;
     [SerializeField] private float startDelay = 0.8f;      // Sahne açılınca biraz bekle
-    [SerializeField] private float charsPerSecond = 45f;   // Daktilo hızı
-    [SerializeField] private float extraReadTime = 1.6f;   // Satır tamamlandıktan sonra okuma süresi
+    // Not: alan adları değişti (eski "charsPerSecond / extraReadTime" prefab'da hızlı değerlerle kayıtlıydı).
+    // Yeni ad = prefab bu değerleri sıfırdan, buradaki varsayılanlarla alır.
+    [SerializeField] private float typeSpeed = 30f;            // Daktilo hızı (harf/sn)
+    [SerializeField] private float autoAdvanceAfter = 25f;     // [F]'ye hiç basılmazsa bu kadar sn sonra geç
 
     private readonly Queue<StoryDatabase.Line> queue = new Queue<StoryDatabase.Line>();
     private StoryDatabase.Line current;
@@ -121,7 +124,7 @@ public class NarrativeDirector : MonoBehaviour
         current = queue.Dequeue();
         PlayVoice(current.speaker);
         revealed = 0f;
-        lineTimer = current.text.Length / charsPerSecond + extraReadTime;
+        lineTimer = current.text.Length / typeSpeed + autoAdvanceAfter;
     }
 
     private void Update()
@@ -129,7 +132,7 @@ public class NarrativeDirector : MonoBehaviour
         if (current == null || PauseMenu.IsPaused) return;
 
         float dt = Time.unscaledDeltaTime;   // Ölüm ağır çekiminde de normal hızda akar
-        revealed += charsPerSecond * dt;
+        revealed += typeSpeed * dt;
         lineTimer -= dt;
 
         if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
@@ -162,7 +165,10 @@ public class NarrativeDirector : MonoBehaviour
         int count = Mathf.Min(current.text.Length, Mathf.FloorToInt(revealed));
         GUI.Label(new Rect(box.x + 16, box.y + 8, w - 32, 26), current.speaker, name);
         GUI.Label(new Rect(box.x + 16, box.y + 36, w - 32, h - 44), current.text.Substring(0, count), text);
-        GUI.Label(new Rect(box.x, box.y, w - 10, h - 4), "[F] geç", hint);
+        // Satır bitince "devam" ipucu yanıp söner: oyuncu sıranın kendisinde olduğunu anlasın
+        bool done = count >= current.text.Length;
+        if (done) hint.normal.textColor = new Color(1f, 0.85f, 0.5f, 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f));
+        GUI.Label(new Rect(box.x, box.y, w - 10, h - 4), done ? "[F] devam" : "[F] tamamını göster", hint);
     }
 
     // Test için: Inspector'da component'in ⋮ menüsünden çalıştır

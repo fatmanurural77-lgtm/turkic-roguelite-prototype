@@ -112,6 +112,8 @@ public class RoomAtmosphere : MonoBehaviour
                 Material m = r.material;   // Kopya materyal: diğer objeler etkilenmez
                 m.EnableKeyword("_EMISSION");
                 m.SetColor(EmissionColorId, lavaColor * lavaGlow);
+                // Lav dursun değil, nefes alsın: parlaklık ve ışık yavaşça dalgalanır
+                lava.gameObject.AddComponent<LavaFlicker>().Init(m, l, lavaColor * lavaGlow);
             }
         }
     }

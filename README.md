@@ -76,6 +76,8 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 - Character voices: every speaker has a short vocal bark (Akbaş Kam's hum, Bolat's grunt, Ulukay's scoff, Kutlu's curious "hm?", Erlik's growl) that plays once at the start of each line, in dialogue and in the opening cinematic
 - Several clips per slot are picked at random with slight pitch variation; per-slot volume; master volume in the main menu and pause menu
 - Music per place (main menu, Oba, Tamu, Temir Han) with crossfades; the Tamu track keeps playing across rooms; separate music volume
+- Post-processing set up from code for every scene: a soft, warm look in Oba; in Tamu strong ember-tinted bloom, filmic tone mapping, a blood-dark vignette and film grain
+- Ash drifting down and embers rising around the player in Tamu; lava surfaces and their lights slowly breathe and flicker
 - Tamu theme: a procedurally synthesized Altai piece (shaman frame drums, kargyraa throat singing with an overtone melody, igil, kopuz, rattles)
 
 **Game feel**
@@ -166,6 +168,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `PauseMenu` | Pause, controls, mouse sensitivity (saved), back to main menu (in Oba), quit |
 | `SaveSystem` | Persistent save file (JSON): runs, deaths, victories, seen story scenes, kut, upgrade levels |
 | `RoomAtmosphere` | Cave look (no sky, lava lights, player light) that darkens with run depth |
+| `SceneLook` / `LavaFlicker` | Per-scene post-processing and ambient ash/ember particles / breathing lava glow |
 | `RoomReward` / `DoorReward` | Room reward types and weighted rolls, reward doors (color, light, label) |
 | `RisingLava` | Ocak Odası lava: rises in timed stages with warnings and ember drips, burns enemies below the surface |
 | `TeleportPortal` / `PortalTools` (Editor) | Linked teleport gates for the player / *Tamu > Portal Çifti Ekle* menu |

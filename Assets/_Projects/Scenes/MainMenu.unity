@@ -275,11 +275,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 560ceb2566308be4c98094b0626083eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  version: v0.1 prototip
+  version: v0.2 prototip
   emberCount: 70
   minSensitivity: 0.02
   maxSensitivity: 0.4
   defaultSensitivity: 0.1
+  drumInterval: 1.6
 --- !u!4 &708178822
 Transform:
   m_ObjectHideFlags: 0
