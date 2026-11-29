@@ -67,7 +67,8 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 **Boons (buff cards)** — data-driven, picked after each room
 - *Stat boons:* Bozkır Rüzgârı (move speed), Usta Okçu (draw speed), Çelik Temren (damage, bow and spear), İkiz Ok (extra arrows on full draw), Delici Temren (pierce), Kurt Yüreği (max health), Tulpar (dash cooldown), Kımız (heal)
 - *Behavior boons:* Börü Sürüsü (arrows ricochet from kills), Tengri'nin Öfkesi (lightning on full-draw hits), Rüzgâr Oku (instant full draw after a dash), Umay'ın Lütfu (heal on room clear)
-- Boons can be weapon-specific: bow-only boons never show up while you carry the spear
+- *Spear boons:* Börü Dişi (the combo's third hit sends a shockwave cone), Gök Kementi (the recalled spear drags enemies toward you), Tengri'nin Şimşeği (lightning strikes where the thrown spear sticks), Kara Toprak (thrusts shove further; enemies slammed into walls take extra damage and are stunned), Kan Kokusu (heal on every kill)
+- Boons can be weapon-specific: bow-only boons never show up while you carry the spear, and spear boons never show up with the bow
 
 **Audio**
 - Sound bank asset (`Resources/SoundBank`): every game event has a named slot (bow release, arrow hit, headshot, spear swing, footsteps, archer shot, charger wind-up, boss slam...) where clips are assigned in the Inspector; an empty slot is silent

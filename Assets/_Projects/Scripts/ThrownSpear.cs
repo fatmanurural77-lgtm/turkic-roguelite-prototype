@@ -28,6 +28,10 @@ public class ThrownSpear : MonoBehaviour
     private Action onHit;
     private readonly HashSet<IDamageable> hitThisPass = new HashSet<IDamageable>();   // Her geçişte bir kez vur
 
+    // Buff'lar (PlayerSpear fırlattıktan hemen sonra ayarlar)
+    public float PullDistance { get; set; }        // Gök Kementi: dönüşte vurduğunu bu kadar sana çeker
+    public Action<Vector3> OnStuck { get; set; }   // Tengri'nin Şimşeği: duvara/zemine saplanınca çağrılır
+
     public void Throw(Vector3 initialVelocity, int flightDamage, int recallDamage,
                       Transform catcherTransform, Action caught, Action hit)
     {
@@ -97,6 +101,7 @@ public class ThrownSpear : MonoBehaviour
             Vector3 point = hit.distance > 0f ? hit.point : transform.position;
             transform.position = point - dir * tipOffset;
             state = State.Stuck;
+            OnStuck?.Invoke(point);
             return;
         }
 
@@ -128,7 +133,17 @@ public class ThrownSpear : MonoBehaviour
         {
             if (IsOwnCollider(hit.collider)) continue;
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-            if (target != null && hitThisPass.Add(target)) Damage(target, hit, returnDamage, dir);
+            if (target != null && hitThisPass.Add(target))
+            {
+                Damage(target, hit, returnDamage, dir);
+                // Gök Kementi: düşmanı mızrakla birlikte sana doğru sürükle (dibine kadar değil)
+                if (PullDistance > 0f && target is EnemyBase enemy)
+                {
+                    float room = Vector3.Distance(enemy.transform.position, catcher.position) - 2f;
+                    float pull = Mathf.Min(PullDistance, room);
+                    if (pull > 0.2f) enemy.Shove(dir, pull, 0.6f);
+                }
+            }
         }
 
         transform.position += step;

@@ -21,7 +21,13 @@ public class BuffDefinition : ScriptableObject
         BoruRicochet,   // value: kaç düşmana seksin (1)
         TengriLightning,// value: yıldırım hasarı (3)
         WindArrow,      // value: 1 (açık/kapalı)
-        UmayBlessing    // value: oda sonu iyileşme (15)
+        UmayBlessing,   // value: oda sonu iyileşme (15)
+        // --- Mızrak buff'ları ---
+        SpearShockwave, // Börü Dişi: 3. vuruş şok dalgası. value: hasar çarpanı (1 = mızrak hasarı kadar)
+        SpearPull,      // Gök Kementi: dönen mızrak düşmanı çeker. value: metre (4)
+        SpearLightning, // Tengri'nin Şimşeği: saplandığı yere yıldırım. value: hasar (6)
+        SpearWallSlam,  // Kara Toprak: daha güçlü itme + duvara çarpma. value: itme bonusu (0.5 = +%50)
+        SpearLifesteal  // Kan Kokusu: öldürünce can. value: can (2)
     }
 
     [Header("Kart")]

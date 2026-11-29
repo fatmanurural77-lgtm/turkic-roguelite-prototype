@@ -35,6 +35,13 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     [SerializeField] private float finisherShove = 4.5f;      // Son vuruş: düşmanı savurur
     [SerializeField] private float finisherStagger = 0.9f;
 
+    [Header("Mızrak buff'ları")]
+    [SerializeField] private float shockwaveRange = 7f;      // Börü Dişi: dalganın erişimi
+    [SerializeField] private float shockwaveAngle = 40f;     // Koninin yarı açısı (derece)
+    [SerializeField] private Color shockwaveColor = new Color(1f, 0.75f, 0.35f);
+    [SerializeField] private float wallSlamStagger = 1.3f;   // Kara Toprak: duvara çarpınca sersemleme
+    [SerializeField] private float wallSlamDamageMultiplier = 2f;
+
     [Header("Fırlatma")]
     [SerializeField] private ThrownSpear thrownSpearPrefab;
     [SerializeField] private float throwSpeed = 35f;
@@ -61,6 +68,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
     private CameraShake shake;
     private SpearViewModel viewModel;
     private PlayerCameraFX cameraFx;
+    private BuffEffects buffs;
 
     private bool hasSpear = true;       // Mızrak elimizde mi?
     private bool isAiming;
@@ -73,6 +81,7 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         shake     = GetComponentInChildren<CameraShake>(true);
         viewModel = GetComponentInChildren<SpearViewModel>(true);
         cameraFx  = GetComponentInChildren<PlayerCameraFX>(true);
+        buffs     = GetComponentInParent<BuffEffects>();
     }
 
     private void Update()
@@ -155,6 +164,16 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
                      OnSpearCaught,          // Yakalanınca çağrılacak (metot da bir delegate olabilir)
                      () => hitMarkerTimer = hitMarkerTime);
 
+        if (stats != null)
+        {
+            thrown.PullDistance = stats.SpearPull;   // Gök Kementi
+            if (stats.SpearLightningDamage > 0 && buffs != null)
+            {
+                int dmg = stats.SpearLightningDamage;
+                thrown.OnStuck = point => buffs.Strike(point, dmg);   // Tengri'nin Şimşeği
+            }
+        }
+
         hasSpear = false;
         GameAudio.Play("spear_throw");
         if (viewModel != null) viewModel.SetVisible(false);
@@ -213,9 +232,14 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
             Vector3 point = hit.distance > 0f ? hit.point : hit.collider.ClosestPoint(transform.position);
             target.TakeHit(dmg, point, transform.forward);
             // Dürtme düşmanı geri iter ve sendeletir: araya mesafe girer, hücumcunun atılması kesilir
-            if (target is EnemyBase enemy)
-                enemy.Shove(transform.forward, isFinisher ? finisherShove : thrustShove,
-                            isFinisher ? finisherStagger : thrustStagger);
+            if (target is EnemyBase enemy) ShoveEnemy(enemy);
+            hitSomething = true;
+        }
+
+        // 🐺 Börü Dişi: kombonun son vuruşu önündeki koniye bir şok dalgası yollar
+        if (isFinisher && stats != null && stats.SpearShockwave > 0f)
+        {
+            Shockwave(Mathf.RoundToInt(baseDmg * stats.SpearShockwave), alreadyHit);
             hitSomething = true;
         }
 
@@ -223,6 +247,77 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         if (hitSomething) GameAudio.Play(isFinisher ? "spear_finisher" : "spear_hit");
         float trauma = hitSomething ? (isFinisher ? finisherTrauma : hitTrauma) : missTrauma;
         if (shake != null) shake.AddTrauma(trauma);
+    }
+
+    // Dürtmenin itmesi. Kara Toprak varsa daha uzağa iter; arkada duvar varsa düşman çarpar,
+    // ekstra hasar alır ve uzun süre sersemler.
+    private void ShoveEnemy(EnemyBase enemy)
+    {
+        if (enemy == null || enemy.IsDead) return;
+        float bonus = stats != null ? stats.SpearShoveBonus : 0f;
+        float distance = (isFinisher ? finisherShove : thrustShove) * (1f + bonus);
+        float stagger = isFinisher ? finisherStagger : thrustStagger;
+
+        bool slam = bonus > 0f && WallBehind(enemy, transform.forward, distance);
+        if (slam)
+        {
+            // Önce hasar, SONRA itme: TakeHit sersemlemeyi kısa "vurulma" süresine çekiyor,
+            // itme ise onu uzun duvar sersemlemesine geri çıkarır.
+            stagger = Mathf.Max(stagger, wallSlamStagger);
+            enemy.TakeHit(Mathf.RoundToInt(BaseDamage * wallSlamDamageMultiplier), enemy.transform.position, transform.forward);
+            GameAudio.PlayAt("land", enemy.transform.position, 1f, 0.8f);
+            if (shake != null) shake.AddTrauma(finisherTrauma);
+        }
+        enemy.Shove(transform.forward, distance, stagger);
+    }
+
+    // Düşmanın itileceği yönde, itme mesafesi içinde bir duvar var mı?
+    private static bool WallBehind(EnemyBase enemy, Vector3 direction, float distance)
+    {
+        Vector3 flat = new Vector3(direction.x, 0f, direction.z);
+        if (flat.sqrMagnitude < 0.0001f) return false;
+        flat.Normalize();
+        Vector3 origin = enemy.transform.position + Vector3.up * 0.3f;
+        foreach (RaycastHit hit in Physics.RaycastAll(origin, flat, distance + 0.7f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.collider.transform.IsChildOf(enemy.transform)) continue;          // Kendisi
+            if (hit.collider.GetComponentInParent<IDamageable>() != null) continue;   // Başka düşman: duvar sayılmaz
+            if (hit.collider.GetComponentInParent<PlayerHealth>() != null) continue;
+            return true;
+        }
+        return false;
+    }
+
+    private void Shockwave(int shockDamage, HashSet<IDamageable> alreadyHit)
+    {
+        Vector3 fwd = transform.forward;
+        fwd.y = 0f;
+        if (fwd.sqrMagnitude < 0.0001f) return;
+        fwd.Normalize();
+
+        foreach (Collider c in Physics.OverlapSphere(transform.position + fwd * (shockwaveRange * 0.5f), shockwaveRange * 0.6f,
+                                                     ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (c.GetComponentInParent<PlayerHealth>() != null) continue;
+            IDamageable d = c.GetComponentInParent<IDamageable>();
+            if (d == null) continue;
+
+            Vector3 to = c.transform.position - transform.position;
+            to.y = 0f;
+            if (to.magnitude > shockwaveRange || Vector3.Angle(fwd, to) > shockwaveAngle) continue;   // Koninin dışında
+            if (!alreadyHit.Add(d)) continue;
+
+            d.TakeHit(shockDamage, c.ClosestPoint(transform.position), fwd);
+            if (d is EnemyBase e) e.Shove(fwd, 2.5f, 0.5f);
+        }
+
+        // Görsel: ayağının önünden yayılan parlak bir halka
+        Vector3 ground = transform.position - Vector3.up * 1.5f;
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit g, 3f, ~0, QueryTriggerInteraction.Ignore))
+            ground = g.point;
+        FxPulse.Spawn(PrimitiveType.Cylinder, ground + fwd * 2.5f + Vector3.up * 0.05f, Quaternion.identity,
+                      new Vector3(1f, 0.02f, 1f), new Vector3(shockwaveRange * 1.4f, 0.02f, shockwaveRange * 1.4f),
+                      shockwaveColor, 0.25f);
     }
 
     private void OnDisable()

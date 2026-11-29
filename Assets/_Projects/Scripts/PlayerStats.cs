@@ -21,6 +21,13 @@ public class PlayerStats : MonoBehaviour
     public int RoomClearHeal    { get; private set; }
     public int Revives          { get; private set; }   // Koşu başına kaç kez ölümden dönebilir
 
+    // Mızrak buff'ları
+    public float SpearShockwave   { get; private set; }   // 3. vuruş şok dalgası hasar çarpanı (0 = yok)
+    public float SpearPull        { get; private set; }   // Dönen mızrağın çekme mesafesi (m)
+    public int SpearLightningDamage { get; private set; } // Saplanınca yıldırım hasarı
+    public float SpearShoveBonus  { get; private set; }   // İtme mesafesi bonusu (0.5 = +%50); >0 ise duvara çarpma açık
+    public int KillHeal           { get; private set; }   // Her öldürmede iyileşme
+
     private void Awake()
     {
         Rebuild();
@@ -42,6 +49,11 @@ public class PlayerStats : MonoBehaviour
         WindArrow = 0;
         RoomClearHeal = 0;
         Revives = 0;
+        SpearShockwave = 0f;
+        SpearPull = 0f;
+        SpearLightningDamage = 0;
+        SpearShoveBonus = 0f;
+        KillHeal = 0;
 
         // Önce kalıcı (kut) güçlendirmeler: her koşuda baştan gelir
         MaxHealthBonus += 10 * MetaUpgrades.LevelOf(MetaUpgradeType.MaxHealth);
@@ -69,6 +81,11 @@ public class PlayerStats : MonoBehaviour
                 case BuffDefinition.StatType.TengriLightning: LightningDamage += n; break;
                 case BuffDefinition.StatType.WindArrow:       WindArrow += n; break;
                 case BuffDefinition.StatType.UmayBlessing:    RoomClearHeal += n; break;
+                case BuffDefinition.StatType.SpearShockwave:  SpearShockwave += b.value; break;
+                case BuffDefinition.StatType.SpearPull:       SpearPull += b.value; break;
+                case BuffDefinition.StatType.SpearLightning:  SpearLightningDamage += n; break;
+                case BuffDefinition.StatType.SpearWallSlam:   SpearShoveBonus += b.value; break;
+                case BuffDefinition.StatType.SpearLifesteal:  KillHeal += n; break;
             }
         }
     }

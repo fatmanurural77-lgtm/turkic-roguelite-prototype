@@ -40,6 +40,7 @@ public class BuffEffects : MonoBehaviour
         GameEvents.ArrowHit += OnArrowHit;
         GameEvents.PlayerDashed += OnPlayerDashed;
         GameEvents.RoomCleared += OnRoomCleared;
+        GameEvents.EnemyKilled += OnEnemyKilled;
     }
 
     private void OnDisable()
@@ -47,6 +48,7 @@ public class BuffEffects : MonoBehaviour
         GameEvents.ArrowHit -= OnArrowHit;
         GameEvents.PlayerDashed -= OnPlayerDashed;
         GameEvents.RoomCleared -= OnRoomCleared;
+        GameEvents.EnemyKilled -= OnEnemyKilled;
     }
 
     // ------------------------------------------------------------------
@@ -60,7 +62,7 @@ public class BuffEffects : MonoBehaviour
 
         // ⚡ Tengri'nin Öfkesi: tam gerilimli ok isabet edince oraya yıldırım düşer
         if (info.IsPerfect && stats.LightningDamage > 0)
-            Lightning(info.Point, stats.LightningDamage);
+            Strike(info.Point, stats.LightningDamage);
     }
 
     private void OnPlayerDashed()
@@ -68,6 +70,13 @@ public class BuffEffects : MonoBehaviour
         // 🌬️ Rüzgâr Oku: dash'ten sonraki ilk germe anında tam gerilir
         if (stats != null && stats.WindArrow > 0 && bow != null)
             bow.GrantInstantDraw(windWindow);
+    }
+
+    // 🩸 Kan Kokusu: her öldürmede biraz can
+    private void OnEnemyKilled(EnemyBase enemy, Vector3 at)
+    {
+        if (stats != null && stats.KillHeal > 0 && health != null && !health.IsDead)
+            health.Heal(stats.KillHeal);
     }
 
     private void OnRoomCleared()
@@ -101,7 +110,9 @@ public class BuffEffects : MonoBehaviour
         }
     }
 
-    private void Lightning(Vector3 point, int damage)
+    // Bir noktaya yıldırım düşür: çevresindeki herkese hasar. Yayın "Tengri'nin Öfkesi" ve
+    // mızrağın "Tengri'nin Şimşeği" aynı yıldırımı kullanır.
+    public void Strike(Vector3 point, int damage)
     {
         // Alandaki tüm hasar alabilenleri bul; aynı düşmanın birden fazla collider'ı olabilir -> HashSet
         HashSet<IDamageable> hit = new HashSet<IDamageable>();
