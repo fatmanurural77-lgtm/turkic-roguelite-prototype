@@ -19,10 +19,10 @@ public class RoomAtmosphere : MonoBehaviour
 
     // Genel aydınlık ayarı (oyuncular "Tamu çok karanlık" dedi). Kodda sabit: sahnelerdeki eski
     // Inspector değerleri ne olursa olsun hepsine aynı oranda uygulanır.
-    private const float AmbientBoost = 1.8f;   // Ortam ışığı (gölgeli yerler) x1.8
-    private const float SunBoost = 1.6f;       // Güneş x1.6
-    private const float FogThin = 0.7f;        // Sis %30 daha ince: uzaklar görünsün
-    private const float PlayerLightBoost = 1.4f;
+    private const float AmbientBoost = 1.1f;   // Ortam ışığı (gölgeli yerler)
+    private const float SunBoost = 1.05f;      // Güneş
+    private const float FogThin = 0.96f;       // Sis biraz daha ince: uzaklar görünsün
+    private const float PlayerLightBoost = 1.05f;
 
     [Header("Ortam Işığı")]
     [SerializeField] private Color shallowAmbient = new Color(0.16f, 0.12f, 0.11f);

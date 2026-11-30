@@ -109,11 +109,11 @@ public class SceneLook : MonoBehaviour
         bloom.intensity.Override(1.4f);
         bloom.scatter.Override(0.7f);
         bloom.tint.Override(new Color(1f, 0.6f, 0.35f));            // Parlama közün renginde
-        color.postExposure.Override(0.7f);                            // ACES karartır: telafi (oyuncular karanlık buldu)
-        color.contrast.Override(12f);
+        color.postExposure.Override(0.36f);                           // ACES karartır: telafi (eskisi 0.3, karanlıktı)
+        color.contrast.Override(15f);
         color.saturation.Override(-8f);
         color.colorFilter.Override(new Color(1f, 0.9f, 0.82f));
-        vignette.intensity.Override(0.3f);
+        vignette.intensity.Override(0.34f);
         vignette.smoothness.Override(0.5f);
         vignette.color.Override(new Color(0.08f, 0f, 0f));            // Kenarlar kana çalan siyah
         grain.intensity.Override(0.18f);

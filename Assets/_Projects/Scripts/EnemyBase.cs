@@ -66,9 +66,23 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     // true iken kalkanlar hiçbir şeyi engellemez (gökten inen yıldırım kalkanın üstünden gelir)
     public static bool BypassGuard;
 
+    // Ölüm parçaları için sade (parlamayan) URP materyali, renk başına bir tane
+    private static readonly Dictionary<Color, Material> gibMaterials = new Dictionary<Color, Material>();
+
+    private static Material GibMaterial(Color color)
+    {
+        if (gibMaterials.TryGetValue(color, out Material m) && m != null) return m;
+        m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        m.SetColor(BaseColorId, color);
+        m.SetFloat("_Smoothness", 0.1f);
+        gibMaterials[color] = m;
+        return m;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetEyeCache()
     {
+        gibMaterials.Clear();
         eyeMaterials.Clear();
         eyeTemplate = null;
         BypassGuard = false;
@@ -371,7 +385,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
             GameObject gib = GameObject.CreatePrimitive(PrimitiveType.Cube);
             gib.transform.position = transform.position + Random.insideUnitSphere * 0.5f;
             gib.transform.localScale = Vector3.one * Random.Range(0.15f, 0.3f);
-            gib.GetComponent<Renderer>().material.SetColor(BaseColorId, gibColor);
+            // CreatePrimitive'in varsayılan materyali URP'de PEMBE görünür (shader'ı yok): kendi materyalimizi ver
+            gib.GetComponent<Renderer>().sharedMaterial = GibMaterial(gibColor);
 
             Rigidbody rb = gib.AddComponent<Rigidbody>();
             Vector3 dir = (direction + Random.insideUnitSphere + Vector3.up).normalized;
