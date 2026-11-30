@@ -16,6 +16,7 @@ public static class KormosModelSetup
     private const string Folder = "Assets/_Projects/Models/Kormos";
     private const string BaseModel = Folder + "/Kormos.fbx";
     private const string EnemyPrefab = "Assets/_Projects/Prefabs/Enemy.prefab";
+    private const float TargetHeight = 2f;   // Kapsülün boyu: model tam bu boya getirilir
 
     // dosya adı eki, Animator'daki durum adı, döngü mü
     private static readonly (string file, string state, bool loop)[] Clips =
@@ -35,10 +36,18 @@ public static class KormosModelSetup
 
         // --- 1) Ana model: kendi iskeletinden Humanoid avatar üret ---
         ModelImporter baseImp = (ModelImporter)AssetImporter.GetAtPath(BaseModel);
+        baseImp.globalScale = 1f;   // Boyu prefab'a takarken ölçüp ayarlıyoruz (aşağıda)
         baseImp.animationType = ModelImporterAnimationType.Human;
         baseImp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         baseImp.importAnimation = false;
         baseImp.materialImportMode = ModelImporterMaterialImportMode.None;   // Materyali biz veriyoruz
+
+        // Eski kemik eşleştirmesini unut: model dosyası değişince eski liste ("Armature bulunamadı") avatarı bozar.
+        // Liste boş olunca Unity kemikleri (mixamorig:Hips, ...) kendisi yeniden eşleştirir.
+        HumanDescription hd = baseImp.humanDescription;
+        hd.human = new HumanBone[0];
+        hd.skeleton = new SkeletonBone[0];
+        baseImp.humanDescription = hd;
         baseImp.SaveAndReimport();
 
         Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(BaseModel).OfType<Avatar>().FirstOrDefault();
@@ -55,9 +64,15 @@ public static class KormosModelSetup
             ModelImporter imp = (ModelImporter)AssetImporter.GetAtPath(path);
             if (imp == null) { Debug.LogWarning("Eksik animasyon: " + path); continue; }
 
+            imp.globalScale = 1f;
             imp.animationType = ModelImporterAnimationType.Human;
-            imp.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
-            imp.sourceAvatar = avatar;
+            // Her animasyon dosyası kendi iskeletinden avatar kursun: Humanoid klipler "kas" verisi olarak
+            // saklanır, bu yüzden herhangi bir Humanoid modelde oynar (dosyaların kök adı farklı olsa da)
+            imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            HumanDescription ahd = imp.humanDescription;
+            ahd.human = new HumanBone[0];
+            ahd.skeleton = new SkeletonBone[0];
+            imp.humanDescription = ahd;
             imp.importAnimation = true;
             imp.materialImportMode = ModelImporterMaterialImportMode.None;
 
@@ -126,7 +141,7 @@ public static class KormosModelSetup
         if (glow != null)
         {
             m.SetTexture("_EmissionMap", glow);
-            m.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.35f) * 2.5f);   // Kor çatlakları: bloom'da parlasın
+            m.SetColor("_EmissionColor", Color.white * 4f);   // Kor çatlakları ve gözler: karanlıkta yansın, bloom'da parlasın
             m.EnableKeyword("_EMISSION");
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         }
@@ -186,6 +201,27 @@ public static class KormosModelSetup
         t.duration = blend;
     }
 
+    // Modelin bütün gövde parçalarını kapsayan kutu, prefab kökünün koordinatlarında
+    private static Bounds MeasureInRootSpace(GameObject model, Transform root)
+    {
+        bool any = false;
+        Bounds total = new Bounds();
+        foreach (SkinnedMeshRenderer smr in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            if (smr.sharedMesh == null) continue;
+            Bounds mb = smr.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = mb.center + Vector3.Scale(mb.extents,
+                    new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                Vector3 p = root.InverseTransformPoint(smr.transform.TransformPoint(corner));
+                if (!any) { total = new Bounds(p, Vector3.zero); any = true; }
+                else total.Encapsulate(p);
+            }
+        }
+        return total;
+    }
+
     private static void AttachToPrefab(Material mat, AnimatorController controller)
     {
         GameObject root = PrefabUtility.LoadPrefabContents(EnemyPrefab);
@@ -197,10 +233,17 @@ public static class KormosModelSetup
             GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(BaseModel);
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset, root.transform);
             model.name = "Model";
-            // Kapsülün pivotu ortada (boy 2 m): modelin ayakları kapsülün altına otursun
-            model.transform.localPosition = new Vector3(0f, -1f, 0f);
+            model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
-            model.transform.localScale = Vector3.one * 1.05f;
+            model.transform.localScale = Vector3.one;
+
+            // Boyu ÖLÇ ve kapsüle uydur: dosyanın birimi ne olursa olsun (cm, m...) model 2 m olur,
+            // ayakları da kapsülün tabanına (pivotun 1 m altı) oturur.
+            Bounds b = MeasureInRootSpace(model, root.transform);
+            float k = TargetHeight / Mathf.Max(b.size.y, 0.0001f);
+            model.transform.localScale = Vector3.one * k;
+            model.transform.localPosition = new Vector3(0f, -1f - b.min.y * k, 0f);
+            Debug.Log($"Körmös modeli ölçüldü: {b.size.y:0.####} birim -> x{k:0.###} ile {TargetHeight} m yapıldı");
 
             Animator animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();

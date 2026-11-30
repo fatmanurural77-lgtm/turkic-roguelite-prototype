@@ -217,9 +217,12 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
             rend.material.SetColor(BaseColorId, desired);
             return;
         }
-        Color tint = (flashing || desired == baseColor) ? baseColor : Color.Lerp(baseColor, desired, 0.65f);
-        rend.material.SetColor(BaseColorId, tint);
-        rend.material.SetColor(EmissionColorId, flashing ? baseEmission + new Color(0.9f, 0.9f, 0.9f) : baseEmission);
+        // Doku hep kendi rengi; durumlar (vurulma, saldırı uyarısı) gövdenin IŞIMASIYLA gösterilir:
+        // saldırmadan önce kor çatlakları sarı-turuncu alevlenir, vurulunca bir an beyaz parlar.
+        Color glow = baseEmission;
+        if (flashing) glow = baseEmission + new Color(0.9f, 0.9f, 0.9f);
+        else if (desired != baseColor) glow = baseEmission + desired * 2.5f;
+        rend.material.SetColor(EmissionColorId, glow);
     }
 
     // Animator'da bir duruma geç (model yoksa hiçbir şey yapmaz).

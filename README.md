@@ -176,6 +176,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `RisingLava` | Ocak Odası lava: rises in timed stages with warnings and ember drips, burns enemies below the surface |
 | `TeleportPortal` / `PortalTools` (Editor) | Linked teleport gates for the player / *Tamu > Portal Çifti Ekle* menu |
 | `FxPulse` | Short-lived glowing shapes for effects (shockwave ring, portal flash) |
+| `KormosModelSetup` (Editor) | *Tamu > Körmös Modelini Kur* menu: sets up the Mixamo model, material and Animator, and puts the model on Enemy.prefab |
 | `DemirKormosBuilder` (Editor) | *Tamu > Demir Körmös Prefabını Oluştur* menu: builds the shielded enemy prefab and assigns it to every arena's WaveManager |
 | `ObaBuilder` (Editor) | *Tamu > Oba'yı Düzenle* menu: builds the Oba camp, its surroundings and winter-evening lighting, and moves NPCs, racks and the portal into place |
 | `OcakRoomBuilder` (Editor) | *Tamu > Ocak Odasını Kur* menu: builds the Ocak arena (hill, ramps, cover, lava, spawn points, doors) in the open scene |
@@ -255,3 +256,9 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 ## Credits
 
 - Fonts: [Cinzel Decorative](https://fonts.google.com/specimen/Cinzel+Decorative) and [Cinzel](https://fonts.google.com/specimen/Cinzel) by Natanael Gama, [Alegreya](https://fonts.google.com/specimen/Alegreya) by Huerta Tipográfica — SIL Open Font License 1.1 (license files in `Assets/_Projects/Resources/Fonts/`)
+
+## 3D Models
+
+Characters are made from concept art with Meshy (image to 3D), reduced to about 12k triangles in Blender, and rigged and animated in Mixamo.
+Each character lives in `Assets/_Projects/Models/<Name>/` as `<Name>.fbx` plus one `<Name>@<Clip>.fbx` per animation (Idle, Walk, Run, Attack, Hit, Death).
+The capsule collider still handles hits and movement; the model is only the look. An enemy without a model still shows the old capsule.
