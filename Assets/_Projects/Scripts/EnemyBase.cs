@@ -229,7 +229,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     // startAt: klibin neresinden başlasın (0 = baş, 0.5 = ortası)
     protected void PlayAnim(string state, float startAt = 0f)
     {
-        if (anim != null) anim.CrossFade(state, 0.05f, 0, startAt);
+        if (anim == null) return;
+        int hash = Animator.StringToHash(state);
+        if (anim.HasState(0, hash)) anim.CrossFade(hash, 0.05f, 0, startAt);   // O animasyon yoksa sessizce geç
     }
 
     // Mızrak darbesi: düşmanı "distance" metre geri iter ve "stagger" saniye sendeletir.
@@ -354,7 +356,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         if (hasModel && anim != null)
         {
             anim.transform.SetParent(null, true);
-            anim.CrossFadeInFixedTime("Death", 0.05f);
+            PlayAnim("Death");
             Destroy(anim.gameObject, 3.5f);
             gibColor = new Color(0.1f, 0.08f, 0.08f);   // Kül rengi parçalar
         }

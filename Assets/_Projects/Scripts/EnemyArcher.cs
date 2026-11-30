@@ -24,6 +24,13 @@ public class EnemyArcher : EnemyBase
     private bool isWindingUp;
     private float windupTimer;
     private float attackCooldownTimer;
+    private ArcherBowRig rig;   // 3D modeldeki yay ve eldeki ok (model yoksa null)
+
+    protected override void Awake()
+    {
+        base.Awake();
+        rig = GetComponentInChildren<ArcherBowRig>();
+    }
 
     protected override bool UpdateBehavior(float dt)
     {
@@ -76,6 +83,8 @@ public class EnemyArcher : EnemyBase
             {
                 isWindingUp = true;
                 windupTimer = windupTime;
+                PlayAnim("Draw");                  // Kılıftan ok çek, ger
+                if (rig != null) rig.SetArrowVisible(true);
             }
         }
         return inSweetSpot;
@@ -123,6 +132,8 @@ public class EnemyArcher : EnemyBase
         }
         Vector3 from = MuzzlePosition;
         Vector3 dir = (player.position - from).normalized;   // Atış anındaki konuma: hareket edersen ıskalar
+        if (rig != null) rig.SetArrowVisible(false);   // Elindeki ok gider, yerine gerçek mermi uçar
+        PlayAnim("Shoot");
         EnemyProjectile p = Instantiate(projectilePrefab, from, Quaternion.LookRotation(dir));
         p.Launch(dir * projectileSpeed, projectileDamage);
         GameAudio.PlayAt("archer_shot", transform.position);   // Atış sesi: nereden geldiğini duy
@@ -140,5 +151,6 @@ public class EnemyArcher : EnemyBase
     protected override void OnHit()
     {
         isWindingUp = false;   // Okçuyu vurmak atışını bozar
+        if (rig != null) rig.SetArrowVisible(false);
     }
 }
