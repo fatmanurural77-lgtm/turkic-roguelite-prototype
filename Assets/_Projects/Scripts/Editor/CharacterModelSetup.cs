@@ -24,11 +24,12 @@ public static class CharacterModelSetup
         public float speed = 1f;
         public float locomotion = -1f; // >= 0 ise hareket ağacına girer, bu hızda oynar (m/sn)
         public float exitTime = 0.9f;  // Bitince harekete dön (0-1). < 0: geri dönme (ölüm)
+        public bool travel = true;     // false: klipteki ileri gidişi at (sıçrama gibi; ilerlemeyi kod yapıyor)
 
-        public Clip(string file, string state, bool loop, float speed = 1f, float locomotion = -1f, float exitTime = 0.9f)
+        public Clip(string file, string state, bool loop, float speed = 1f, float locomotion = -1f, float exitTime = 0.9f, bool travel = true)
         {
             this.file = file; this.state = state; this.loop = loop;
-            this.speed = speed; this.locomotion = locomotion; this.exitTime = exitTime;
+            this.speed = speed; this.locomotion = locomotion; this.exitTime = exitTime; this.travel = travel;
         }
     }
 
@@ -36,6 +37,8 @@ public static class CharacterModelSetup
     {
         public string name;                 // Kormos, YekOkcu...
         public string prefab;               // Takılacağı prefab
+        public string scene;                // ...ya da sahnedeki bir NPC (prefab yerine): sahne yolu
+        public string npcName;              // NpcTalk'taki adı (ör. "Bolat Usta")
         public float height = 2f;           // Kapsülün boyu
         public Clip[] clips;
         public Color emission = Color.black; // Işıma dokusu varsa rengi/gücü
@@ -68,11 +71,13 @@ public static class CharacterModelSetup
 
         // --- Animasyon dosyaları ---
         List<Clip> present = new List<Clip>();
+        HashSet<string> done = new HashSet<string>();
         foreach (Clip c in cfg.clips)
         {
             string path = $"{cfg.Folder}/{cfg.name}@{c.file}.fbx";
             ModelImporter imp = AssetImporter.GetAtPath(path) as ModelImporter;
             if (imp == null) { Debug.LogWarning($"{cfg.name}: '{c.file}' animasyonu yok, atlanıyor ({path})"); continue; }
+            if (!done.Add(c.file)) { present.Add(c); continue; }   // Aynı klibi iki durum paylaşıyor (Kara Buğa'nın sıçraması)
 
             // Her animasyon dosyası kendi avatarını kursun: Humanoid klipler "kas" verisi olarak saklanır,
             // bu yüzden herhangi bir Humanoid modelde oynar (dosyaların kök adı farklı olsa da)
@@ -90,7 +95,7 @@ public static class CharacterModelSetup
             // Kök hareketini pozun içine "pişir": model yerinde oynar, kaymaz, dönmez
             clip.lockRootRotation = true;
             clip.lockRootHeightY = true;
-            clip.lockRootPositionXZ = true;
+            clip.lockRootPositionXZ = c.travel;   // false: ileri gidiş kök hareketine gider, o da kapalı = yerinde
             clip.keepOriginalOrientation = true;
             clip.keepOriginalPositionY = true;
             clip.keepOriginalPositionXZ = true;
@@ -102,10 +107,11 @@ public static class CharacterModelSetup
         MarkNormalMap($"{cfg.Folder}/{cfg.name}_Normal.png");
         Material mat = BuildMaterial(cfg);
         AnimatorController controller = BuildController(cfg, present);
-        AttachToPrefab(cfg, mat, controller);
+        if (!string.IsNullOrEmpty(cfg.scene)) { if (!AttachToSceneNpc(cfg, mat, controller)) return false; }
+        else AttachToPrefab(cfg, mat, controller);
 
         AssetDatabase.SaveAssets();
-        Debug.Log($"{cfg.name} modeli kuruldu: {cfg.prefab} artık 3D model ve animasyonlarla oynuyor.");
+        Debug.Log($"{cfg.name} modeli kuruldu: {(string.IsNullOrEmpty(cfg.scene) ? cfg.prefab : cfg.npcName)} artık 3D model ve animasyonlarla oynuyor.");
         return true;
     }
 
@@ -213,6 +219,37 @@ public static class CharacterModelSetup
         GameObject root = PrefabUtility.LoadPrefabContents(cfg.prefab);
         try
         {
+            AttachModel(cfg, root, mat, controller);
+            PrefabUtility.SaveAsPrefabAsset(root, cfg.prefab);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    // NPC'ler prefab değil, Oba sahnesindeki objeler: sahneyi aç, NpcTalk adından bul, modeli tak, kaydet
+    private static bool AttachToSceneNpc(Config cfg, Material mat, AnimatorController controller)
+    {
+        if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(cfg.scene, UnityEditor.SceneManagement.OpenSceneMode.Single);
+        NpcTalk npc = Object.FindObjectsByType<NpcTalk>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(n => new SerializedObject(n).FindProperty("npcName").stringValue == cfg.npcName);
+        if (npc == null)
+        {
+            EditorUtility.DisplayDialog(cfg.name, $"{cfg.scene} içinde '{cfg.npcName}' adlı NPC bulunamadı.", "Tamam");
+            return false;
+        }
+        AttachModel(cfg, npc.gameObject, mat, controller);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        Selection.activeGameObject = npc.gameObject;
+        return true;
+    }
+
+    private static void AttachModel(Config cfg, GameObject root, Material mat, AnimatorController controller)
+    {
+        {
             Transform old = root.transform.Find("Model");
             if (old != null) Object.DestroyImmediate(old.gameObject);
 
@@ -256,11 +293,6 @@ public static class CharacterModelSetup
             }
 
             cfg.afterAttach?.Invoke(root, model, cfg.Folder);
-            PrefabUtility.SaveAsPrefabAsset(root, cfg.prefab);
-        }
-        finally
-        {
-            PrefabUtility.UnloadPrefabContents(root);
         }
     }
 
@@ -321,10 +353,138 @@ public static class CharacterModelSetup
                 new Clip("Walk", "Walk", true, locomotion: 2.5f),
                 new Clip("Draw", "Draw", false, speed: 1.45f, exitTime: 1f),   // Ok çekip germe: 1 sn'lik klip, uyarı 0.7 sn
                 new Clip("Shoot", "Shoot", false, speed: 1f, exitTime: 0.9f),  // Oku bırakma
-                new Clip("Hit", "Hit", false, speed: 1.5f, exitTime: 0.6f),
+                new Clip("Hit", "Hit", false, speed: 1.2f, exitTime: 0.8f),
                 new Clip("Death", "Death", false, speed: 1.2f, exitTime: -1f),
             },
             afterAttach = ArcherBowSetup.Attach,
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Kara Buğa")]
+    public static void KaraBuga()
+    {
+        Setup(new Config
+        {
+            name = "KaraBuga",
+            prefab = "Assets/_Projects/Prefabs/EnemyCharger.prefab",
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),
+                new Clip("Walk", "Walk", true, locomotion: 1.5f),
+                new Clip("Run", "Run", true, locomotion: 4f),
+                // Sıçrama saldırısı iki parça: çömelme (0.7 sn'lik kırmızı uyarı) + sıçrayış ve iniş (hücum + yorgunluk)
+                new Clip("JumpAttack", "Windup", false, speed: 0.62f, exitTime: -1f, travel: false),
+                new Clip("JumpAttack", "Charge", false, speed: 2f, exitTime: 1f, travel: false),
+                new Clip("Hit", "Hit", false, speed: 1.5f, exitTime: 0.6f),
+                new Clip("Death", "Death", false, speed: 1.2f, exitTime: -1f),
+            },
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Demir Körmös")]
+    public static void DemirKormos()
+    {
+        Setup(new Config
+        {
+            name = "DemirKormos",
+            prefab = "Assets/_Projects/Prefabs/DemirKormos.prefab",
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),
+                new Clip("Walk", "Walk", true, locomotion: 1.5f),
+                new Clip("Attack", "Attack", false, speed: 0.9f, exitTime: 0.95f),   // Kılıç 16. karede iner = uyarının sonu
+                new Clip("Hit", "Hit", false, speed: 1f, exitTime: 0.9f),
+                new Clip("Death", "Death", false, speed: 1.1f, exitTime: -1f),
+            },
+            afterAttach = DemirShieldSetup.Attach,
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Temir Han")]
+    public static void TemirHan()
+    {
+        Setup(new Config
+        {
+            name = "TemirHan",
+            prefab = "Assets/_Projects/Prefabs/TemirHan.prefab",
+            emission = Color.white * 5f,   // Maskenin ardındaki gözler ve körüklerin közü
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),
+                new Clip("Walk", "Walk", true, locomotion: 1.5f),
+                new Clip("Walk", "Charge", true, speed: 2.5f, exitTime: -1f),   // Boğa Hücumu: hızlı adımlar
+                // Çekiçle yere vurma: çekiç 36. karede (1.2 sn) yere iner
+                new Clip("JumpAttack", "Slam", false, speed: 1.33f, exitTime: 0.95f, travel: false),   // Yer Sarsıntısı (0.9 sn uyarı)
+                new Clip("JumpAttack", "Cast", false, speed: 1.7f, exitTime: 0.95f, travel: false),    // Ateş Yelpazesi (0.7 sn uyarı)
+                new Clip("Hit", "Roar", false, speed: 0.6f, exitTime: 0.95f),   // Öfkelenme: geriye sarsılıp doğrulur
+                new Clip("Death", "Death", false, speed: 0.8f, exitTime: -1f),
+            },
+            afterAttach = TemirHanHammerSetup.Attach,
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Bolat Usta")]
+    public static void BolatUsta()
+    {
+        Setup(new Config
+        {
+            name = "BolatUsta",
+            scene = "Assets/_Projects/Scenes/ObaScene.unity",
+            npcName = "Bolat Usta",
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),
+                new Clip("Talk", "Talk", true, exitTime: -1f),
+            },
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Ulukay")]
+    public static void Ulukay()
+    {
+        Setup(new Config
+        {
+            name = "Ulukay",
+            scene = "Assets/_Projects/Scenes/ObaScene.unity",
+            npcName = "Ulukay",
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),
+                new Clip("Talk", "Talk", true, exitTime: -1f),
+            },
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Akbaş Kam")]
+    public static void AkbasKam()
+    {
+        Setup(new Config
+        {
+            name = "AkbasKam",
+            scene = "Assets/_Projects/Scenes/ObaScene.unity",
+            npcName = "Akbaş Kam",
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),   // Yaşlı adam duruşu
+                new Clip("Talk", "Talk", true, exitTime: -1f),
+            },
+            afterAttach = KamStaffSetup.Attach,
+        });
+    }
+
+    [MenuItem("Tamu/Model Kur/Kutlu")]
+    public static void Kutlu()
+    {
+        Setup(new Config
+        {
+            name = "Kutlu",
+            scene = "Assets/_Projects/Scenes/ObaScene.unity",
+            npcName = "Kutlu",
+            clips = new[]
+            {
+                new Clip("Idle", "Idle", true, locomotion: 0f),
+                new Clip("Talk", "Talk", true, exitTime: -1f),
+            },
         });
     }
 }

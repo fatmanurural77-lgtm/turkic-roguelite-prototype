@@ -178,6 +178,10 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `FxPulse` | Short-lived glowing shapes for effects (shockwave ring, portal flash) |
 | `CharacterModelSetup` (Editor) | *Tamu > Model Kur > ...* menu: sets up a Mixamo character (import settings, material, Animator), fits it to the capsule and puts it on its prefab |
 | `ArcherBowSetup` (Editor) / `ArcherBowRig` | Puts the bone bow in Yek Okçu's left hand and shows an arrow in the right hand while drawing |
+| `DemirShieldSetup` (Editor) / `ShieldRig` | Puts the rune shield on Demir Körmös's left forearm; when the guard breaks, the shield falls off |
+| `HammerRig` / `TemirHanHammerSetup` (Editor) | Temir Han holds his hammer in both hands; it drops when he dies |
+| `StaffRig` / `KamStaffSetup` (Editor) | Akbaş Kam's staff stands upright under his right hand |
+| `PropSetup` (Editor) | Shared helpers for held props (bow, shield, hammer): import, material, auto-orientation by measuring the mesh |
 | `DemirKormosBuilder` (Editor) | *Tamu > Demir Körmös Prefabını Oluştur* menu: builds the shielded enemy prefab and assigns it to every arena's WaveManager |
 | `ObaBuilder` (Editor) | *Tamu > Oba'yı Düzenle* menu: builds the Oba camp, its surroundings and winter-evening lighting, and moves NPCs, racks and the portal into place |
 | `OcakRoomBuilder` (Editor) | *Tamu > Ocak Odasını Kur* menu: builds the Ocak arena (hill, ramps, cover, lava, spawn points, doors) in the open scene |
@@ -261,5 +265,5 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 ## 3D Models
 
 Characters are made from concept art with Meshy (image to 3D), reduced to about 12k triangles in Blender, and rigged and animated in Mixamo.
-Done: Körmös, Yek Okçu. Each character lives in `Assets/_Projects/Models/<Name>/` as `<Name>.fbx` plus one `<Name>@<Clip>.fbx` per animation (Idle, Walk, Run, Attack, Hit, Death).
+Done: Körmös, Yek Okçu, Kara Buğa, Demir Körmös, Temir Han (with his hammer), and all Oba NPCs: Bolat Usta, Ulukay, Akbaş Kam (with his staff) and Kutlu. They gesture while talking. Each character lives in `Assets/_Projects/Models/<Name>/` as `<Name>.fbx` plus one `<Name>@<Clip>.fbx` per animation (Idle, Walk, Run, Attack, Hit, Death).
 The capsule collider still handles hits and movement; the model is only the look. An enemy without a model still shows the old capsule.

@@ -72,7 +72,8 @@ public class BossGuardian : EnemyBase
     private Attack lastAttack = Attack.None;
 
     protected override bool CanTakeDamage => !invulnerable;
-    protected override float ShoveResistance => 0.9f;   // Dev bir demirci: mızrakla neredeyse kıpırdamaz
+    protected override float ShoveResistance => 0.9f;
+    protected override bool PlaysHitAnim => false;   // Dev: her okta sarsılmaz   // Dev bir demirci: mızrakla neredeyse kıpırdamaz
 
     // 2. aşamada süreleri kısalt
     private float T(float seconds) => phase2 ? seconds * phase2TimeScale : seconds;
@@ -92,9 +93,10 @@ public class BossGuardian : EnemyBase
     // vurmak (özellikle tam gerilmiş okla) ödüllendirilir.
     private void CreateBellows()
     {
-        Renderer body = GetComponentInChildren<Renderer>();
-        if (body == null) return;
-        Bounds b = body.bounds;
+        // Gövdenin kutusu çarpışma kapsülünden (3D model takılınca kapsülün görüntüsü kapalı olur)
+        Collider bodyCol = GetComponent<Collider>();
+        if (bodyCol == null) return;
+        Bounds b = bodyCol.bounds;
         float radius = Mathf.Min(b.extents.x, b.extents.z);
 
         float size = radius * 0.75f;
@@ -208,6 +210,7 @@ public class BossGuardian : EnemyBase
     private IEnumerator SlamRoutine()
     {
         telegraphing = true;
+        PlayAnim("Slam");   // Çekici kaldırıp yere indirir: çekiç uyarının sonunda yere değer
         yield return WaitFacingPlayer(T(slamWindup));
         telegraphing = false;
 
@@ -228,6 +231,7 @@ public class BossGuardian : EnemyBase
     private IEnumerator FanRoutine()
     {
         telegraphing = true;
+        PlayAnim("Cast");
         yield return WaitFacingPlayer(T(fanWindup));
         telegraphing = false;
 
@@ -279,6 +283,7 @@ public class BossGuardian : EnemyBase
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.001f ? dir.normalized : transform.forward;
 
+            PlayAnim("Charge");
             bool hitPlayer = false;
             bool blocked = false;
             float t = 0f;
@@ -302,6 +307,7 @@ public class BossGuardian : EnemyBase
                 yield return null;
             }
 
+            PlayAnim("Locomotion");
             if (blocked)
             {
                 if (shake != null) shake.AddTrauma(0.25f);
@@ -317,6 +323,7 @@ public class BossGuardian : EnemyBase
     {
         invulnerable = true;
         telegraphing = true;
+        PlayAnim("Roar");
         if (shake != null) shake.AddTrauma(roarTrauma);
         SummonMinions();
         StartCoroutine(GrowLava());   // Beklemeden paralel çalışsın
@@ -327,6 +334,7 @@ public class BossGuardian : EnemyBase
         invulnerable = false;
         phase2 = true;
         agent.speed *= 1.3f;
+        if (anim != null) anim.speed = 1f / phase2TimeScale;   // Öfkeliyken bütün hareketleri de hızlanır
     }
 
     private void SummonMinions()

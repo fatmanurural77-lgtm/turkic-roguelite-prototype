@@ -17,6 +17,13 @@ public class RoomAtmosphere : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float shallowIntensityFactor = 0.3f;
     [SerializeField, Range(0f, 1f)] private float deepIntensityFactor = 0.1f;
 
+    // Genel aydınlık ayarı (oyuncular "Tamu çok karanlık" dedi). Kodda sabit: sahnelerdeki eski
+    // Inspector değerleri ne olursa olsun hepsine aynı oranda uygulanır.
+    private const float AmbientBoost = 1.8f;   // Ortam ışığı (gölgeli yerler) x1.8
+    private const float SunBoost = 1.6f;       // Güneş x1.6
+    private const float FogThin = 0.7f;        // Sis %30 daha ince: uzaklar görünsün
+    private const float PlayerLightBoost = 1.4f;
+
     [Header("Ortam Işığı")]
     [SerializeField] private Color shallowAmbient = new Color(0.16f, 0.12f, 0.11f);
     [SerializeField] private Color deepAmbient = new Color(0.06f, 0.02f, 0.015f);
@@ -58,16 +65,16 @@ public class RoomAtmosphere : MonoBehaviour
         if (sun != null)
         {
             sun.color = Color.Lerp(sun.color, deepLightColor, k);
-            sun.intensity *= Mathf.Lerp(shallowIntensityFactor, deepIntensityFactor, k);
+            sun.intensity *= Mathf.Lerp(shallowIntensityFactor, deepIntensityFactor, k) * SunBoost;
         }
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = Color.Lerp(shallowAmbient, deepAmbient, k);
+        RenderSettings.ambientLight = Color.Lerp(shallowAmbient, deepAmbient, k) * AmbientBoost;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogColor = voidColor;
-        RenderSettings.fogDensity = Mathf.Lerp(shallowFogDensity, deepFogDensity, k);
+        RenderSettings.fogDensity = Mathf.Lerp(shallowFogDensity, deepFogDensity, k) * FogThin;
 
         if (caveMode) ApplyCave(voidColor);
         if (lightUpLava) LightLava(k);
@@ -129,6 +136,6 @@ public class RoomAtmosphere : MonoBehaviour
         l.type = LightType.Point;
         l.color = new Color(1f, 0.82f, 0.65f);
         l.range = playerLightRange;
-        l.intensity = playerLightIntensity;
+        l.intensity = playerLightIntensity * PlayerLightBoost;
     }
 }

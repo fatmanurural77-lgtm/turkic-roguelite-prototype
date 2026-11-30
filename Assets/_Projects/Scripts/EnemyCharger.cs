@@ -27,6 +27,7 @@ public class EnemyCharger : EnemyBase
     [SerializeField] private Color tiredColor = new Color(0.45f, 0.45f, 0.5f);
 
     private State state = State.Chase;
+    private const float ChargeLeapStart = 0.116f;   // Sıçrama klibinde (112 kare) ayakların yerden kesildiği an: 13. kare
     private float stateTimer;
     private Vector3 chargeDir;
     private bool hitPlayerThisCharge;
@@ -64,6 +65,7 @@ public class EnemyCharger : EnemyBase
             state = State.Windup;
             GameAudio.PlayAt("charger_windup", transform.position);   // Hücum öncesi derin "tump": uyarı
             stateTimer = windupTime;
+            PlayAnim("Windup");   // Sıçrama saldırısının çömelme kısmı
             return true;
         }
         return false;
@@ -82,6 +84,7 @@ public class EnemyCharger : EnemyBase
 
             state = State.Charge;
             stateTimer = chargeDuration;
+            PlayAnim("Charge", ChargeLeapStart);   // Aynı klibin sıçrama kısmı
             hitPlayerThisCharge = false;
         }
         return true;
@@ -169,8 +172,14 @@ public class EnemyCharger : EnemyBase
     // AMA mızrak darbesi (Shove) onu sendeletir: uyarıyı ya da atılmayı keser, yorgun düşürür.
     protected override void OnStagger()
     {
-        if (state == State.Windup || state == State.Charge) EnterRecover(recoverTime);
+        if (state == State.Windup || state == State.Charge)
+        {
+            EnterRecover(recoverTime);
+            PlayAnim("Hit");   // Mızrakla durdurulunca sendeler
+        }
     }
+
+    protected override bool PlaysHitAnim => state == State.Chase;   // Hücumdayken ok onu sarsmaz
 
     // Yorgunken (gri) savunmasız: iki kat hasar alır. Kaçıp arkasından vurmanın ödülü.
     protected override float DamageTakenMultiplier => state == State.Recover ? 2f : 1f;

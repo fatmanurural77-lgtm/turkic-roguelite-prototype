@@ -225,6 +225,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         rend.material.SetColor(EmissionColorId, glow);
     }
 
+    // Darbe animasyonu oynasın mı? (Kara Buğa hücumdayken sarsılmaz: "zırhlı")
+    protected virtual bool PlaysHitAnim => true;
+
     // Animator'da bir duruma geç (model yoksa hiçbir şey yapmaz).
     // startAt: klibin neresinden başlasın (0 = baş, 0.5 = ortası)
     protected void PlayAnim(string state, float startAt = 0f)
@@ -336,7 +339,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         health -= Mathf.Max(1, Mathf.RoundToInt(damage * DamageTakenMultiplier));
         flashTimer = flashTime;
         OnHit();
-        if (health > 0) PlayAnim("Hit");
+        if (health > 0 && PlaysHitAnim) PlayAnim("Hit");
 
         stunTimer = hitStun;
         Vector3 push = new Vector3(direction.x, 0f, direction.z).normalized * knockbackDistance;
@@ -356,6 +359,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         if (hasModel && anim != null)
         {
             anim.transform.SetParent(null, true);
+            HammerRig hammer = anim.GetComponent<HammerRig>();   // Temir Han: çekiç elinden düşer
+            if (hammer != null) hammer.Drop();
             PlayAnim("Death");
             Destroy(anim.gameObject, 3.5f);
             gibColor = new Color(0.1f, 0.08f, 0.08f);   // Kül rengi parçalar

@@ -91,6 +91,7 @@ public class DemirKormos : EnemyBase
         {
             isWindingUp = true;
             windupTimer = windupTime;
+            PlayAnim("Attack");   // Kılıç savurma: kılıç tam uyarı bitince iner
         }
     }
 
@@ -131,6 +132,15 @@ public class DemirKormos : EnemyBase
 
         GameAudio.PlayAt("boss_slam", transform.position, 0.7f, 1.5f);   // Kalkan yere çarpar
         if (shake != null) shake.AddTrauma(0.3f);
+
+        // 3D modelde kalkanı kol taşıyor: görüntüyü o düşürür, görünmez çarpışma kutusu hemen gider
+        ShieldRig rig = GetComponentInChildren<ShieldRig>();
+        if (rig != null && rig.Release(direction))
+        {
+            if (shield != null) Destroy(shield.gameObject);
+            shield = null;
+            return;
+        }
 
         if (shield == null) return;
         // Kalkan elinden fırlar: artık kimsenin değil, fizikle düşer ve bir süre sonra kaybolur

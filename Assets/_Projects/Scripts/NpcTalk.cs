@@ -18,6 +18,8 @@ public class NpcTalk : MonoBehaviour
     private NarrativeDirector director;
     private bool talking;
     private float headHeight = 2f;   // Pivot'tan kafanın tepesine (modelden hesaplanır)
+    private Animator anim;           // 3D modeli varsa: konuşurken el kol hareketi
+    private bool wasTalking;
 
     private void Reset()
     {
@@ -30,8 +32,10 @@ public class NpcTalk : MonoBehaviour
         PlayerMotor p = FindFirstObjectByType<PlayerMotor>();
         if (p != null) player = p.transform;
         // Kapsülün pivot'u ortasında, Blender modelinin ayağında olabilir: tepeyi modelden ölç
-        Renderer r = GetComponentInChildren<Renderer>();
+        Renderer r = GetComponentInChildren<SkinnedMeshRenderer>();   // 3D model varsa onun tepesi
+        if (r == null) r = GetComponentInChildren<Renderer>();
         if (r != null) headHeight = r.bounds.max.y - transform.position.y;
+        anim = GetComponentInChildren<Animator>();
 
         if (director == null) Debug.LogWarning("NpcTalk: sahnede NarrativeDirector yok (Player prefab'ında olmalı).", this);
     }
@@ -50,6 +54,12 @@ public class NpcTalk : MonoBehaviour
     {
         if (director == null) return;
         if (talking && !director.IsPlaying) talking = false;
+        if (talking != wasTalking)
+        {
+            wasTalking = talking;
+            if (anim != null && anim.HasState(0, Animator.StringToHash("Talk")))
+                anim.CrossFade(talking ? "Talk" : "Locomotion", 0.25f);
+        }
 
         // Konuşurken oyuncuya dön (sadece Y ekseninde)
         if (talking && player != null)
