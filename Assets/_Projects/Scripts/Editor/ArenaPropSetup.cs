@@ -1,0 +1,167 @@
+using System.Collections.Generic;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+
+// Meshy'den gelen arena parçalarını (kaya, run taşı, örs, kemik...) tek tıkla oyuna hazırlar.
+// Menü: Tamu > Arena Parçalarını Kur
+//
+// Her parça için:
+//  1) FBX ayarı (materyal yok, ölçek 1), dokular (normal haritası, metalik/pürüzsüzlük doğrusal)
+//  2) URP Lit materyal: renk + normal + metal/pürüzsüzlük + kor parıltısı (Emission)
+//  3) Prefabs/Props/<Ad>.prefab: model + çarpışma kutusu + NavMeshObstacle (düşmanlar etrafından dolanır)
+//
+// NavMesh'i yeniden pişirmen GEREKMEZ: katı parçalar NavMeshObstacle ile NavMesh'i kendileri oyar.
+// Süs parçaları (kemik, kül, zincir) çarpışmasız: içlerinden geçilir, NavMesh'e karışmaz.
+//
+// Yeni parça eklemek: Models/Props/<Ad>/ klasörüne dosyaları koy, aşağıdaki listeye bir satır ekle.
+public static class ArenaPropSetup
+{
+    private enum Solid { None, Box, Trunk }   // Çarpışma: yok / kutu / sadece gövde (ağaç)
+
+    private class Prop
+    {
+        public string name;
+        public Solid solid;
+        public float shrink;   // Kutuyu biraz küçült (0.85 = %85): kenarlara takılmak sinir bozucu olmasın
+        public Prop(string name, Solid solid, float shrink = 0.85f) { this.name = name; this.solid = solid; this.shrink = shrink; }
+    }
+
+    // ================= Parçalar =================
+    private static readonly Prop[] Props =
+    {
+        new Prop("KayaSutun",   Solid.Box),          // 3 m kor çatlaklı kaya sütunları: siper
+        new Prop("KayaAlcak",   Solid.Box),          // Alçak kaya kümesi: üstünden zıplanır
+        new Prop("RunTasi",     Solid.Box, 0.9f),    // 3.2 m Göktürk yazılı dikili taş
+        new Prop("Ors",         Solid.Box, 0.9f),    // Kırık örs: alçak siper
+        new Prop("KazikCit",    Solid.Box),          // Demir kazık çiti
+        new Prop("KuruAgac",    Solid.Trunk),        // Kurumuş ağaç: sadece gövdesi çarpar
+        new Prop("KemikYigini", Solid.None),         // Süs
+        new Prop("KulYigini",   Solid.None),         // Süs
+        new Prop("Zincir",      Solid.None),         // Süs: iki sütun arasına as
+    };
+
+    private const string ModelRoot = "Assets/_Projects/Models/Props";
+    private const string PrefabRoot = "Assets/_Projects/Prefabs/Props";
+    private static readonly Color GlowColor = new Color(1f, 0.45f, 0.15f) * 4f;   // Kor turuncusu, HDR
+
+    [MenuItem("Tamu/Arena Parçalarını Kur")]
+    public static void SetupAll()
+    {
+        if (!AssetDatabase.IsValidFolder(PrefabRoot)) AssetDatabase.CreateFolder("Assets/_Projects/Prefabs", "Props");
+        List<string> done = new List<string>();
+        foreach (Prop p in Props)
+            if (Setup(p)) done.Add(p.name);
+        AssetDatabase.SaveAssets();
+        Debug.Log($"Arena parçaları hazır ({done.Count}): {string.Join(", ", done)}. Prefabs/Props klasöründen sahneye sürükle.");
+        Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(PrefabRoot);
+        EditorGUIUtility.PingObject(Selection.activeObject);
+    }
+
+    private static bool Setup(Prop p)
+    {
+        string f = $"{ModelRoot}/{p.name}";
+        string fbx = $"{f}/{p.name}.fbx";
+        ModelImporter imp = AssetImporter.GetAtPath(fbx) as ModelImporter;
+        if (imp == null) { Debug.LogWarning($"{fbx} bulunamadı, atlandı."); return false; }
+        imp.materialImportMode = ModelImporterMaterialImportMode.None;   // Materyali biz veriyoruz
+        imp.globalScale = 1f;                                            // Blender'da metre olarak ölçeklendi
+        imp.SaveAndReimport();
+
+        // --- Dokular ---
+        CharacterModelSetup.MarkNormalMap($"{f}/{p.name}_Normal.png");
+        TextureImporter ms = AssetImporter.GetAtPath($"{f}/{p.name}_MetalSmooth.png") as TextureImporter;
+        if (ms != null && ms.sRGBTexture)   // Renk değil veri: doğrusal okunmalı
+        {
+            ms.sRGBTexture = false;
+            ms.SaveAndReimport();
+        }
+
+        // --- Materyal ---
+        Texture2D glow = AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_Emission.png");
+        Material mat = CharacterModelSetup.MakeLitMaterial($"{f}/M_{p.name}.mat",
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_Albedo.jpg"),
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_Normal.png"),
+            glow, GlowColor);
+        Texture2D msTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_MetalSmooth.png");
+        if (msTex != null)
+        {
+            mat.SetTexture("_MetallicGlossMap", msTex);
+            mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+            mat.SetFloat("_Smoothness", 0.8f);   // Haritadaki pürüzsüzlüğün çarpanı
+        }
+        EditorUtility.SetDirty(mat);
+
+        // --- Prefab ---
+        GameObject root = new GameObject(p.name);
+        GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx), root.transform);
+        model.name = "Model";
+        foreach (MeshRenderer r in model.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = mat;
+        foreach (Collider c in model.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+
+        Bounds b = Measure(root);
+        if (p.solid != Solid.None) AddCollision(root, b, p);
+
+        // NavMesh'i yeniden pişirirken bu parçayı yok say: katıysa Obstacle zaten oyuyor, süsse hiç karışmasın
+        NavMeshModifier mod = root.AddComponent<NavMeshModifier>();
+        mod.ignoreFromBuild = true;
+
+        GameObjectUtility.SetStaticEditorFlags(root,
+            StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
+
+        PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabRoot}/{p.name}.prefab");
+        Object.DestroyImmediate(root);
+        return true;
+    }
+
+    private static void AddCollision(GameObject root, Bounds b, Prop p)
+    {
+        Vector3 size, center = b.center;
+        if (p.solid == Solid.Trunk)
+        {
+            // Ağaç: dalları değil sadece alt gövdeyi say. Gövde modelin ortasında, yerden 2 m.
+            size = new Vector3(0.7f, 2f, 0.7f);
+            center = new Vector3(b.center.x, 1f, b.center.z);
+        }
+        else size = new Vector3(b.size.x * p.shrink, b.size.y, b.size.z * p.shrink);
+
+        BoxCollider box = root.AddComponent<BoxCollider>();
+        box.center = center;
+        box.size = size;
+
+        // Düşmanlar etrafından dolansın: NavMesh'i yerinde oyar (yeniden pişirmeye gerek yok)
+        NavMeshObstacle obs = root.AddComponent<NavMeshObstacle>();
+        obs.shape = NavMeshObstacleShape.Box;
+        obs.center = center;
+        obs.size = size;
+        obs.carving = true;
+        obs.carveOnlyStationary = true;
+    }
+
+    // Bütün mesh'leri kapsayan kutu, kökün koordinatlarında
+    private static Bounds Measure(GameObject root)
+    {
+        Renderer[] rs = root.GetComponentsInChildren<Renderer>();
+        Bounds b = rs[0].bounds;
+        foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+        return b;   // Kök (0,0,0)'da olduğu için dünya = kök koordinatı
+    }
+
+    // ================= Yerleştirme yardımcısı =================
+    // Sahnede birkaç parça seç: her birini rastgele döndür ve %85-%115 arası boyla.
+    // Aynı kaya 5 kez kopyalanınca kopya gibi görünmesin.
+    [MenuItem("Tamu/Seçili Parçaları Karıştır %#r")]   // Kısayol: Ctrl+Shift+R
+    public static void Scatter()
+    {
+        foreach (GameObject go in Selection.gameObjects)
+        {
+            Undo.RecordObject(go.transform, "Parçaları karıştır");
+            go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            go.transform.localScale = Vector3.one * Random.Range(0.85f, 1.15f);
+        }
+    }
+
+    [MenuItem("Tamu/Seçili Parçaları Karıştır %#r", true)]
+    private static bool ScatterValid() => Selection.gameObjects.Length > 0;
+}
