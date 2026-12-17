@@ -9,7 +9,7 @@ public static class SceneFlow
     public const string MainMenu = "MainMenu";   // Build listesinde EN ÜSTTE olmalı: oyun bununla açılır
     public const string Oba = "ObaScene";
     public const string Arena = "ArenaScene";
-    public const string ArenaB = "ArenaScene_B";   // X lavlı, ortada Ocak Tepesi
+    public const string ArenaB = "ArenaScene_B";   // Lav nehri: iki kıyı, üç köprü
     public const string ArenaLarge = "ArenaScene_Large";   // 2. kat: kuzeyde teras, ortada lav gölü
     public const string OcakRoom = "ArenaScene_Ocak";      // Ocak Odası: basamaklı tepe, lav yükselir
 

@@ -185,6 +185,8 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 | `DemirKormosBuilder` (Editor) | *Tamu > Demir Körmös Prefabını Oluştur* menu: builds the shielded enemy prefab and assigns it to every arena's WaveManager |
 | `ObaBuilder` (Editor) | *Tamu > Oba'yı Düzenle* menu: builds the Oba camp, its surroundings and winter-evening lighting, and moves NPCs, racks and the portal into place |
 | `OcakRoomBuilder` (Editor) | *Tamu > Ocak Odasını Kur* menu: builds the Ocak arena (hill, ramps, cover, lava, spawn points, doors) in the open scene |
+| `NehirArenaBuilder` (Editor) | *Tamu > Lav Nehri Arenasını Kur* menu: rebuilds ArenaScene_B as a lava-river arena (two banks, three bridges, north dais, two corner towers with ramps, portal pair). The river is outside the NavMeshSurface, so enemies can only cross on bridges |
+| `ArenaPropSetup` (Editor) | *Tamu > Arena Parçalarını Kur* menu: turns the Meshy arena props in `Models/Props/` into prefabs (URP material with ember glow, box collider, carving NavMeshObstacle). *Tamu > Seçili Parçaları Karıştır* randomizes rotation and scale of selected props |
 | `KutWallet` / `KutAltar` / `MetaUpgrades` | Earning kut, the upgrade altar in Oba, upgrade table |
 | `StoryDatabase` / `NarrativeDirector` | Story scenes with conditions and priorities (asset), choosing and showing them as subtitles |
 | `NpcTalk` | Talkable NPC in Oba: name label, "!" for new story, faces the player |
@@ -267,3 +269,7 @@ ArtSource/       Blender source files (.blend) — not imported by Unity
 Characters are made from concept art with Meshy (image to 3D), reduced to about 12k triangles in Blender, and rigged and animated in Mixamo.
 Done: Körmös, Yek Okçu, Kara Buğa, Demir Körmös, Temir Han (with his hammer), and all Oba NPCs: Bolat Usta, Ulukay, Akbaş Kam (with his staff) and Kutlu. They gesture while talking. Each character lives in `Assets/_Projects/Models/<Name>/` as `<Name>.fbx` plus one `<Name>@<Clip>.fbx` per animation (Idle, Walk, Run, Attack, Hit, Death).
 The capsule collider still handles hits and movement; the model is only the look. An enemy without a model still shows the old capsule.
+
+### Arena props
+
+Nine environment props made the same way (Gemini concept image → Meshy image to 3D → Blender, 6–12k triangles): rock column cluster, low rock pile, Old Turkic rune stone, anvil, spike barricade, dead tree, bone pile, ash pile, hanging chain. Ember cracks and runes glow via an emission map cut from the albedo's bright orange pixels. Files live in `Assets/_Projects/Models/Props/<Name>/`, prefabs in `Prefabs/Props/`. ArenaScene is dressed with them.
