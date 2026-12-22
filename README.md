@@ -1,9 +1,11 @@
-# Turkic Roguelite Prototype
+# TAMU
+
+*Turkic Altai Mythology Underworld*
 
 A first-person action roguelite with RPG elements, inspired by Turkic mythology, built in Unity.
 Pick your weapon in the safe camp (**Oba**), fight through the rooms of the underworld (**Tamu**), collect the boons of the gods, face the boss — and return, whether in victory or in death.
 
-> **Status:** Gameplay prototype. Movement, two weapons (bow and spear), three enemy types, a two-phase boss, buff cards and the run loop are playable. The bow and arrow are modeled in Blender; the rest is still greybox.
+> **Status:** Gameplay prototype. Movement, two weapons (bow and spear), four enemy types, a two-phase boss, buff cards, meta progression and the run loop are playable. All characters are 3D models with animations; ArenaScene is dressed with 3D props, the other arenas are still partly greybox.
 
 ---
 
