@@ -20,7 +20,7 @@ The capsule collider still handles hits and movement; the model is only the look
 
 ## Arena props
 
-Nine environment props made the same way (Gemini concept image → Meshy image to 3D → Blender, 6–12k triangles): rock column cluster, low rock pile, Old Turkic rune stone, anvil, spike barricade, dead tree, bone pile, ash pile, hanging chain. Ember cracks and runes glow via an emission map cut from the albedo's bright orange pixels. Files live in `Assets/_Projects/Models/Props/<Name>/`, prefabs in `Prefabs/Props/`. ArenaScene is dressed with them.
+Twenty environment props made the same way (Gemini concept image → Meshy image to 3D → Blender, 6–12k triangles): rock column cluster, low rock pile, Old Turkic rune stone, anvil, spike barricade, dead tree, bone pile, ash pile, hanging chain, rune archway (only its two pillars block, you can walk through), brazier and lava cauldron (each with its own orange point light), balbal statue, skull totem, a hanging cage with a skeleton, a giant ribcage arch to walk through, a horsetail war standard (tuğ), a blacksmith throne, a carved chest, and a glowing crystal cluster (with its own light). Ember cracks and runes glow via an emission map cut from the albedo's bright orange pixels. Files live in `Assets/_Projects/Models/Props/<Name>/`, prefabs in `Prefabs/Props/`. ArenaScene is dressed with them.
 
 ## Weapons
 

@@ -18,14 +18,16 @@ using UnityEngine.AI;
 // Yeni parça eklemek: Models/Props/<Ad>/ klasörüne dosyaları koy, aşağıdaki listeye bir satır ekle.
 public static class ArenaPropSetup
 {
-    private enum Solid { None, Box, Trunk }   // Çarpışma: yok / kutu / sadece gövde (ağaç)
+    private enum Solid { None, Box, Trunk, Arch }   // Çarpışma: yok / kutu / sadece gövde (ağaç)
 
     private class Prop
     {
         public string name;
         public Solid solid;
         public float shrink;   // Kutuyu biraz küçült (0.85 = %85): kenarlara takılmak sinir bozucu olmasın
-        public Prop(string name, Solid solid, float shrink = 0.85f) { this.name = name; this.solid = solid; this.shrink = shrink; }
+        public bool light;
+        public Prop(string name, Solid solid, float shrink = 0.85f, bool light = false)
+        { this.name = name; this.solid = solid; this.shrink = shrink; this.light = light; }
     }
 
     // ================= Parçalar =================
@@ -40,6 +42,17 @@ public static class ArenaPropSetup
         new Prop("KemikYigini", Solid.None),         // Süs
         new Prop("KulYigini",   Solid.None),         // Süs
         new Prop("Zincir",      Solid.None),         // Süs: iki sütun arasına as
+        new Prop("KapiKemeri",  Solid.Arch),
+        new Prop("Mangal",      Solid.Box, 0.6f, light: true),
+        new Prop("Balbal",      Solid.Box, 0.9f),
+        new Prop("Kazan",       Solid.Box, 0.85f, light: true),
+        new Prop("Totem",       Solid.Trunk),
+        new Prop("Kafes",       Solid.None),
+        new Prop("KaburgaKemeri", Solid.Arch),
+        new Prop("Tug",         Solid.Trunk),
+        new Prop("Taht",        Solid.Box, 0.85f),
+        new Prop("Sandik",      Solid.Box, 0.9f),
+        new Prop("Kristal",     Solid.Box, 0.7f, light: true),
     };
 
     private const string ModelRoot = "Assets/_Projects/Models/Props";
@@ -101,7 +114,9 @@ public static class ArenaPropSetup
         foreach (Collider c in model.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
 
         Bounds b = Measure(root);
-        if (p.solid != Solid.None) AddCollision(root, b, p);
+        if (p.solid == Solid.Arch) AddArch(root, b);
+        else if (p.solid != Solid.None) AddCollision(root, b, p);
+        if (p.light) AddLight(root, b);
 
         // NavMesh'i yeniden pişirirken bu parçayı yok say: katıysa Obstacle zaten oyuyor, süsse hiç karışmasın
         NavMeshModifier mod = root.AddComponent<NavMeshModifier>();
@@ -118,7 +133,12 @@ public static class ArenaPropSetup
     private static void AddCollision(GameObject root, Bounds b, Prop p)
     {
         Vector3 size, center = b.center;
-        if (p.solid == Solid.Trunk)
+        if (p.solid == Solid.Trunk && p.name != "KuruAgac")
+        {
+            size = new Vector3(0.4f, b.size.y, 0.4f);
+            center = new Vector3(b.center.x, b.center.y, b.center.z);
+        }
+        else if (p.solid == Solid.Trunk)
         {
             // Ağaç: dalları değil sadece alt gövdeyi say. Gövde modelin ortasında, yerden 2 m.
             size = new Vector3(0.7f, 2f, 0.7f);
@@ -137,6 +157,40 @@ public static class ArenaPropSetup
         obs.size = size;
         obs.carving = true;
         obs.carveOnlyStationary = true;
+    }
+
+    private static void AddArch(GameObject root, Bounds b)
+    {
+        float pillar = b.size.x * 0.25f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject leg = new GameObject(side < 0 ? "Sutun_Sol" : "Sutun_Sag");
+            leg.transform.SetParent(root.transform, false);
+            Vector3 center = new Vector3(b.center.x + side * (b.extents.x - pillar * 0.5f), b.center.y, b.center.z);
+            Vector3 size = new Vector3(pillar, b.size.y, b.size.z * 0.85f);
+            BoxCollider box = leg.AddComponent<BoxCollider>();
+            box.center = center;
+            box.size = size;
+            NavMeshObstacle obs = leg.AddComponent<NavMeshObstacle>();
+            obs.shape = NavMeshObstacleShape.Box;
+            obs.center = center;
+            obs.size = size;
+            obs.carving = true;
+            obs.carveOnlyStationary = true;
+        }
+    }
+
+    private static void AddLight(GameObject root, Bounds b)
+    {
+        GameObject go = new GameObject("Isik");
+        go.transform.SetParent(root.transform, false);
+        go.transform.localPosition = new Vector3(b.center.x, b.max.y + 0.3f, b.center.z);
+        Light l = go.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = new Color(1f, 0.5f, 0.2f);
+        l.intensity = 3f;
+        l.range = 7f;
+        l.shadows = LightShadows.None;
     }
 
     // Bütün mesh'leri kapsayan kutu, kökün koordinatlarında
