@@ -8,7 +8,7 @@ How the 3D art gets into the game. Back to the [README](../README.md).
 2. **Meshy** image to 3D, with textures.
 3. **Blender** (headless, Python `bpy`): join meshes, reduce to 6–12k triangles, scale to real size (meters), put the base at the origin, export FBX.
 4. **Mixamo** for characters: auto-rig, then download a base model with skin and each animation without skin, in place.
-5. **Unity editor menus** finish the job: import settings, URP material (albedo, normal, metallic/smoothness, emission), Animator Controller built from code, prefab set-up. See `CharacterModelSetup` and `ArenaPropSetup` in [Architecture](ARCHITECTURE.md).
+5. **Unity editor menus** finish the job: import settings, URP material (albedo, normal, metallic/smoothness, emission), Animator Controller built from code, prefab set-up. See `CharacterModelSetup`, `ArenaPropSetup` and `WeaponModelSetup` in [Architecture](ARCHITECTURE.md).
 
 Glowing details (embers, runes, eyes) use an emission map cut from the albedo's bright orange-red pixels.
 
@@ -22,9 +22,13 @@ The capsule collider still handles hits and movement; the model is only the look
 
 Nine environment props made the same way (Gemini concept image → Meshy image to 3D → Blender, 6–12k triangles): rock column cluster, low rock pile, Old Turkic rune stone, anvil, spike barricade, dead tree, bone pile, ash pile, hanging chain. Ember cracks and runes glow via an emission map cut from the albedo's bright orange pixels. Files live in `Assets/_Projects/Models/Props/<Name>/`, prefabs in `Prefabs/Props/`. ArenaScene is dressed with them.
 
+## Weapons
+
+The bow, arrow and spear are Meshy models too (bow 0.95 m tip to tip, arrow 0.8 m, spear 1.75 m; 2.5–7k triangles). Blender turns them so the tip faces forward (Unity +Z) and the bow stands upright with its belly forward, and centers them. `Tamu > Silah Modellerini Kur` puts them in the first-person view (bow with its string tips and the nocked arrow, spear), in the flying arrow and thrown spear prefabs, and on Bolat Usta's workbench in the Oba. Files live in `Assets/_Projects/Models/Weapons/<Name>/`.
+
 ## Hand-made models in Blender
 
-The first bow and arrow were modeled by hand. Rules used for those:
+The very first bow and arrow were modeled by hand (since replaced). Rules used for those:
 
 - Units: Metric, scale `1.0` — 1 Blender unit = 1 m = 1 Unity unit
 - Apply scale/rotation (`Ctrl + A`) before editing and before export
