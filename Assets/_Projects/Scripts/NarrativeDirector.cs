@@ -124,7 +124,7 @@ public class NarrativeDirector : MonoBehaviour
         current = queue.Dequeue();
         PlayVoice(current.speaker);
         revealed = 0f;
-        lineTimer = current.text.Length / typeSpeed + autoAdvanceAfter;
+        lineTimer = current.text.Length / 15f + autoAdvanceAfter;
     }
 
     private void Update()
@@ -135,11 +135,7 @@ public class NarrativeDirector : MonoBehaviour
         revealed += typeSpeed * dt;
         lineTimer -= dt;
 
-        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
-        {
-            if (revealed < current.text.Length) revealed = current.text.Length;   // Önce tamamını göster
-            else { NextLine(); return; }                                          // Sonra geç
-        }
+        
 
         if (lineTimer <= 0f) NextLine();
     }
@@ -160,15 +156,11 @@ public class NarrativeDirector : MonoBehaviour
         GUIStyle name = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 19, fontStyle = FontStyle.Bold };
         name.normal.textColor = speakerColor;
         GUIStyle text = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true };
-        GUIStyle hint = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerRight };
 
         int count = Mathf.Min(current.text.Length, Mathf.FloorToInt(revealed));
         GUI.Label(new Rect(box.x + 16, box.y + 8, w - 32, 26), current.speaker, name);
         GUI.Label(new Rect(box.x + 16, box.y + 36, w - 32, h - 44), current.text.Substring(0, count), text);
         // Satır bitince "devam" ipucu yanıp söner: oyuncu sıranın kendisinde olduğunu anlasın
-        bool done = count >= current.text.Length;
-        if (done) hint.normal.textColor = new Color(1f, 0.85f, 0.5f, 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f));
-        GUI.Label(new Rect(box.x, box.y, w - 10, h - 4), done ? "[F] devam" : "[F] tamamını göster", hint);
     }
 
     // Test için: Inspector'da component'in ⋮ menüsünden çalıştır

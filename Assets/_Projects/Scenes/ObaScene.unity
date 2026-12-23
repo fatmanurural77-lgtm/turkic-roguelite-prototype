@@ -18959,6 +18959,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3026351220113637279, guid: 6fcd104702618894ab4010b98432f3dd, type: 3}
+      propertyPath: autoAdvanceAfter
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: 3978192390542464699, guid: 6fcd104702618894ab4010b98432f3dd, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

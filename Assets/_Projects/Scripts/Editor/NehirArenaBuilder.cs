@@ -104,7 +104,13 @@ public static class NehirArenaBuilder
         Box("Nehir_Yatagi", river, new Vector3(0, -0.6f, 0), new Vector3(edge * 2, 1f, RiverHalf * 2 + 0.2f), floorMat);
         // Lav: üst yüzü kıyıdan 5 cm aşağıda; içinde duran yanar, köprüdeki yanmaz (HazardZone.safeHeight)
         GameObject lava = Box("Lav", river, new Vector3(0, -0.3f, 0), new Vector3(edge * 2, 0.5f, RiverHalf * 2), lavaMat);
-        lava.GetComponent<Collider>().isTrigger = true;
+        // Hasar kutusu görünen lavdan çok daha yüksek: karakter kontrolcüsü yerden ~8 cm havada durur
+        // (skin width), ince bir kutuya hiç değmezdi. Köprüde yanmamayı HazardZone sağlar: kutuya değil,
+        // görünen yüzeye bakarak "ayaklar yüzeyin üstünde mi" diye kontrol eder.
+        BoxCollider lavaTrigger = lava.GetComponent<BoxCollider>();
+        lavaTrigger.isTrigger = true;
+        lavaTrigger.center = new Vector3(0f, 1.5f, 0f);   // Yerel: -0.5 .. 3.5  ->  dünya: lav tabanı .. 1.5 m yukarı
+        lavaTrigger.size = new Vector3(1f, 4f, 1f);
         lava.AddComponent<HazardZone>();
 
         // --- 3) Doğma noktaları, kapılar, oyuncu ---

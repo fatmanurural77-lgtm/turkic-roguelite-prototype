@@ -54,6 +54,7 @@ public class DoorReward : MonoBehaviour
         Vector3 sp = cam.WorldToScreenPoint(transform.position + Vector3.up * labelHeight);
         if (sp.z <= 0f || sp.z > labelDistance) return;
         float x = sp.x, y = Screen.height - sp.y;
+        y = Mathf.Max(y, Screen.height * 0.3f);
 
         string title = LeadsToBoss ? "Temir Han" : RoomRewards.Title(Reward);
         string hint = LeadsToBoss ? "demirin sesi buradan geliyor" : RoomRewards.Hint(Reward);

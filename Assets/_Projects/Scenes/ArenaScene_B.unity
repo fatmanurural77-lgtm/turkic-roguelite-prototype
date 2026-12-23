@@ -1847,9 +1847,9 @@ MonoBehaviour:
   shallowFogDensity: 0.004
   deepFogDensity: 0.028
   lightUpLava: 1
-  lavaColor: {r: 1, g: 0.38, b: 0.08, a: 1}
+  lavaColor: {r: 0.5019608, g: 0, b: 0, a: 1}
   lavaLightIntensity: 3
-  lavaGlow: 2.5
+  lavaGlow: 2
   playerLight: 1
   playerLightRange: 14
   playerLightIntensity: 1.5
@@ -2595,8 +2595,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1, y: 4, z: 1}
+  m_Center: {x: 0, y: 1.5, z: 0}
 --- !u!33 &1406468779
 MeshFilter:
   m_ObjectHideFlags: 0
