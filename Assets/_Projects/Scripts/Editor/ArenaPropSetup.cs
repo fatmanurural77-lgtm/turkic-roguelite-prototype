@@ -53,6 +53,11 @@ public static class ArenaPropSetup
         new Prop("Taht",        Solid.Box, 0.85f),
         new Prop("Sandik",      Solid.Box, 0.9f),
         new Prop("Kristal",     Solid.Box, 0.7f, light: true),
+        new Prop("KamDavulu",   Solid.None),
+        new Prop("AtesCukuru",  Solid.Box, 0.85f, light: true),
+        new Prop("Sadak",       Solid.None),
+        new Prop("Eyer",        Solid.Box, 0.85f),
+        new Prop("OdunYigini",  Solid.Box, 0.9f),
     };
 
     private const string ModelRoot = "Assets/_Projects/Models/Props";
