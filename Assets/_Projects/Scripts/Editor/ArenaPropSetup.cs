@@ -26,6 +26,8 @@ public static class ArenaPropSetup
         public Solid solid;
         public float shrink;   // Kutuyu biraz küçült (0.85 = %85): kenarlara takılmak sinir bozucu olmasın
         public bool light;
+        public Color glow = GlowColor;
+        public Color lightColor = new Color(1f, 0.5f, 0.2f);
         public Prop(string name, Solid solid, float shrink = 0.85f, bool light = false)
         { this.name = name; this.solid = solid; this.shrink = shrink; this.light = light; }
     }
@@ -58,11 +60,26 @@ public static class ArenaPropSetup
         new Prop("Sadak",       Solid.None),
         new Prop("Eyer",        Solid.Box, 0.85f),
         new Prop("OdunYigini",  Solid.Box, 0.9f),
+        new Prop("Otag",        Solid.Box, 0.85f),
+        new Prop("OtagAcik",    Solid.Box, 0.85f),
+        new Prop("OtagAralik",  Solid.Box, 0.85f),
+        new Prop("OdulKaidesi", Solid.Box, 0.9f),
+        new Prop("KimizTulumu", Solid.None),
+        new Prop("KutKristali", Solid.None, light: true) { glow = new Color(1f, 0.75f, 0.3f) * 1.5f, lightColor = new Color(1f, 0.8f, 0.35f) },
+        new Prop("Muska",       Solid.None),
+        new Prop("KamAynasi",   Solid.None),
+        new Prop("Karakus",     Solid.None),
+        new Prop("Kostebek",    Solid.None),
+        new Prop("AlcakMasa",   Solid.Box, 0.9f),
+        new Prop("Kup",         Solid.Box, 0.85f),
+        new Prop("RunPortali",  Solid.Arch),
+        new Prop("KurtKorkuluk", Solid.Box, 0.95f),
+        new Prop("Kancalar",    Solid.None),
     };
 
     private const string ModelRoot = "Assets/_Projects/Models/Props";
     private const string PrefabRoot = "Assets/_Projects/Prefabs/Props";
-    private static readonly Color GlowColor = new Color(1f, 0.45f, 0.15f) * 4f;   // Kor turuncusu, HDR
+    private static Color GlowColor => new Color(1f, 0.45f, 0.15f) * 4f;   // Kor turuncusu, HDR
 
     [MenuItem("Tamu/Arena Parçalarını Kur")]
     public static void SetupAll()
@@ -101,7 +118,7 @@ public static class ArenaPropSetup
         Material mat = CharacterModelSetup.MakeLitMaterial($"{f}/M_{p.name}.mat",
             AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_Albedo.jpg"),
             AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_Normal.png"),
-            glow, GlowColor);
+            glow, p.glow);
         Texture2D msTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{f}/{p.name}_MetalSmooth.png");
         if (msTex != null)
         {
@@ -121,7 +138,7 @@ public static class ArenaPropSetup
         Bounds b = Measure(root);
         if (p.solid == Solid.Arch) AddArch(root, b);
         else if (p.solid != Solid.None) AddCollision(root, b, p);
-        if (p.light) AddLight(root, b);
+        if (p.light) AddLight(root, b, p.lightColor);
 
         // NavMesh'i yeniden pişirirken bu parçayı yok say: katıysa Obstacle zaten oyuyor, süsse hiç karışmasın
         NavMeshModifier mod = root.AddComponent<NavMeshModifier>();
@@ -185,14 +202,14 @@ public static class ArenaPropSetup
         }
     }
 
-    private static void AddLight(GameObject root, Bounds b)
+    private static void AddLight(GameObject root, Bounds b, Color color)
     {
         GameObject go = new GameObject("Isik");
         go.transform.SetParent(root.transform, false);
         go.transform.localPosition = new Vector3(b.center.x, b.max.y + 0.3f, b.center.z);
         Light l = go.AddComponent<Light>();
         l.type = LightType.Point;
-        l.color = new Color(1f, 0.5f, 0.2f);
+        l.color = color;
         l.intensity = 3f;
         l.range = 7f;
         l.shadows = LightShadows.None;
