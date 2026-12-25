@@ -8,6 +8,7 @@ Where the game is going. Back to the [README](../README.md).
 - **Boons as gifts of the gods** of Turkic mythology (Tengri, Umay, Od Ana, Ülgen…).
 - **A living Oba:** a blacksmith for weapon upgrades, a shaman (kam) with a skill tree, NPCs with side quests tied to goals in Tamu, and rescued souls who settle in Oba and make the village visibly grow.
 - **Death advances the story:** new dialogue and progress after each run.
+- **Bonds in Oba (after the demo):** gifts found in Tamu deepen relationships with Oba NPCs, Hades-style. Two possible romance options: **Bars**, a quiet huntress whose respect is earned in battle, and **Ezgi**, a bard who turns Tolun's runs into an epic and asks what he saw after every death. Both support his oath to save his sister Ayaru instead of competing with it.
 
 ## Roadmap
 
@@ -39,5 +40,9 @@ Where the game is going. Back to the [README](../README.md).
 - [x] Lighting / post-processing pass
 - [x] Enemy, boss and NPC 3D models with animations
 - [x] Arena props (ArenaScene dressed)
-- [ ] Weapon models, floor and wall textures
-- [ ] Ideas: a flying enemy that throws fireballs, an enemy that burrows underground and bursts out next to you
+- [x] Weapon models (bow, arrow, spear)
+- [x] More props: 38 arena and Oba pieces, yurts, two villagers
+- [ ] Floor and wall textures
+- [ ] Reward objects shown above the doors (models ready)
+- [ ] Karakuş: a flying enemy that throws fireballs (model ready)
+- [ ] Köstebek: an enemy that burrows underground and bursts out next to you (model ready)

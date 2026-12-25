@@ -29,7 +29,7 @@ Pick your weapon in the steppe camp (**Oba**), fight through the rooms of the un
 | `Left Mouse` | Bow: hold to draw, release to fire · Spear: thrust combo |
 | `Right Mouse` | Spear: hold to aim, release to throw, press again to recall |
 | `E` | Interact (weapon rack, portal, door, talk) |
-| `F` | Next dialogue line |
+| `F` (hold) | Skip the opening cinematic (after the first time) |
 | `1` `2` `3` | Pick a boon card |
 | `Esc` | Pause menu |
 
@@ -56,8 +56,9 @@ More detail:
 
 ## Next up
 
-- Weapon models, floor and wall textures for the arenas
-- Lava river arena (Arena B) dressing
+- Two new enemies: **Karakuş**, a flying lava raven that throws fireballs, and **Köstebek**, a beast that burrows and bursts out next to you (3D models ready)
+- Reward objects above the doors (kımız flask, kut crystal, amulet, shaman mirror), yurts and villagers for Oba (models ready)
+- Floor and wall textures for the arenas, Lava river arena (Arena B) dressing
 - Tutorial hints, settings menu, demo end screen
 - itch.io demo
 

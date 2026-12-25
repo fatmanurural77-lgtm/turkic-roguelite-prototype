@@ -11,6 +11,15 @@ public static class KoyluSetup
     [MenuItem("Tamu/Model Kur/Köylü: Kadın")]
     public static void Kadin() => Kur("Kadin", "Koylu_Kadin", 1.65f);
 
+    [MenuItem("Tamu/Model Kur/Köylü: Nine")]
+    public static void Nine() => Kur("Nine", "Koylu_Nine", 1.55f);
+
+    [MenuItem("Tamu/Model Kur/Ezgi")]
+    public static void Ezgi() => Kur("Ezgi", "Ezgi", 1.65f);
+
+    [MenuItem("Tamu/Model Kur/Bars")]
+    public static void Bars() => Kur("Bars", "Bars", 1.7f);
+
     private static void Kur(string model, string prefabName, float height)
     {
         string prefab = $"{PrefabFolder}/{prefabName}.prefab";

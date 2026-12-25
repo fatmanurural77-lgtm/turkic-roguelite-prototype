@@ -95,7 +95,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 
 **Story**
 - Opening cinematic on the first start: six painted scenes with slow pan and zoom, crossfades, embers and typewriter subtitles — Kutlu falls ill, Ayaru goes down into Tamu to bring his kut back and never wakes up, Tolun swears to save her. It can't be skipped the first time; after that, hold [F] to skip. Images go in `Resources/Intro/intro_1..6`
-- Subtitle-style dialogue with a typewriter effect: an intro in Oba, lines when you return after a death or a victory, and Erlik Han speaking at the moment you die
+- Subtitle-style dialogue with a typewriter effect that moves on by itself (longer lines stay on screen longer): an intro in Oba, lines when you return after a death or a victory, and Erlik Han speaking at the moment you die
 - Conditional lines: the game picks the highest-priority scene that matches your death and victory counts; special moments (first death, first win, tenth death) play once
 - Talkable NPCs in Oba: Akbaş Kam, Bolat Usta, Ulukay and Kutlu. A **!** above an NPC means they have something new to say; story lines unlock with deaths and victories, and everyday chatter fills the gaps
 - Save file (`save.json`) keeps runs, deaths, victories and which scenes you have already seen; a scene only counts as seen once it has played to the end
@@ -118,5 +118,5 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 | `Esc` | Pause menu (controls, mouse sensitivity, abandon run, main menu, quit) |
 | `Enter` / `Space` (main menu) | Start |
 | `E` | Interact (weapon rack, portal, door, talk to NPC, skip return screen) |
-| `F` | Dialogue: show full line / next line |
+| `F` (hold) | Skip the opening cinematic (after the first time) |
 | `T` | Debug: test camera shake |
