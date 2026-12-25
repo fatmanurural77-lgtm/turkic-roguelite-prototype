@@ -58,7 +58,6 @@ More detail:
 
 - Two new enemies: **Karakuş**, a flying lava raven that throws fireballs, and **Köstebek**, a beast that burrows and bursts out next to you (3D models ready)
 - Reward objects above the doors (kımız flask, kut crystal, amulet, shaman mirror), yurts and villagers for Oba (models ready)
-- Floor and wall textures for the arenas, Lava river arena (Arena B) dressing
 - Tutorial hints, settings menu, demo end screen
 - itch.io demo
 

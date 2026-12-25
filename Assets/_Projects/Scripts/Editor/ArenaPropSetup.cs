@@ -75,6 +75,9 @@ public static class ArenaPropSetup
         new Prop("RunPortali",  Solid.Arch),
         new Prop("KurtKorkuluk", Solid.Box, 0.95f),
         new Prop("Kancalar",    Solid.None),
+        new Prop("Cam",         Solid.Trunk),
+        new Prop("Hus",         Solid.Trunk),
+        new Prop("KutsalAgac",  Solid.Trunk),
     };
 
     private const string ModelRoot = "Assets/_Projects/Models/Props";
@@ -155,7 +158,7 @@ public static class ArenaPropSetup
     private static void AddCollision(GameObject root, Bounds b, Prop p)
     {
         Vector3 size, center = b.center;
-        if (p.solid == Solid.Trunk && p.name != "KuruAgac")
+        if (p.solid == Solid.Trunk && (p.name == "Totem" || p.name == "Tug"))
         {
             size = new Vector3(0.4f, b.size.y, 0.4f);
             center = new Vector3(b.center.x, b.center.y, b.center.z);
@@ -163,7 +166,8 @@ public static class ArenaPropSetup
         else if (p.solid == Solid.Trunk)
         {
             // Ağaç: dalları değil sadece alt gövdeyi say. Gövde modelin ortasında, yerden 2 m.
-            size = new Vector3(0.7f, 2f, 0.7f);
+            float w = p.name == "KutsalAgac" ? 1.4f : 0.7f;
+            size = new Vector3(w, 2f, w);
             center = new Vector3(b.center.x, 1f, b.center.z);
         }
         else size = new Vector3(b.size.x * p.shrink, b.size.y, b.size.z * p.shrink);
@@ -213,6 +217,7 @@ public static class ArenaPropSetup
         l.intensity = 3f;
         l.range = 7f;
         l.shadows = LightShadows.None;
+        go.AddComponent<AlevTitremesi>();
     }
 
     // Bütün mesh'leri kapsayan kutu, kökün koordinatlarında

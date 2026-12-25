@@ -42,7 +42,7 @@ Where the game is going. Back to the [README](../README.md).
 - [x] Arena props (ArenaScene dressed)
 - [x] Weapon models (bow, arrow, spear)
 - [x] More props: 38 arena and Oba pieces, yurts, two villagers
-- [ ] Floor and wall textures
+- [x] Floor and wall textures, dressed arenas, Oba dusk lighting and trees
 - [ ] Reward objects shown above the doors (models ready)
 - [ ] Karakuş: a flying enemy that throws fireballs (model ready)
 - [ ] Köstebek: an enemy that burrows underground and bursts out next to you (model ready)

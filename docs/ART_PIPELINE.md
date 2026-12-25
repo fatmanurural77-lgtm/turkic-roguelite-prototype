@@ -39,3 +39,10 @@ The very first bow and arrow were modeled by hand (since replaced). Rules used f
 - Make sure the object is **selected** before exporting (an empty FBX is only a few KB)
 - Export into `Assets/_Projects/Models/`; extract materials in Unity on first import
 - Never parent a model under a scaled object — use an unscaled empty as the parent
+
+## Surfaces, dressing and light
+
+- **Textures:** seven tileable textures made in Gemini (steppe ground, dirt path, ash floor, rune wall, lava, flagstone, iron-banded tower wall). Seams are blended away and normal maps are made from brightness. `Tamu > Zemin ve Duvar Dokularını Giydir` gives every floor, wall, bridge and lava surface in Oba and the four arenas new UVs in world meters, so a texture repeats every 3–5 m whatever the size of the box.
+- **Arena dressing:** `Tamu > Arenaları Süsle` places props in Arena B, the large arena and the Ocak arena under `--- Tamu Süsleme ---`. Anything closer than 2 m to a spawn point, door, portal or the player start is skipped.
+- **Oba light:** `Tamu > Oba Işık Şovu` sets a low sunset sun, a dusk sky, blue fog, a flickering hearth with sparks, lamps at every yurt door, a purple glow at the Tamu portal and a cool light under the sacred tree, plus bloom, ACES tonemapping and a vignette. It also plants the sacred tree and 16 pines and birches around the camp.
+- **Trees:** Siberian pine, birch and a sacred tree with cloth ribbons (Meshy). Only the trunk blocks the player.

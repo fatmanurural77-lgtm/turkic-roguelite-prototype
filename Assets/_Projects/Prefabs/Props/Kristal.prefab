@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2078708332644847390}
   - component: {fileID: 6447088992154453861}
+  - component: {fileID: 3219675167784050170}
   m_Layer: 0
   m_Name: Isik
   m_TagString: Untagged
@@ -97,6 +98,21 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &3219675167784050170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2728689064042508807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bda8c895e3ac68f4ea7cb994f5512f76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlevTitremesi
+  siddet: 0.22
+  hiz: 5
+  kayma: 0.04
 --- !u!1 &5295555260536822395
 GameObject:
   m_ObjectHideFlags: 0
