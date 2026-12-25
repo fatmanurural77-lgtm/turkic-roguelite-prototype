@@ -1326,7 +1326,7 @@ MonoBehaviour:
   slideOffSpeed: 6
   slideOffDecay: 20
   headHop: 3.5
-  showDebug: 1
+  showDebug: 0
 --- !u!114 &428461297062309211
 MonoBehaviour:
   m_ObjectHideFlags: 0

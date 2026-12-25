@@ -113,11 +113,136 @@ public static class ObaIsik
         Titret(ocak.gameObject, 0.25f, 6f);
 
         Isik(kok, "Ocak_Kor_Isik", merkez + Vector3.up * 0.25f, new Color(1f, 0.32f, 0.1f), 2.5f, 5f, true);
+        OcakModeli(kok, ates, merkez);
         Kivilcim(kok, merkez + Vector3.up * 0.5f);
+        Alev(kok, merkez + Vector3.up * 0.3f);
+        Duman(kok, merkez + Vector3.up * 1.4f);
 
         GameObject env = Bul("--- Oba Environment ---");
         Transform demirci = env != null ? env.transform.Find("Isik") : null;
         if (demirci != null && demirci.GetComponent<Light>() != null) Titret(demirci.gameObject, 0.3f, 7f);
+    }
+
+    private static void OcakModeli(GameObject kok, GameObject ates, Vector3 merkez)
+    {
+        if (ates != null)
+            foreach (Renderer r in ates.GetComponents<Renderer>()) r.enabled = false;
+        GameObject env = Bul("--- Oba Environment ---");
+        if (env != null)
+            foreach (Transform t in env.transform)
+            {
+                if (t.name != "OcakTasi" && t.name != "Odun" && t.name != "Alev") continue;
+                if (Vector3.Distance(new Vector3(t.position.x, 0f, t.position.z), new Vector3(merkez.x, 0f, merkez.z)) > 2f) continue;
+                t.gameObject.SetActive(false);
+            }
+        GameObject cukur = Koy(kok, "AtesCukuru", new Vector3(merkez.x, 0f, merkez.z), 20f, 1.15f);
+        if (cukur != null)
+        {
+            Transform i = cukur.transform.Find("Isik");
+            if (i != null) i.gameObject.SetActive(false);
+        }
+    }
+
+    private static Material ParcacikMat(string yol, Color renk, bool toplamali)
+    {
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(yol);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            AssetDatabase.CreateAsset(mat, yol);
+        }
+        mat.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+        mat.SetColor("_BaseColor", renk);
+        mat.SetFloat("_Surface", 1f);
+        mat.SetFloat("_Blend", toplamali ? 2f : 0f);
+        mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        mat.SetFloat("_DstBlend", toplamali ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
+        mat.SetFloat("_ZWrite", 0f);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.renderQueue = (int)RenderQueue.Transparent;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    private static ParticleSystem Parcacik(GameObject kok, string ad, Vector3 pos, Material mat)
+    {
+        GameObject go = new GameObject(ad);
+        go.transform.SetParent(kok.transform, false);
+        go.transform.position = pos;
+        go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+        ParticleSystem ps = go.AddComponent<ParticleSystem>();
+        ParticleSystemRenderer pr = go.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = mat;
+        pr.shadowCastingMode = ShadowCastingMode.Off;
+        return ps;
+    }
+
+    private static void Alev(GameObject kok, Vector3 pos)
+    {
+        Material mat = ParcacikMat("Assets/_Projects/Materials/Oba/M_Oba_AlevParcacik.mat", new Color(1f, 0.55f, 0.2f) * 2.2f, true);
+        ParticleSystem ps = Parcacik(kok, "Ocak_Alev", pos, mat);
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.55f, 1f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.7f, 1.5f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.75f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 80;
+        var em = ps.emission;
+        em.rateOverTime = 38f;
+        var sh = ps.shape;
+        sh.shapeType = ParticleSystemShapeType.Cone;
+        sh.angle = 8f;
+        sh.radius = 0.32f;
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 0.35f;
+        noise.frequency = 1.6f;
+        var col = ps.colorOverLifetime;
+        col.enabled = true;
+        Gradient g = new Gradient();
+        g.SetKeys(
+            new[] { new GradientColorKey(new Color(1f, 0.9f, 0.55f), 0f), new GradientColorKey(new Color(1f, 0.5f, 0.12f), 0.4f), new GradientColorKey(new Color(0.8f, 0.15f, 0.03f), 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.12f), new GradientAlphaKey(0.5f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        col.color = g;
+        var sz = ps.sizeOverLifetime;
+        sz.enabled = true;
+        sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.15f));
+    }
+
+    private static void Duman(GameObject kok, Vector3 pos)
+    {
+        Material mat = ParcacikMat("Assets/_Projects/Materials/Oba/M_Oba_Duman.mat", new Color(0.25f, 0.24f, 0.26f, 0.35f), false);
+        ParticleSystem ps = Parcacik(kok, "Ocak_Duman", pos, mat);
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 7f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.4f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 60;
+        var em = ps.emission;
+        em.rateOverTime = 5f;
+        var sh = ps.shape;
+        sh.shapeType = ParticleSystemShapeType.Cone;
+        sh.angle = 10f;
+        sh.radius = 0.3f;
+        var vel = ps.velocityOverLifetime;
+        vel.enabled = true;
+        vel.space = ParticleSystemSimulationSpace.World;
+        vel.x = new ParticleSystem.MinMaxCurve(0.15f, 0.35f);
+        vel.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+        vel.z = new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
+        var col = ps.colorOverLifetime;
+        col.enabled = true;
+        Gradient g = new Gradient();
+        g.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.6f, 0.15f), new GradientAlphaKey(0f, 1f) });
+        col.color = g;
+        var sz = ps.sizeOverLifetime;
+        sz.enabled = true;
+        sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.5f));
     }
 
     private static void Otaglar(GameObject kok)
@@ -340,13 +465,14 @@ public static class ObaIsik
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    private static void Koy(GameObject kok, string prefab, Vector3 pos, float yaw, float scale)
+    private static GameObject Koy(GameObject kok, string prefab, Vector3 pos, float yaw, float scale)
     {
         GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropFolder}/{prefab}.prefab");
-        if (asset == null) { Debug.LogWarning($"Oba: {prefab} prefabı yok."); return; }
+        if (asset == null) { Debug.LogWarning($"Oba: {prefab} prefabı yok."); return null; }
         GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(asset, kok.transform);
         go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
         go.transform.localScale = Vector3.one * scale;
+        return go;
     }
 
     private static GameObject Bul(string ad)
