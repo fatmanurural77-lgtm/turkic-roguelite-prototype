@@ -43,6 +43,9 @@ Where the game is going. Back to the [README](../README.md).
 - [x] Weapon models (bow, arrow, spear)
 - [x] More props: 38 arena and Oba pieces, yurts, two villagers
 - [x] Floor and wall textures, dressed arenas, Oba dusk lighting and trees
-- [ ] Reward objects shown above the doors (models ready)
+- [x] Reward objects shown above the doors
+- [x] Speaker portraits in dialogue
+- [x] First-run tutorial hints, display settings, demo end screen
+- [ ] itch.io demo (Windows build)
 - [ ] Karakuş: a flying enemy that throws fireballs (model ready)
 - [ ] Köstebek: an enemy that burrows underground and bursts out next to you (model ready)

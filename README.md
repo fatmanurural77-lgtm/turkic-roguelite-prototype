@@ -31,7 +31,7 @@ Pick your weapon in the steppe camp (**Oba**), fight through the rooms of the un
 | `E` | Interact (weapon rack, portal, door, talk) |
 | `F` (hold) | Skip the opening cinematic (after the first time) |
 | `1` `2` `3` | Pick a boon card |
-| `Esc` | Pause menu |
+| `Esc` | Pause menu (sensitivity, volume, fullscreen, quality) |
 
 ## Running the project
 
@@ -57,9 +57,8 @@ More detail:
 ## Next up
 
 - Two new enemies: **Karakuş**, a flying lava raven that throws fireballs, and **Köstebek**, a beast that burrows and bursts out next to you (3D models ready)
-- Reward objects above the doors (kımız flask, kut crystal, amulet, shaman mirror), yurts and villagers for Oba (models ready)
-- Tutorial hints, settings menu, demo end screen
-- itch.io demo
+- Gameplay GIF for this page
+- Windows build and the itch.io demo page
 
 ## Credits
 

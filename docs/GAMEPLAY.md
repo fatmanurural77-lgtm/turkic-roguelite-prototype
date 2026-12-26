@@ -98,7 +98,14 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 - Subtitle-style dialogue with a typewriter effect that moves on by itself (longer lines stay on screen longer): an intro in Oba, lines when you return after a death or a victory, and Erlik Han speaking at the moment you die
 - Conditional lines: the game picks the highest-priority scene that matches your death and victory counts; special moments (first death, first win, tenth death) play once
 - Talkable NPCs in Oba: Akbaş Kam, Bolat Usta, Ulukay and Kutlu. A **!** above an NPC means they have something new to say; story lines unlock with deaths and victories, and everyday chatter fills the gaps
+- Speaker portraits: a lit bust of the speaking NPC sits at the left of the dialogue box (images in `Resources/Portreler`); Erlik Han and Tolun have none
 - Save file (`save.json`) keeps runs, deaths, victories and which scenes you have already seen; a scene only counts as seen once it has played to the end
+
+## Onboarding and demo
+
+- **First-run hints:** in the first room of your first run, short hints appear one by one above the dialogue box (move, attack, dash, jump) and each fades once you have done it. With the spear, throw and recall get their own hints. After the room is cleared, a hint explains the reward doors. General hints show once; weapon hints show once per weapon, so trying the spear later still teaches it. Deleting the save shows them again.
+- **Display settings:** fullscreen and graphics quality, in both the main menu and the pause menu; quality is saved between sessions.
+- **Demo end screen:** beating Temir Han in the demo build shows a closing screen (kut earned this run, where to follow the game) and waits for [E] before returning to Oba. Turn off *Demo Build* on the WaveManager for the full game.
 
 ## All controls
 
@@ -115,7 +122,7 @@ Oba ──► Rooms 1–4 (1st floor) ──► Rooms 5–8 (2nd floor) ──�
 | `Right Mouse` (spear thrown) | Spear: recall |
 | `1` `2` `3` | Pick a boon card |
 | `1` – `5` (at the Kut Altar) | Buy a permanent upgrade |
-| `Esc` | Pause menu (controls, mouse sensitivity, abandon run, main menu, quit) |
+| `Esc` | Pause menu (controls, mouse sensitivity, volume, music, fullscreen, graphics quality, abandon run, main menu, quit) |
 | `Enter` / `Space` (main menu) | Start |
 | `E` | Interact (weapon rack, portal, door, talk to NPC, skip return screen) |
 | `F` (hold) | Skip the opening cinematic (after the first time) |
