@@ -41,6 +41,7 @@ public static class ObaIsik
         Ocak(isiklar);
         Otaglar(isiklar);
         Ozel(isiklar);
+        Npcler();
         Agaclar(agaclar, isiklar);
         PostIsleme(isiklar);
 
@@ -288,6 +289,41 @@ public static class ObaIsik
             eski.gameObject.SetActive(false);
             Koy(kok, o.model, new Vector3(pos.x, 0f, pos.z), Quaternion.LookRotation(d.normalized).eulerAngles.y, 0.75f);
         }
+    }
+
+    private static void Npcler()
+    {
+        GameObject player = Bul("Player");
+        int n = 0;
+        foreach (Animator an in Object.FindObjectsByType<Animator>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (an.transform.parent != null && an.transform.parent.GetComponentInParent<Animator>() != null) continue;
+            Transform kok = an.transform;
+            while (kok.parent != null && kok.parent.GetComponent<Animator>() == null && !kok.parent.name.StartsWith("---")) kok = kok.parent;
+            if (player != null && kok.IsChildOf(player.transform)) continue;
+            if (kok.Find("NPC_Yuz_Isik") != null) Object.DestroyImmediate(kok.Find("NPC_Yuz_Isik").gameObject);
+            if (kok.Find("NPC_Kenar_Isik") != null) Object.DestroyImmediate(kok.Find("NPC_Kenar_Isik").gameObject);
+
+            Bounds b = new Bounds(kok.position, Vector3.zero);
+            bool bulundu = false;
+            foreach (Renderer r in kok.GetComponentsInChildren<Renderer>())
+            {
+                if (!(r is SkinnedMeshRenderer)) continue;
+                if (!bulundu) { b = r.bounds; bulundu = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!bulundu) continue;
+
+            Vector3 ileri = kok.forward; ileri.y = 0f; ileri.Normalize();
+            Vector3 sag = Vector3.Cross(Vector3.up, ileri);
+            float bas = b.max.y - 0.2f;
+            Vector3 merkez = new Vector3(b.center.x, 0f, b.center.z);
+
+            Light yuz = Isik(kok.gameObject, "NPC_Yuz_Isik", merkez + ileri * 0.9f + sag * 0.45f + Vector3.up * bas, new Color(1f, 0.68f, 0.45f), 1.1f, 2.6f, true);
+            Titret(yuz.gameObject, 0.1f, 3f);
+            Isik(kok.gameObject, "NPC_Kenar_Isik", merkez - ileri * 0.8f - sag * 0.3f + Vector3.up * (bas + 0.2f), new Color(0.55f, 0.65f, 1f), 0.7f, 2.4f, false);
+            n++;
+        }
+        Debug.Log($"Oba: {n} NPC'ye yüz ve kenar ışığı eklendi.");
     }
 
     private static void Ozel(GameObject kok)
