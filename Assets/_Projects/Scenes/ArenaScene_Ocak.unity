@@ -595,8 +595,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e10b6b9c323e4a438e99e35fe782b0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoorReward
-  labelHeight: 3
+  labelHeight: 4.6
   labelDistance: 40
+  boonModel: {fileID: 7009889504872191824, guid: 013725ede4b62c149be7e3225e4bce7b, type: 3}
+  kutModel: {fileID: 2063109461411439148, guid: 2f7ee639ddccb0e40b36bde541382397, type: 3}
+  healModel: {fileID: 9117781726529750422, guid: 8417ee259c4c1f24389b72ec62dc5f3e, type: 3}
+  ocakModel: {fileID: 3478106330398018229, guid: 7ec5eb7e1849a864e9625ebbdcb9917d, type: 3}
+  modelHeight: 1.75
+  spinSpeed: 60
 --- !u!114 &130792278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1633,6 +1639,39 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &345495045
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 345495046}
+  m_Layer: 0
+  m_Name: "--- Kap\u0131 Kemerleri ---"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &345495046
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345495045}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1476694478}
+  - {fileID: 751084931}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &372325030
 Mesh:
   m_ObjectHideFlags: 0
@@ -3479,6 +3518,80 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1001 &751084930
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 345495046}
+    m_Modifications:
+    - target: {fileID: 1883249125558686710, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_Name
+      value: KapiKemeri
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.1139241
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1139241
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1139241
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+--- !u!4 &751084931 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+  m_PrefabInstance: {fileID: 751084930}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &766615150
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6476,6 +6589,80 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1425391776}
   m_Mesh: {fileID: 694538057}
+--- !u!1001 &1476694477
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 345495046}
+    m_Modifications:
+    - target: {fileID: 1883249125558686710, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_Name
+      value: KapiKemeri
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.1139241
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1139241
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1139241
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+--- !u!4 &1476694478 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4866843595250783657, guid: b662160cc7d439d49be8d662cd5500b3, type: 3}
+  m_PrefabInstance: {fileID: 1476694477}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1491484668
 Mesh:
   m_ObjectHideFlags: 0
@@ -9076,8 +9263,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e10b6b9c323e4a438e99e35fe782b0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoorReward
-  labelHeight: 3
+  labelHeight: 4.6
   labelDistance: 40
+  boonModel: {fileID: 7009889504872191824, guid: 013725ede4b62c149be7e3225e4bce7b, type: 3}
+  kutModel: {fileID: 2063109461411439148, guid: 2f7ee639ddccb0e40b36bde541382397, type: 3}
+  healModel: {fileID: 9117781726529750422, guid: 8417ee259c4c1f24389b72ec62dc5f3e, type: 3}
+  ocakModel: {fileID: 3478106330398018229, guid: 7ec5eb7e1849a864e9625ebbdcb9917d, type: 3}
+  modelHeight: 1.75
+  spinSpeed: 60
 --- !u!1001 &2034766436
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9640,3 +9833,4 @@ SceneRoots:
   - {fileID: 1181615795}
   - {fileID: 1753762061}
   - {fileID: 111051554}
+  - {fileID: 345495046}

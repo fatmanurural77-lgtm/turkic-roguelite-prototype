@@ -76,7 +76,6 @@ public static class ArenaSusleme
             new P("KaburgaKemeri", -2.3f, g, -0.3f),
             new P("Kristal", -9.8f, g, -6.6f, 15f),
             new P("Kristal", 9.2f, g, 5.6f, 200f),
-            new P("KapiKemeri", 0f, g, -21.2f, 0f, 1.3f),
             new P("Mangal", -4f, g, -20.6f),
             new P("Mangal", 4f, g, -20.6f),
             new P("KayaSutun", -20f, g, -19.8f, 20f),

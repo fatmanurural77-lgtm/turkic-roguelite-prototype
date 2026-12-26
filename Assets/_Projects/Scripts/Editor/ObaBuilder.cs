@@ -28,6 +28,9 @@ public static class ObaBuilder
             EditorUtility.DisplayDialog("Oba", $"Önce '{SceneFlow.Oba}' sahnesini aç.", "Tamam");
             return;
         }
+        if (!EditorUtility.DisplayDialog("Oba'yı Düzenle",
+            "Bu, Oba'nın zeminini, otağlarını, ocağını ve dağlarını sıfırdan kurar. Sonra ışık şovu ve zemin dokuları da otomatik yeniden kurulur.\n\nDevam edilsin mi?",
+            "Evet, baştan kur", "Vazgeç")) return;
         Undo.SetCurrentGroupName("Oba'yı Düzenle");
         LoadMaterials();
         Random.InitState(1071);   // Her kurulumda aynı karlar, aynı tepeler (Malazgirt 🙂)
@@ -178,9 +181,8 @@ public static class ObaBuilder
         RenderSettings.ambientGroundColor = new Color(0.12f, 0.1f, 0.09f);
 
         EditorSceneManager.MarkSceneDirty(scene);
-        EditorUtility.DisplayDialog("Oba kuruldu",
-            "Ctrl+S ile kaydet ve Play'e bas.\n\nBeğenmediğin bir yer olursa objeleri elle taşıyabilirsin; " +
-            "aracı tekrar çalıştırırsan her şey baştan kurulur (elle yaptıkların gider).", "Tamam");
+        DokuGiydir.SadeceOba();
+        ObaIsik.Kur();
     }
 
     // ------------------------------------------------------------------ yapı taşları

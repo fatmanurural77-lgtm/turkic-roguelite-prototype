@@ -48,6 +48,15 @@ public static class DokuGiydir
         Debug.Log("Zemin, duvar ve lav dokuları giydirildi. Bir arena kurucusunu tekrar çalıştırırsan bu menüye de tekrar bas.");
     }
 
+    public static void SadeceOba()
+    {
+        Scene s = SceneManager.GetActiveScene();
+        if (s.name != SceneFlow.Oba) return;
+        AyarlaDokular();
+        ObaSahnesi(s);
+        EditorSceneManager.MarkSceneDirty(s);
+    }
+
     private static void Sahne(string ad, System.Action<Scene> islem)
     {
         string path = ScenePath + ad + ".unity";

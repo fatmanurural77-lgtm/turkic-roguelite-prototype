@@ -61,7 +61,7 @@ public static class ObaIsik
         }
         gunes.transform.rotation = Quaternion.Euler(6f, 72f, 0f);
         gunes.color = new Color(1f, 0.58f, 0.36f);
-        gunes.intensity = 0.95f;
+        gunes.intensity = 0.55f;
         gunes.shadows = LightShadows.Soft;
         gunes.shadowStrength = 0.85f;
         RenderSettings.sun = gunes;
@@ -79,21 +79,21 @@ public static class ObaIsik
         gok.SetFloat("_SunSize", 0.035f);
         gok.SetFloat("_SunSizeConvergence", 6f);
         gok.SetFloat("_AtmosphereThickness", 1.35f);
-        gok.SetColor("_SkyTint", new Color(0.42f, 0.47f, 0.62f));
+        gok.SetColor("_SkyTint", new Color(0.3f, 0.36f, 0.62f));
         gok.SetColor("_GroundColor", new Color(0.17f, 0.17f, 0.2f));
-        gok.SetFloat("_Exposure", 0.8f);
+        gok.SetFloat("_Exposure", 0.5f);
         EditorUtility.SetDirty(gok);
         RenderSettings.skybox = gok;
 
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.17f, 0.21f, 0.35f);
-        RenderSettings.ambientEquatorColor = new Color(0.15f, 0.14f, 0.19f);
-        RenderSettings.ambientGroundColor = new Color(0.05f, 0.045f, 0.05f);
+        RenderSettings.ambientSkyColor = new Color(0.08f, 0.1f, 0.2f);
+        RenderSettings.ambientEquatorColor = new Color(0.08f, 0.075f, 0.11f);
+        RenderSettings.ambientGroundColor = new Color(0.03f, 0.025f, 0.03f);
         RenderSettings.ambientIntensity = 1f;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = new Color(0.3f, 0.28f, 0.36f);
+        RenderSettings.fogColor = new Color(0.16f, 0.15f, 0.22f);
         RenderSettings.fogDensity = 0.0085f;
         DynamicGI.UpdateEnvironment();
     }
@@ -348,11 +348,11 @@ public static class ObaIsik
         Tonemapping ton = Ekle<Tonemapping>(profil);
         ton.mode.Override(TonemappingMode.ACES);
         ColorAdjustments renk = Ekle<ColorAdjustments>(profil);
-        renk.postExposure.Override(0.35f);
+        renk.postExposure.Override(0f);
         renk.contrast.Override(12f);
         renk.saturation.Override(8f);
         Vignette vin = Ekle<Vignette>(profil);
-        vin.intensity.Override(0.28f);
+        vin.intensity.Override(0.34f);
         vin.smoothness.Override(0.5f);
         EditorUtility.SetDirty(profil);
         AssetDatabase.SaveAssets();
