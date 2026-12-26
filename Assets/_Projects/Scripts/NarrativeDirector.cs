@@ -50,6 +50,29 @@ public class NarrativeDirector : MonoBehaviour
         { "Bolat Usta", new Color(1f, 0.55f, 0.25f) },
     };
 
+    private static readonly Dictionary<string, string> SpeakerPortraits = new Dictionary<string, string>
+    {
+        { "Akbaş Kam",  "AkbasKam" },
+        { "Bolat Usta", "BolatUsta" },
+        { "Ulukay",     "Ulukay" },
+        { "Kutlu",      "Kutlu" },
+        { "Ezgi",       "Ezgi" },
+        { "Bars",       "Bars" },
+    };
+
+    private readonly Dictionary<string, Texture2D> portraitCache = new Dictionary<string, Texture2D>();
+
+    private Texture2D PortraitFor(string speaker)
+    {
+        if (speaker == null || !SpeakerPortraits.TryGetValue(speaker, out string file)) return null;
+        if (!portraitCache.TryGetValue(file, out Texture2D tex))
+        {
+            tex = Resources.Load<Texture2D>("Portreler/" + file);
+            portraitCache[file] = tex;
+        }
+        return tex;
+    }
+
     private void OnEnable()  { GameEvents.PlayerDied += OnPlayerDied; }
     private void OnDisable() { GameEvents.PlayerDied -= OnPlayerDied; }
 
@@ -152,14 +175,23 @@ public class NarrativeDirector : MonoBehaviour
         GUI.DrawTexture(box, Texture2D.whiteTexture);
         GUI.color = old;
 
+        Texture2D portrait = PortraitFor(current.speaker);
+        float pad = 0f;
+        if (portrait != null)
+        {
+            float size = 150f;
+            GUI.DrawTexture(new Rect(box.x + 6, box.yMax - size, size, size), portrait, ScaleMode.ScaleToFit, true);
+            pad = size;
+        }
+
         Color speakerColor = SpeakerColors.TryGetValue(current.speaker, out Color c) ? c : Color.white;
         GUIStyle name = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 19, fontStyle = FontStyle.Bold };
         name.normal.textColor = speakerColor;
         GUIStyle text = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true };
 
         int count = Mathf.Min(current.text.Length, Mathf.FloorToInt(revealed));
-        GUI.Label(new Rect(box.x + 16, box.y + 8, w - 32, 26), current.speaker, name);
-        GUI.Label(new Rect(box.x + 16, box.y + 36, w - 32, h - 44), current.text.Substring(0, count), text);
+        GUI.Label(new Rect(box.x + 16 + pad, box.y + 8, w - 32 - pad, 26), current.speaker, name);
+        GUI.Label(new Rect(box.x + 16 + pad, box.y + 36, w - 32 - pad, h - 44), current.text.Substring(0, count), text);
         // Satır bitince "devam" ipucu yanıp söner: oyuncu sıranın kendisinde olduğunu anlasın
     }
 
