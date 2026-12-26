@@ -1179,6 +1179,7 @@ GameObject:
   - component: {fileID: 7359306707959694058}
   - component: {fileID: 3026351220113637279}
   - component: {fileID: 2614633744888361238}
+  - component: {fileID: 1383054882046969299}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1437,6 +1438,21 @@ MonoBehaviour:
   perKill: 1
   perRoomClear: 5
   perBoss: 25
+--- !u!114 &1383054882046969299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098750207693393736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a7b8d429eecb8244909bbe15c01294f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialHints
+  minShowTime: 1.4
+  fadeTime: 0.35
+  doorHintTime: 7
 --- !u!1001 &414703464775071536
 PrefabInstance:
   m_ObjectHideFlags: 0
