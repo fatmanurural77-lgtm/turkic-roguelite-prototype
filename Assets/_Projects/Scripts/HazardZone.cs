@@ -15,6 +15,7 @@ public class HazardZone : MonoBehaviour
     private CharacterController playerBody;
     private float tickTimer;
     private float meshTopLocal = 0.5f;   // Lav modelinin üst yüzeyi, KENDİ yerel uzayında (küp için 0.5)
+    private float worldTop = float.NaN;
 
     private void Awake()
     {
@@ -22,6 +23,8 @@ public class HazardZone : MonoBehaviour
         // uzun bir şeridin dünya kutusu olduğundan çok daha yüksek çıkar.)
         MeshFilter mf = GetComponent<MeshFilter>();
         if (mf != null && mf.sharedMesh != null) meshTopLocal = mf.sharedMesh.bounds.max.y;
+        Renderer r = GetComponent<Renderer>();
+        if (r != null && r.isPartOfStaticBatch) worldTop = r.bounds.max.y;
     }
 
     // Oyuncu lavın üstünde bir şeyde mi duruyor (köprü) ya da havada mı (lavın üstünden zıplıyor)?
@@ -33,6 +36,7 @@ public class HazardZone : MonoBehaviour
 
         // Ayakların TAM ALTINDAKİ lav yüzeyi: ayağı lavın yerel uzayına çevir, yüksekliği
         // yüzeye eşitle, dünyaya geri çevir. Lav eğik ya da dönük olsa da doğru çıkar.
+        if (!float.IsNaN(worldTop)) return feet.y > worldTop + safeHeight;
         Vector3 local = transform.InverseTransformPoint(feet);
         Vector3 surface = transform.TransformPoint(new Vector3(local.x, meshTopLocal, local.z));
         return feet.y > surface.y + safeHeight;
