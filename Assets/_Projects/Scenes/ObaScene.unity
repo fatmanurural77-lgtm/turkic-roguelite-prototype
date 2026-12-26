@@ -17113,6 +17113,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StaffRig
   staff: {fileID: 794320720}
   lean: 6
+  side: 0.34
+  forward: 0.12
+  gripHeight: 1.02
+  handWeight: 1
+  palmReach: 0
 --- !u!1 &671344782
 GameObject:
   m_ObjectHideFlags: 0
