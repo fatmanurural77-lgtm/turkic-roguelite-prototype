@@ -36,6 +36,9 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private int bossRoomWaves = 3;       // Boss odasında (şimdilik zor bir oda)
     [SerializeField] private float victoryReturnDelay = 3f;
 
+    [SerializeField] private bool demoBuild = true;
+    [SerializeField] private string demoFollowText = "Takip et: itch.io/tamu";
+
     [Header("Boss")]
     [SerializeField] private EnemyBase bossPrefab;        // Boş bırakılırsa boss odası eskisi gibi zor dalgalar olur
     [SerializeField] private Transform bossSpawnPoint;    // Boş bırakılırsa arenanın merkezi
@@ -371,14 +374,22 @@ public class WaveManager : MonoBehaviour
     {
         State = WaveState.Victory;
         OnRunCompleted?.Invoke();
-        victoryTimer = victoryReturnDelay;
-        while (victoryTimer > 0f)
+        victoryTimer = demoBuild ? 2f : victoryReturnDelay;
+        while (true)
         {
             victoryTimer -= Time.unscaledDeltaTime;
-            if (!PauseMenu.IsPaused && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) break;
+            bool pressed = !PauseMenu.IsPaused && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+            if (demoBuild ? (victoryTimer <= 0f && pressed) : (victoryTimer <= 0f || pressed)) break;
             yield return null;
         }
         Run.Victory();
+    }
+
+    [ContextMenu("Test: Demo sonu ekranı")]
+    private void TestDemoEnd()
+    {
+        StopAllCoroutines();
+        StartCoroutine(VictorySequence());
     }
 
     private IEnumerator SpawnWithTelegraph()
@@ -542,11 +553,34 @@ public class WaveManager : MonoBehaviour
                 break;
 
             case WaveState.Victory:
+                if (demoBuild) { DrawDemoEnd(small); break; }
                 GUIStyle win = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 52, alignment = TextAnchor.MiddleCenter };
                 GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 70), "TAMU TEMİZLENDİ!", win);
                 GUI.Label(new Rect(0, Screen.height * 0.3f + 65, Screen.width, 40),
                           $"Oba'ya dönülüyor... {Mathf.CeilToInt(victoryTimer)}   [E]", small);
                 break;
         }
+    }
+    private void DrawDemoEnd(GUIStyle small)
+    {
+        Color old = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.82f);
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.color = old;
+
+        GUIStyle title = new GUIStyle(GUI.skin.label) { font = GameFonts.Title, fontSize = 56, alignment = TextAnchor.MiddleCenter };
+        title.normal.textColor = new Color(1f, 0.6f, 0.25f);
+        GUIStyle body = new GUIStyle(small) { fontSize = 22, wordWrap = true };
+        GUIStyle dim = new GUIStyle(small) { fontSize = 18 };
+        dim.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+
+        float y = Screen.height * 0.22f;
+        float w = Mathf.Min(760f, Screen.width - 80f), x = (Screen.width - w) * 0.5f;
+        GUI.Label(new Rect(0, y, Screen.width, 70), "TEMİR HAN YENİLDİ", title);
+        GUI.Label(new Rect(x, y + 90, w, 90), "Demo burada bitiyor. Tamu'nun derin katları ve Erlik Han tam sürümde seni bekliyor.", body);
+        GUI.Label(new Rect(0, y + 190, Screen.width, 30), $"Bu koşuda kazanılan kut: {Run.KutEarned}", small);
+        GUI.Label(new Rect(0, y + 240, Screen.width, 30), demoFollowText, small);
+        GUI.Label(new Rect(0, y + 300, Screen.width, 30), "Oynadığın için teşekkürler!", body);
+        if (victoryTimer <= 0f) GUI.Label(new Rect(0, Screen.height - 90, Screen.width, 30), "[E] Oba'ya dön", dim);
     }
 }
