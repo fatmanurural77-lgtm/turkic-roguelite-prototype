@@ -223,6 +223,8 @@ public class MainMenu : MonoBehaviour
                 GUILayout.Label($"Müzik: %{Mathf.RoundToInt(MusicPlayer.Volume * 100)}", label);
                 float nm = GUILayout.HorizontalSlider(MusicPlayer.Volume, 0f, 1f);
                 if (!Mathf.Approximately(nm, MusicPlayer.Volume)) MusicPlayer.Volume = nm;
+                GUILayout.Space(16);
+                EkranAyarlari.Draw(label, GUI.skin.button);
                 GUILayout.Space(20);
                 if (MenuButton("Geri")) { PlayerPrefs.Save(); panel = Panel.Main; }
                 break;
