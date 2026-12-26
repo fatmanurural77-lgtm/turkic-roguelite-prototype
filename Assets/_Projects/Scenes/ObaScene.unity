@@ -4799,6 +4799,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2145227244}
     m_Modifications:
+    - target: {fileID: 5272963589726041075, guid: 863b381f3e1309442be342784d8b4870, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7163680913093914049, guid: 863b381f3e1309442be342784d8b4870, type: 3}
       propertyPath: m_Name
       value: Ezgi
@@ -4852,13 +4856,76 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7870174184280557121, guid: 863b381f3e1309442be342784d8b4870, type: 3}
       insertIndex: -1
       addedObject: {fileID: 964961076}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7163680913093914049, guid: 863b381f3e1309442be342784d8b4870, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 267159436}
+    - targetCorrespondingSourceObject: {fileID: 7163680913093914049, guid: 863b381f3e1309442be342784d8b4870, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 267159435}
+    - targetCorrespondingSourceObject: {fileID: 7163680913093914049, guid: 863b381f3e1309442be342784d8b4870, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 267159434}
   m_SourcePrefab: {fileID: 100100000, guid: 863b381f3e1309442be342784d8b4870, type: 3}
 --- !u!4 &267159432 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7870174184280557121, guid: 863b381f3e1309442be342784d8b4870, type: 3}
   m_PrefabInstance: {fileID: 267159431}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &267159433 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7163680913093914049, guid: 863b381f3e1309442be342784d8b4870, type: 3}
+  m_PrefabInstance: {fileID: 267159431}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &267159434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 267159433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4897be8683156049ae8f6da6f0ca42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EzgiSoru
+--- !u!114 &267159435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 267159433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cff5933e96a9a054c9c5a4aa6b135081, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcTalk
+  npcName: Ezgi
+  labelGap: 0.35
+  labelDistance: 12
+  turnSpeed: 6
+--- !u!135 &267159436
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 267159433}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 2.2
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &267467924
 GameObject:
   m_ObjectHideFlags: 0
@@ -16063,7 +16130,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cff5933e96a9a054c9c5a4aa6b135081, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NpcTalk
-  npcName: Bolat Usta
+  npcName: "Temir\xE7i Bolat"
   labelGap: 0.35
   labelDistance: 12
   turnSpeed: 6
@@ -21460,6 +21527,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2145227244}
     m_Modifications:
+    - target: {fileID: 807480426425044370, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 857307171386053978, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
       propertyPath: m_Name
       value: Bars
@@ -21513,13 +21584,61 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5542045316428470721, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1467306680}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 857307171386053978, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 901232780}
+    - targetCorrespondingSourceObject: {fileID: 857307171386053978, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 901232779}
   m_SourcePrefab: {fileID: 100100000, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
 --- !u!4 &901232777 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5542045316428470721, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
   m_PrefabInstance: {fileID: 901232776}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &901232778 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 857307171386053978, guid: 981538cea2e0b514a8deef68e04dc95e, type: 3}
+  m_PrefabInstance: {fileID: 901232776}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &901232779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901232778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cff5933e96a9a054c9c5a4aa6b135081, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcTalk
+  npcName: Bars
+  labelGap: 0.35
+  labelDistance: 12
+  turnSpeed: 6
+--- !u!135 &901232780
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901232778}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 2.2
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &906319140
 GameObject:
   m_ObjectHideFlags: 0

@@ -57,7 +57,7 @@ public class EnemyProjectile : MonoBehaviour
             if (hit.collider.GetComponentInParent<EnemyBase>() != null) continue;   // Düşmanlara çarpma
 
             PlayerHealth p = hit.collider.GetComponentInParent<PlayerHealth>();
-            if (p != null) p.TakeDamage(damage, transform.position);
+            if (p != null) p.TakeDamage(damage, transform.position, "okcu");
 
             Destroy(gameObject);   // Oyuncu ya da duvar: her durumda yok ol
             return;

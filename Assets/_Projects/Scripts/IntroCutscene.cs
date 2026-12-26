@@ -39,15 +39,15 @@ public class IntroCutscene : MonoBehaviour
     private static readonly Shot[] Shots =
     {
         new Shot { image = "intro_1", zoomFrom = 1.00f, zoomTo = 1.12f, panFrom = new Vector2(-0.6f, 0f),  panTo = new Vector2(0.2f, 0f),
-                   lines = new[] { N("Kış. Altay'ın eteklerinde küçük bir oba."), N("O gece obada bir çocuk hastalandı.") } },
+                   lines = new[] { N("Kış. Altay'ın eteklerinde küçük bir oba."), N("O gece obada bir çocuk yatağa düştü.") } },
         new Shot { image = "intro_2", zoomFrom = 1.15f, zoomTo = 1.03f, panFrom = new Vector2(0.3f, 0.2f), panTo = new Vector2(0f, 0f),
-                   lines = new[] { S("Akbaş Kam", "Bu ateş değil."), S("Akbaş Kam", "Kut'u gitmiş... Körmösler almış, aşağı götürmüşler.") } },
+                   lines = new[] { S("Akbaş Kam", "Bu sıradan bir ig değil."), S("Akbaş Kam", "Kut'u gitmiş... Körmösler almış, aşağı götürmüşler.") } },
         new Shot { image = "intro_3", zoomFrom = 1.02f, zoomTo = 1.14f, panFrom = new Vector2(0f, 0.3f),   panTo = new Vector2(0f, -0.1f),
-                   lines = new[] { S("Ayaru", "Ben getiririm.") } },
+                   lines = new[] { S("Ayarıg", "Ben getiririm.") } },
         new Shot { image = "intro_4", zoomFrom = 1.18f, zoomTo = 1.00f, panFrom = new Vector2(0f, -0.6f),  panTo = new Vector2(0f, 0.5f), sfx = "player_death",
-                   lines = new[] { N("Davul üç gün, üç gece çaldı."), N("Ayaru Tamu'ya indi.") } },
+                   lines = new[] { N("Tüngür üç gün, üç gece çaldı."), N("Ayarıg Tamu'ya indi.") } },
         new Shot { image = "intro_5", zoomFrom = 1.00f, zoomTo = 1.10f, panFrom = new Vector2(-0.3f, 0f),  panTo = new Vector2(0.3f, 0f),
-                   lines = new[] { N("Dördüncü sabah Kutlu gözlerini açtı."), N("Ayaru açmadı.") } },
+                   lines = new[] { N("Dördüncü sabah Kutlu gözlerini açtı."), N("Ayarıg açmadı.") } },
         new Shot { image = "intro_6", zoomFrom = 1.12f, zoomTo = 1.22f, panFrom = new Vector2(0f, 0f),     panTo = new Vector2(0.1f, -0.2f),
                    lines = new[] { S("Tolun", "Ben onu kurtarmaya gideceğim.") } },
     };

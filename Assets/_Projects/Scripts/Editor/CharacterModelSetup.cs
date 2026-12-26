@@ -423,14 +423,14 @@ public static class CharacterModelSetup
         });
     }
 
-    [MenuItem("Tamu/Model Kur/Bolat Usta")]
+    [MenuItem("Tamu/Model Kur/Temirçi Bolat")]
     public static void BolatUsta()
     {
         Setup(new Config
         {
             name = "BolatUsta",
             scene = "Assets/_Projects/Scenes/ObaScene.unity",
-            npcName = "Bolat Usta",
+            npcName = "Temirçi Bolat",
             clips = new[]
             {
                 new Clip("Idle", "Idle", true, locomotion: 0f),

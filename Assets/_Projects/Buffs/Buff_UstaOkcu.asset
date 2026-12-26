@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fe661524cffcad409fc9e98438bfc45, type: 3}
   m_Name: Buff_UstaOkcu
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
-  title: "Usta Ok\xE7u"
+  title: Mergen
   description: "Germe s\xFCresi -%20"
-  color: {r: 0.4528302, g: 0.18867923, b: 0, a: 1}
+  color: {r: 0.78, g: 0.8, b: 0.84, a: 1}
   stat: 1
   value: 0.2
   maxStacks: 3
+  god: 1
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
   requiredWeapon: 1

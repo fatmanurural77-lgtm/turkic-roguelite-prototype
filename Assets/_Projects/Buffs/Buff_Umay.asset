@@ -12,9 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fe661524cffcad409fc9e98438bfc45, type: 3}
   m_Name: Buff_Umay
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
-  title: "Umay'\u0131n L\xFCtfu"
+  title: "Umay'\u0131n \xDCl\xFC\u015F\xFC"
   description: Her oda sonunda 15 can yenile
-  color: {r: 0, g: 0.68102646, b: 1, a: 1}
+  color: {r: 1, g: 0.97, b: 0.9, a: 1}
   stat: 11
   value: 15
   maxStacks: 3
+  god: 4
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
+  requiredWeapon: 0

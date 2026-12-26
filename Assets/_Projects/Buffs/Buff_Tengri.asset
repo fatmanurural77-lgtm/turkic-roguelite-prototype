@@ -14,8 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
   title: "Tengri'nin \xD6fkesi"
   description: "Tam gerilimli isabet y\u0131ld\u0131r\u0131m \xE7a\u011F\u0131r\u0131r"
-  color: {r: 1, g: 1, b: 1, a: 1}
+  color: {r: 0.45, g: 0.72, b: 1, a: 1}
   stat: 9
   value: 3
   maxStacks: 2
+  god: 6
+  duoGod: 0
+  weight: 0.5
+  requiresBuff: {fileID: 0}
   requiredWeapon: 1

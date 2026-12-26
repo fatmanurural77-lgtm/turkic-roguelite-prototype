@@ -20,6 +20,13 @@ public class AlevTitremesi : MonoBehaviour
         temelPos = transform.localPosition;
     }
 
+    public void Guclendir(float yogunluk, float menzil)
+    {
+        if (isik == null) Awake();
+        temel *= yogunluk;
+        isik.range *= menzil;
+    }
+
     private void Update()
     {
         float t = Time.time * hiz + tohum;

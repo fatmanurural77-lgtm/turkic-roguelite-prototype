@@ -17,6 +17,9 @@ public static class Run
     public static int CarriedHealth { get; private set; } = -1; // -1 = tam can ile başla
     public static int RevivesUsed { get; set; }   // Davulun Yankısı bu koşuda kaç kez kullanıldı
     public static int KutEarned { get; set; }     // Bu koşuda kazanılan kut (Oba'da da gösterilir)
+    public static int RerollsLeft { get; set; }
+    public static bool KoruyanElUsed { get; set; }
+    public static readonly Dictionary<BuffDefinition, int> BuffMisses = new Dictionary<BuffDefinition, int>();
     public static RoomReward CurrentReward { get; private set; } = RoomReward.Boon;   // Bu odayı temizleyince ne gelecek
 
     // Bu koşuda toplanan buff'lar. Dışarıya salt-okunur açılıyor (C++: const std::vector<T>&)
@@ -70,6 +73,10 @@ public static class Run
         CarriedHealth = -1;
         RevivesUsed = 0;
         KutEarned = 0;
+        RerollsLeft = 1 + MetaUpgrades.LevelOf(MetaUpgradeType.Reroll);
+        BuffMisses.Clear();
+        KoruyanElUsed = false;
+        SaveSystem.Data.lastDeathCause = null;
         CurrentReward = RoomReward.Boon;   // İlk oda hep lütuf: koşu bir buff ile başlasın
         buffs.Clear();
         ocakFloors.Clear();
@@ -110,6 +117,9 @@ public static class Run
         CarriedHealth = -1;
         RevivesUsed = 0;
         KutEarned = 0;
+        RerollsLeft = 1 + MetaUpgrades.LevelOf(MetaUpgradeType.Reroll);
+        BuffMisses.Clear();
+        KoruyanElUsed = false;
         CurrentReward = RoomReward.Boon;
         buffs.Clear();
         Debug.Log("Run: Test koşusu başlatıldı (arena doğrudan açıldı).");
@@ -144,6 +154,9 @@ public static class Run
         CarriedHealth = -1;
         RevivesUsed = 0;
         KutEarned = 0;
+        RerollsLeft = 0;
+        BuffMisses.Clear();
+        KoruyanElUsed = false;
         CurrentReward = RoomReward.Boon;
         buffs.Clear();
         ocakFloors.Clear();

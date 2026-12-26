@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fe661524cffcad409fc9e98438bfc45, type: 3}
+  m_Name: Buff_YelGirdabi
+  m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
+  title: "Yel Girdab\u0131"
+  description: "Geri \xE7a\u011Fr\u0131lan m\u0131zrak d\xF6nerek gelir, yoldakileri
+    yana savurur"
+  color: {r: 0.6, g: 1, b: 0.62, a: 1}
+  stat: 28
+  value: 1
+  maxStacks: 1
+  god: 3
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
+  requiredWeapon: 2

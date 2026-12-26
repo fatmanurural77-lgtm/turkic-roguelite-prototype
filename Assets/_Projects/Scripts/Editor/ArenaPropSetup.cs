@@ -78,7 +78,21 @@ public static class ArenaPropSetup
         new Prop("Cam",         Solid.Trunk),
         new Prop("Hus",         Solid.Trunk),
         new Prop("KutsalAgac",  Solid.Trunk),
+        new Prop("Mesale",      Solid.None, light: true),
     };
+
+    public static bool SetupOne(string name)
+    {
+        if (!AssetDatabase.IsValidFolder(PrefabRoot)) AssetDatabase.CreateFolder("Assets/_Projects/Prefabs", "Props");
+        foreach (Prop p in Props)
+        {
+            if (p.name != name) continue;
+            bool ok = Setup(p);
+            AssetDatabase.SaveAssets();
+            return ok;
+        }
+        return false;
+    }
 
     private const string ModelRoot = "Assets/_Projects/Models/Props";
     private const string PrefabRoot = "Assets/_Projects/Prefabs/Props";

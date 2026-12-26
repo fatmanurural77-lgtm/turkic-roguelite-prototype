@@ -54,9 +54,28 @@ public class PlayerHealth : MonoBehaviour
         shake = GetComponentInChildren<CameraShake>();
     }
 
-    public void TakeDamage(int damage, Vector3 sourcePosition)
+    private string lastCause = "dusman";
+    private bool roomShieldUsed;
+    private string buffMessage;
+    private float buffMessageTimer;
+
+    public void TakeDamage(int damage, Vector3 sourcePosition, string cause = null)
     {
         if (isDead || invulnTimer > 0f) return;
+
+        lastCause = cause == "lava" ? "lava" : (Run.IsBossRoom ? "temir" : (cause ?? "dusman"));
+
+        if (stats != null && stats.Has(BuffDefinition.StatType.UmayKanadi) && !roomShieldUsed)
+        {
+            roomShieldUsed = true;
+            invulnTimer = 0.5f;
+            ShowBuffMessage("Umay'ın kanadı darbeyi aldı");
+            if (shake != null) shake.AddTrauma(0.15f);
+            return;
+        }
+
+        if (stats != null && stats.Has(BuffDefinition.StatType.TasDeri))
+            damage = Mathf.Max(1, Mathf.CeilToInt(damage * Mathf.Max(0.5f, 1f - 0.12f * stats.Extra(BuffDefinition.StatType.TasDeri))));
 
         health = Mathf.Max(0, health - damage);
         GameEvents.RaisePlayerDamaged(damage);
@@ -82,6 +101,12 @@ public class PlayerHealth : MonoBehaviour
             // Hit stop: oyunu bir an dondur, darbe "ağır" hissettirsin
             Time.timeScale = 0f;
             hitStopTimer = hitStopTime;
+            if (stats != null && stats.Has(BuffDefinition.StatType.KoruyanEl) && !Run.KoruyanElUsed && health < MaxHealth * 0.25f)
+            {
+                Run.KoruyanElUsed = true;
+                invulnTimer = 3f;
+                ShowBuffMessage("Koruyan El: Umay seni sardı");
+            }
         }
     }
 
@@ -99,6 +124,7 @@ public class PlayerHealth : MonoBehaviour
 
         invulnTimer -= Time.deltaTime;
         reviveMessageTimer -= realDt;
+        buffMessageTimer -= realDt;
         flashAlpha = Mathf.MoveTowards(flashAlpha, 0f, flashFadeSpeed * realDt);
 
         if (isDead && !PauseMenu.IsPaused)   // Menü açıkken Oba'ya dönüş sayacı durur
@@ -135,9 +161,16 @@ public class PlayerHealth : MonoBehaviour
         return true;
     }
 
+    private void ShowBuffMessage(string text)
+    {
+        buffMessage = text;
+        buffMessageTimer = 1.8f;
+    }
+
     private void Die()
     {
         isDead = true;
+        SaveSystem.Data.lastDeathCause = lastCause;
         GameEvents.RaisePlayerDied();   // Erlik'in ölüm satırı vb. dinleyenler için
         restartTimer = returnDelay;
         Time.timeScale = deathSlowMo;
@@ -202,6 +235,13 @@ public class PlayerHealth : MonoBehaviour
             GUIStyle style = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 34, alignment = TextAnchor.MiddleCenter };
             style.normal.textColor = new Color(0.85f, 0.75f, 0.55f);
             GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 50), "Davul çaldı. Kut'un seni geri çekti.", style);
+        }
+
+        if (buffMessageTimer > 0f && !isDead && !string.IsNullOrEmpty(buffMessage))
+        {
+            GUIStyle style = new GUIStyle(GUI.skin.label) { font = GameFonts.Heading, fontSize = 26, alignment = TextAnchor.MiddleCenter };
+            style.normal.textColor = new Color(1f, 0.97f, 0.88f, Mathf.Clamp01(buffMessageTimer));
+            GUI.Label(new Rect(0, Screen.height * 0.24f, Screen.width, 40), buffMessage, style);
         }
 
         GUI.color = old;

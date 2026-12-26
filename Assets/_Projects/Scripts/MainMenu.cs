@@ -179,7 +179,7 @@ public class MainMenu : MonoBehaviour
 
         GUIStyle sub = new GUIStyle(GUI.skin.label) { fontSize = 21, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
         sub.normal.textColor = new Color(0.85f, 0.75f, 0.6f, 0.9f);
-        GUI.Label(new Rect(0, lineY + 14, sw, 30), "Kardeşin Ayaru yer altında kayboldu. Davul hâlâ çalıyor.", sub);
+        GUI.Label(new Rect(0, lineY + 14, sw, 30), "Kardeşin Ayarıg yer altında kayboldu. Davul hâlâ çalıyor.", sub);
 
         // --- İstatistik (oynanmışsa) ---
         SaveData d = SaveSystem.Data;

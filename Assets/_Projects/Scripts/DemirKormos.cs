@@ -84,7 +84,7 @@ public class DemirKormos : EnemyBase
             {
                 isWindingUp = false;
                 attackCooldownTimer = attackCooldown;
-                if (inRange) playerHealth.TakeDamage(attackDamage, transform.position);
+                if (inRange) playerHealth.TakeDamage(attackDamage, transform.position, "demir");
             }
         }
         else if (inRange && attackCooldownTimer <= 0f && !IsStunned)

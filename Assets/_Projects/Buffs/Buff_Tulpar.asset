@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
   title: Tulpar
   description: "Dash bekleme s\xFCresi -%25"
-  color: {r: 0, g: 0.89049053, b: 1, a: 1}
+  color: {r: 0.6, g: 1, b: 0.62, a: 1}
   stat: 6
   value: 0.25
   maxStacks: 2
+  god: 3
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
+  requiredWeapon: 0

@@ -56,7 +56,7 @@ public class SoundBank : ScriptableObject
         ("player_death",   "Oyuncu ölünce"),
         ("enemy_death",    "Düşman ölünce (3D)"),
         ("archer_shot",    "Yek Okçu ateş edince (3D, uyarı)"),
-        ("charger_windup", "Kara Buğa hücuma hazırlanırken (3D, uyarı)"),
+        ("charger_windup", "Kara Buka hücuma hazırlanırken (3D, uyarı)"),
         ("boss_slam",      "Temir Han çekici yere vurunca (3D)"),
         ("bellows_hit",    "Temir Han'ın körüğüne vuruş (3D)"),
         ("boss_death",     "Temir Han ölünce"),
@@ -65,11 +65,11 @@ public class SoundBank : ScriptableObject
         ("coins",          "Kut kazanınca / sunaktan bir şey alınca"),
         ("altar_fail",     "Sunakta kut yetmeyince"),
         ("voice_kam",      "Akbaş Kam konuşmaya başlayınca: kısa 'hmm'"),
-        ("voice_bolat",    "Bolat Usta konuşmaya başlayınca: kısa homurtu"),
+        ("voice_bolat",    "Temirçi Bolat konuşmaya başlayınca: kısa homurtu"),
         ("voice_ulukay",   "Ulukay konuşmaya başlayınca: alaycı 'heh'"),
         ("voice_kutlu",    "Kutlu konuşmaya başlayınca: meraklı 'hm?'"),
         ("voice_tolun",    "Tolun (oyuncu) konuşunca: kısa nefes"),
-        ("voice_erlik",    "Erlik Han konuşunca: derin hırıltı"),
+        ("voice_erlik",    "Erklig Han konuşunca: derin hırıltı"),
     };
 
     [ContextMenu("Slotları oluştur (eksikleri ekle)")]

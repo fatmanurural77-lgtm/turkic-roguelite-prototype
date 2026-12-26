@@ -28,11 +28,11 @@ public class NarrativeDirector : MonoBehaviour
     private static readonly Dictionary<string, string> SpeakerVoices = new Dictionary<string, string>
     {
         { "Akbaş Kam",  "voice_kam" },
-        { "Bolat Usta", "voice_bolat" },
+        { "Temirçi Bolat", "voice_bolat" },
         { "Ulukay",     "voice_ulukay" },
         { "Kutlu",      "voice_kutlu" },
         { "Tolun",      "voice_tolun" },
-        { "Erlik Han",  "voice_erlik" },
+        { "Erklig Han",  "voice_erlik" },
     };
 
     public static void PlayVoice(string speaker)
@@ -44,16 +44,18 @@ public class NarrativeDirector : MonoBehaviour
     {
         { "Akbaş Kam",  new Color(0.85f, 0.75f, 0.55f) },
         { "Tolun",      new Color(0.55f, 0.8f, 1f) },
-        { "Erlik Han",  new Color(0.9f, 0.2f, 0.2f) },
+        { "Erklig Han",  new Color(0.9f, 0.2f, 0.2f) },
         { "Ulukay",     new Color(0.6f, 0.9f, 0.5f) },
         { "Kutlu",      new Color(1f, 0.85f, 0.4f) },
-        { "Bolat Usta", new Color(1f, 0.55f, 0.25f) },
+        { "Temirçi Bolat", new Color(1f, 0.55f, 0.25f) },
+        { "Bars",       new Color(0.72f, 0.82f, 0.88f) },
+        { "Ezgi",       new Color(1f, 0.72f, 0.85f) },
     };
 
     private static readonly Dictionary<string, string> SpeakerPortraits = new Dictionary<string, string>
     {
         { "Akbaş Kam",  "AkbasKam" },
-        { "Bolat Usta", "BolatUsta" },
+        { "Temirçi Bolat", "BolatUsta" },
         { "Ulukay",     "Ulukay" },
         { "Kutlu",      "Kutlu" },
         { "Ezgi",       "Ezgi" },
@@ -84,6 +86,7 @@ public class NarrativeDirector : MonoBehaviour
 
     private IEnumerator PlayObaArrival()
     {
+        StoryDatabase.SessionHeard.Clear();
         yield return new WaitForSecondsRealtime(startDelay);   // timeScale'den bağımsız bekle
 
         SaveData d = SaveSystem.Data;
@@ -129,9 +132,20 @@ public class NarrativeDirector : MonoBehaviour
         StoryDatabase.Beat beat = database.Pick(trigger, deaths, victories, runs, npc);
         if (beat == null) return false;
         pendingSeenId = beat.playOnce ? beat.id : null;
+        if (!string.IsNullOrEmpty(beat.deathCause)) StoryDatabase.SessionHeard.Add(beat.id);
 
         queue.Clear();
         foreach (StoryDatabase.Line l in beat.lines) queue.Enqueue(l);
+        NextLine();
+        return true;
+    }
+
+    public bool PlayLines(List<StoryDatabase.Line> lines)
+    {
+        if (IsPlaying || lines == null || lines.Count == 0) return false;
+        pendingSeenId = null;
+        queue.Clear();
+        foreach (StoryDatabase.Line l in lines) queue.Enqueue(l);
         NextLine();
         return true;
     }

@@ -37,7 +37,7 @@ public class KutAltar : MonoBehaviour
         if (!playerInside || PauseMenu.IsPaused || Keyboard.current == null) return;
 
         // 1..5 tuşları -> listedeki 0..4. güçlendirme
-        Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5 };
+        Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
         for (int i = 0; i < keys.Length && i < MetaUpgrades.All.Length; i++)
         {
             if (Keyboard.current[keys[i]].wasPressedThisFrame) Buy(MetaUpgrades.All[i]);

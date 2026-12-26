@@ -172,6 +172,12 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
                 int dmg = stats.SpearLightningDamage;
                 thrown.OnStuck = point => buffs.Strike(point, dmg);   // Tengri'nin Şimşeği
             }
+            if (stats.Has(BuffDefinition.StatType.KizginDemir))
+            {
+                int burn = Mathf.RoundToInt(stats.Extra(BuffDefinition.StatType.KizginDemir));
+                thrown.OnStuck += point => KozAlani.Spawn(point, 2f, 4f, burn);
+            }
+            thrown.Whirl = stats.Has(BuffDefinition.StatType.YelGirdabi);
         }
 
         hasSpear = false;
@@ -232,7 +238,12 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
             Vector3 point = hit.distance > 0f ? hit.point : hit.collider.ClosestPoint(transform.position);
             target.TakeHit(dmg, point, transform.forward);
             // Dürtme düşmanı geri iter ve sendeletir: araya mesafe girer, hücumcunun atılması kesilir
-            if (target is EnemyBase enemy) ShoveEnemy(enemy);
+            if (target is EnemyBase enemy)
+            {
+                ShoveEnemy(enemy);
+                if (isFinisher && stats != null && stats.Has(BuffDefinition.StatType.BoruPencesi))
+                    Kanama.Apply(enemy, 3f, Mathf.RoundToInt(stats.Extra(BuffDefinition.StatType.BoruPencesi)));
+            }
             hitSomething = true;
         }
 
@@ -240,6 +251,11 @@ public class PlayerSpear : MonoBehaviour, IPlayerWeapon
         if (isFinisher && stats != null && stats.SpearShockwave > 0f)
         {
             Shockwave(Mathf.RoundToInt(baseDmg * stats.SpearShockwave), alreadyHit);
+            hitSomething = true;
+        }
+        else if (buffs != null && buffs.ConsumeDashThrust())
+        {
+            Shockwave(baseDmg, alreadyHit);
             hitSomething = true;
         }
 

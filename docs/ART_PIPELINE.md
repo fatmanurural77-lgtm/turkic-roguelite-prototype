@@ -15,7 +15,7 @@ Glowing details (embers, runes, eyes) use an emission map cut from the albedo's 
 ## Characters
 
 Characters are made from concept art with Meshy (image to 3D), reduced to about 12k triangles in Blender, and rigged and animated in Mixamo.
-Done: Körmös, Yek Okçu, Kara Buğa, Demir Körmös, Temir Han (with his hammer), and all Oba NPCs: Bolat Usta, Ulukay, Akbaş Kam (with his staff) and Kutlu. They gesture while talking. Each character lives in `Assets/_Projects/Models/<Name>/` as `<Name>.fbx` plus one `<Name>@<Clip>.fbx` per animation (Idle, Walk, Run, Attack, Hit, Death).
+Done: Körmös, Yek Okçu, Kara Buka, Demir Körmös, Temir Han (with his hammer), and all Oba NPCs: Temirçi Bolat, Ulukay, Akbaş Kam (with his staff) and Kutlu. They gesture while talking. Each character lives in `Assets/_Projects/Models/<Name>/` as `<Name>.fbx` plus one `<Name>@<Clip>.fbx` per animation (Idle, Walk, Run, Attack, Hit, Death).
 The capsule collider still handles hits and movement; the model is only the look. An enemy without a model still shows the old capsule.
 
 ## Arena props
@@ -24,9 +24,11 @@ Twenty environment props made the same way (Gemini concept image → Meshy image
 
 A third batch adds a yurt (otağ) in three door states (closed, open, ajar), a low table set, a clay storage jar, a standing rune portal ring (walk through the middle), a wolf-head stone railing, and hanging chains with hooks. Reward objects for the room doors were made too: kımız flask, golden kut crystal (with its own light), wolf amulet, shaman mirror, and a rune pedestal to stand them on. Two new enemy bodies are in as static models for now: Karakuş, a flying lava raven, and Köstebek, a rock-skinned beast that bursts out of the ground. Big source files (4M triangles) need about 8 GB of memory to import in Blender.
 
+Wall torch (`Mesale`, 1.1 m, wolf-head bracket): the model ships unlit; `Tamu > Arenalara Meşale Koy` adds the flame and spark particles and a flickering light to the prefab, then hangs torches along every arena wall, keeping clear of doors, portals and spawn points.
+
 ## Weapons
 
-The bow, arrow and spear are Meshy models too (bow 0.95 m tip to tip, arrow 0.8 m, spear 1.75 m; 2.5–7k triangles). Blender turns them so the tip faces forward (Unity +Z) and the bow stands upright with its belly forward, and centers them. `Tamu > Silah Modellerini Kur` puts them in the first-person view (bow with its string tips and the nocked arrow, spear), in the flying arrow and thrown spear prefabs, and on Bolat Usta's workbench in the Oba. Files live in `Assets/_Projects/Models/Weapons/<Name>/`.
+The bow, arrow and spear are Meshy models too (bow 0.95 m tip to tip, arrow 0.8 m, spear 1.75 m; 2.5–7k triangles). Blender turns them so the tip faces forward (Unity +Z) and the bow stands upright with its belly forward, and centers them. `Tamu > Silah Modellerini Kur` puts them in the first-person view (bow with its string tips and the nocked arrow, spear), in the flying arrow and thrown spear prefabs, and on Temirçi Bolat's workbench in the Oba. Files live in `Assets/_Projects/Models/Weapons/<Name>/`.
 
 ## Hand-made models in Blender
 

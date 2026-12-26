@@ -34,7 +34,18 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
     private PlayerMotor motor;
     private PlayerStats stats;
 
-    private float EffectiveDrawTime => drawTime * (stats != null ? stats.DrawTimeMultiplier : 1f);
+    private CharacterController body;
+    private float EffectiveDrawTime => drawTime * (stats != null ? stats.DrawTimeMultiplier : 1f) * AmbushFactor;
+    private float AmbushFactor
+    {
+        get
+        {
+            if (stats == null || body == null || !stats.Has(BuffDefinition.StatType.Pusu)) return 1f;
+            Vector3 v = body.velocity;
+            v.y = 0f;
+            return v.magnitude < 0.4f ? Mathf.Pow(0.65f, stats.Extra(BuffDefinition.StatType.Pusu)) : 1f;
+        }
+    }
     private PlayerCameraFX cameraFx;
     private BowViewModel viewModel;
 
@@ -64,6 +75,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         look      = GetComponentInParent<PlayerLook>();
         motor     = GetComponentInParent<PlayerMotor>();
         stats     = GetComponentInParent<PlayerStats>();
+        body      = GetComponentInParent<CharacterController>();
     }
 
     private void OnEnable()  { GameEvents.ArrowHit += OnArrowHit; }
@@ -100,6 +112,7 @@ public class PlayerBow : MonoBehaviour, IPlayerWeapon
         if (isDrawing)
         {
             drawTimer = Mathf.Min(drawTimer + dt, EffectiveDrawTime);
+            if (stats != null && body != null && !body.isGrounded && stats.Has(BuffDefinition.StatType.KanatliOk)) drawTimer = EffectiveDrawTime;
             if (!held) Release();   // Tuş bırakıldı -> ok gitsin
         }
 

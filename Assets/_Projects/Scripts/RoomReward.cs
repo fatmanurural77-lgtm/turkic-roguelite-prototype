@@ -14,7 +14,7 @@ public static class RoomRewards
 {
     public static string Title(RoomReward r) => r switch
     {
-        RoomReward.Boon => "Tanrı Lütfu",
+        RoomReward.Boon => "Tengri Ülüşü",
         RoomReward.Kut  => "Kut",
         RoomReward.Heal => "Kımız",
         RoomReward.Ocak => "Ocak Odası",
@@ -23,7 +23,7 @@ public static class RoomRewards
 
     public static string Hint(RoomReward r) => r switch
     {
-        RoomReward.Boon => "bir lütuf seç",
+        RoomReward.Boon => "bir ülüş seç",
         RoomReward.Kut  => "kalıcı güç için kut",
         RoomReward.Heal => "canını doldur",
         RoomReward.Ocak => "lav yükseliyor · çifte ödül",

@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fe661524cffcad409fc9e98438bfc45, type: 3}
   m_Name: Buff_Ruzgar
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
-  title: "R\xFCzg\xE2r Oku"
+  title: Yel Oku
   description: "Dash'ten sonraki ilk germe an\u0131nda tam gerilir."
-  color: {r: 0.227451, g: 0.47450984, b: 0.73333335, a: 1}
+  color: {r: 0.6, g: 1, b: 0.62, a: 1}
   stat: 10
   value: 1
   maxStacks: 1
+  god: 3
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
   requiredWeapon: 1

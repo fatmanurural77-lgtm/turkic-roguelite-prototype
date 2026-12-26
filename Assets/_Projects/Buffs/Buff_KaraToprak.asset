@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fe661524cffcad409fc9e98438bfc45, type: 3}
   m_Name: Buff_KaraToprak
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
-  title: "Kara Toprak"
+  title: Kara Toprak
   description: "D\xFCrtme daha uza\u011Fa iter; duvara \xE7arpan d\xFC\u015Fman sersemler"
-  color: {r: 0.6, g: 0.42, b: 0.25, a: 1}
+  color: {r: 0.62, g: 0.5, b: 0.32, a: 1}
   stat: 15
   value: 0.5
   maxStacks: 2
+  god: 7
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
   requiredWeapon: 2

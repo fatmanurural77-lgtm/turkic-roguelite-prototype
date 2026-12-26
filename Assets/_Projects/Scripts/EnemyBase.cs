@@ -24,6 +24,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
     [Header("Gözler (karanlıkta parlar)")]
     [SerializeField] private bool glowingEyes = true;
+    [SerializeField] private bool auraLight = true;
+    [SerializeField] private float auraIntensity = 1.4f;
 
     [Header("Ölüm")]
     [SerializeField] private int gibCount = 6;
@@ -115,6 +117,20 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         }
     }
 
+    private void CreateAura()
+    {
+        Bounds b = rend.bounds;
+        GameObject go = new GameObject("Aura");
+        go.transform.SetParent(transform, false);
+        go.transform.position = new Vector3(b.center.x, b.center.y + b.extents.y * 0.3f, b.center.z) + transform.forward * Mathf.Max(0.4f, Mathf.Min(b.extents.x, b.extents.z) * 1.2f);
+        Light l = go.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = Color.Lerp(EyeColor, new Color(1f, 0.8f, 0.6f), 0.55f);
+        l.range = Mathf.Clamp(b.size.y * 1.8f, 2.5f, 7f);
+        l.intensity = auraIntensity;
+        l.shadows = LightShadows.None;
+    }
+
     // Düşman olmayan parlayan şeyler (mermiler) de aynı paylaşılan materyalleri kullansın
     public static Material GlowMaterial(Color color) => GetEyeMaterial(color);
 
@@ -172,6 +188,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         if (rend.material.HasProperty(EmissionColorId)) baseEmission = rend.material.GetColor(EmissionColorId);
         currentColor = baseColor;
         if (glowingEyes) CreateEyes();
+        if (auraLight) CreateAura();
         health = maxHealth;
         MaxHealth = maxHealth;
 
@@ -350,9 +367,11 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
             return;
         }
 
+        damage = BuffEffects.ModifyOutgoing(this, damage);
         health -= Mathf.Max(1, Mathf.RoundToInt(damage * DamageTakenMultiplier));
         flashTimer = flashTime;
         OnHit();
+        BuffEffects.NotifyHit(this, point);
         if (health > 0 && PlaysHitAnim) PlayAnim("Hit");
 
         stunTimer = hitStun;
@@ -360,6 +379,14 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         agent.Move(push);
 
         if (health <= 0) Die(direction);
+    }
+
+    public void TakeDot(int damage)
+    {
+        if (isDead || !CanTakeDamage || damage <= 0) return;
+        health -= damage;
+        flashTimer = flashTime * 0.5f;
+        if (health <= 0) Die(Vector3.up);
     }
 
     private void Die(Vector3 direction)

@@ -24,17 +24,18 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: 0
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Ayaru'nun davulu h\xE2l\xE2 \xE7al\u0131yor, avc\u0131. Kut'u burada
-        de\u011Fil. Tamu'da, Erlik'in elinde."
+      text: "Ayar\u0131g'\u0131n t\xFCng\xFCr\xFC daha \xE7al\u0131yor, avc\u0131.
+        Kut'u burada de\u011Fil. Tamu'da, Erklig'in elinde."
     - speaker: Tolun
       text: O zaman ben inerim.
     - speaker: "Akba\u015F Kam"
       text: "Bedeniyle Tamu'ya inen olmad\u0131. T\xF6reye ayk\u0131r\u0131 bu."
     - speaker: "Akba\u015F Kam"
-      text: "...Ama kap\u0131y\u0131 a\xE7aca\u011F\u0131m. Silah\u0131n\u0131 se\xE7,
-        sonra ta\u015F halkaya git."
+      text: "...Ama kap\u0131y\u0131 a\xE7aca\u011F\u0131m. Okunu ya da m\u0131zra\u011F\u0131n\u0131
+        se\xE7, sonra ta\u015F halkaya git."
   - id: first_death_return
     trigger: 1
     npc: 
@@ -46,15 +47,17 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Ate\u015Ften \xE7\u0131kan ilk adam sen de\u011Filsin. Ama \xE7\u0131plak
+      text: "Ocaktan \xE7\u0131kan ilk adam sen de\u011Filsin. Ama \xE7\u0131plak
         \xE7\u0131kan ilk adam olabilirsin."
     - speaker: Tolun
-      text: Davul. Davul beni geri getirdi.
+      text: "T\xFCng\xFCr. T\xFCng\xFCr beni geri getirdi."
     - speaker: "Akba\u015F Kam"
-      text: "Ayaru'nun davulu. Gitmeden \xF6nce kut'unun bir ucunu buna ba\u011Flam\u0131\u015F.
-        Kendisi d\xF6nemedi... ama sen ayn\u0131 kandans\u0131n."
+      text: "Ayar\u0131g'\u0131n t\xFCng\xFCr\xFC. Gitmeden \xF6nce kut'unun bir
+        ucunu buna ba\u011Flam\u0131\u015F. Kendisi d\xF6nemedi... ama sen ayn\u0131
+        kandans\u0131n."
     - speaker: Tolun
       text: "O zaman \xE7almaya devam et."
     - speaker: "Akba\u015F Kam"
@@ -71,6 +74,7 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Ulukay
       text: "Yine mi? Sana ok atmay\u0131 ben \xF6\u011Frettim, ka\xE7may\u0131 de\u011Fil.
@@ -86,10 +90,11 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Davul \xE7atlad\u0131 m\u0131 diye bak\u0131yorum, avc\u0131. \u015Eimdilik
-        dayan\u0131yor. \u015Eimdilik."
+      text: "T\xFCng\xFCr \xE7atlad\u0131 m\u0131 diye bak\u0131yorum, avc\u0131.
+        \u015Eimdilik dayan\u0131yor. \u015Eimdilik."
   - id: death_kutlu
     trigger: 1
     npc: 
@@ -101,9 +106,10 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Kutlu
-      text: "Tolun abi! Tamu'da ne vard\u0131? Erlik'i g\xF6rd\xFCn m\xFC? B\xFCy\xFCk
+      text: "Tolun e\xE7i! Tamu'da ne vard\u0131? Erklig'i g\xF6rd\xFCn m\xFC? B\xFCy\xFCk
         m\xFCyd\xFC?"
     - speaker: Tolun
       text: "B\xFCy\xFCkt\xFC, Kutlu."
@@ -118,16 +124,17 @@ MonoBehaviour:
     maxVictories: 1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "(Temir Han'\u0131n ad\u0131n\u0131 duyunca uzun bir sessizlik.) O demirciyi
         tan\u0131yorum."
     - speaker: Tolun
       text: "Nas\u0131l?"
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Bir kere \xF6ld\xFCm, Tolun. Gen\xE7ken. \xDC\xE7 g\xFCn. Kimse sormad\u0131
         nereye gitti\u011Fimi."
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Yar\u0131n gel. Yay\u0131n\u0131 da getir."
   - id: victory_kam
     trigger: 2
@@ -140,9 +147,10 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Canl\u0131 d\xF6nd\xFCn. Davul bile \u015Fa\u015F\u0131rd\u0131."
+      text: "Canl\u0131 d\xF6nd\xFCn. T\xFCng\xFCr bile \u015Fa\u015F\u0131rd\u0131."
   - id: erlik_first
     trigger: 3
     npc: 
@@ -154,10 +162,11 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Erlik Han
+    - speaker: Erklig Han
       text: "Bedeniyle gelen bir canl\u0131. Ne zamand\u0131r g\xF6rmemi\u015Ftim
-        bunu. Ne ar\u0131yorsun burada, Ayaru'nun karde\u015Fi?"
+        bunu. Ne ar\u0131yorsun burada, Ayar\u0131g'\u0131n karde\u015Fi?"
   - id: erlik_ten
     trigger: 3
     npc: 
@@ -169,8 +178,9 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Erlik Han
+    - speaker: Erklig Han
       text: "On. Ben saymay\u0131 b\u0131rakmam, avc\u0131. Benim i\u015Fim saymakt\u0131r."
   - id: erlik_shadow
     trigger: 3
@@ -183,8 +193,9 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Erlik Han
+    - speaker: Erklig Han
       text: "Yine mi sen, g\xF6lge?"
   - id: erlik_patient
     trigger: 3
@@ -197,9 +208,10 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Erlik Han
-      text: "Tamu sab\u0131rl\u0131d\u0131r, avc\u0131. Ben daha da sab\u0131rl\u0131y\u0131m."
+    - speaker: Erklig Han
+      text: "Tamu bekler, avc\u0131. Ben daha uzun beklerim."
   - id: erlik_sister
     trigger: 3
     npc: 
@@ -211,8 +223,9 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Erlik Han
+    - speaker: Erklig Han
       text: "Karde\u015Fin seni bekliyor mu san\u0131yorsun?"
   - id: kam_first
     trigger: 4
@@ -225,10 +238,11 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Davulun derisi Ayaru'nun elinden. Her vuru\u015Fta onun kut'una bir
-        ip uzat\u0131yorum. Sen de o ipe tutunuyorsun."
+      text: "T\xFCng\xFCr\xFCn derisi Ayar\u0131g'\u0131n elinden. Her vuru\u015Fta
+        onun kut'una bir ip uzat\u0131yorum. Sen de o ipe tutunuyorsun."
     - speaker: Tolun
       text: Ya ip koparsa?
     - speaker: "Akba\u015F Kam"
@@ -245,6 +259,7 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
       text: "Tamu'da d\xFC\u015F\xFCrd\xFCklerin bo\u015Fa gitmez. K\xF6rm\xF6sler
@@ -263,9 +278,10 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Temir Han'\u0131n kap\u0131s\u0131n\u0131 ge\xE7tin. Erlik bunu duymu\u015Ftur."
+      text: "Temir Han'\u0131n kap\u0131s\u0131n\u0131 ge\xE7tin. Erklig bunu duymu\u015Ftur."
     - speaker: "Akba\u015F Kam"
       text: "Art\u0131k o\u011Fullar\u0131n\u0131 sana sayarak g\xF6nderecek. Biri
         d\xFC\u015Ft\xFCk\xE7e \xF6b\xFCr\xFC daha \xF6fkeli gelir."
@@ -280,9 +296,10 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Davul h\xE2l\xE2 \u0131l\u0131k. \u0130yiye i\u015Faret."
+      text: "T\xFCng\xFCr daha \u0131l\u0131k. \u0130yiye yorar\u0131m."
   - id: kam_idle_2
     trigger: 4
     npc: "Akba\u015F Kam"
@@ -294,10 +311,11 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
-      text: "Ayaru k\xFC\xE7\xFCkken davulun sesinden korkard\u0131. Sonra en iyi
-        \xE7alan\u0131m\u0131z o oldu."
+      text: "Ayar\u0131g k\xFC\xE7\xFCkken t\xFCng\xFCr\xFCn sesinden korkard\u0131.
+        Sonra en iyi \xE7alan\u0131m\u0131z o oldu."
   - id: kam_idle_3
     trigger: 4
     npc: "Akba\u015F Kam"
@@ -309,12 +327,13 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: "Akba\u015F Kam"
       text: "Tamu'ya uzun bakma, avc\u0131. Tamu da sana bakar."
   - id: bolat_first
     trigger: 4
-    npc: Bolat Usta
+    npc: "Temir\xE7i Bolat"
     priority: 100
     playOnce: 1
     minDeaths: -1
@@ -323,16 +342,18 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Yay\u0131n\u0131n kiri\u015Fi gev\u015Femi\u015F. Ver \u015Funu."
     - speaker: Tolun
-      text: Acelem var, usta.
-    - speaker: Bolat Usta
-      text: "Tamu'nun acelesi yok. \xD6l\xFCler bekler. Sen de bekle, iki dakika."
+      text: "Bekleyemem, temir\xE7i."
+    - speaker: "Temir\xE7i Bolat"
+      text: "Tamu'nun acelesi yok. \xD6l\xFCler bekler. Sen de bekle, bir k\u0131m\u0131z
+        i\xE7imi kadar."
   - id: bolat_anvil
     trigger: 4
-    npc: Bolat Usta
+    npc: "Temir\xE7i Bolat"
     priority: 100
     playOnce: 1
     minDeaths: 2
@@ -341,15 +362,16 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Bolat Usta
-      text: "D\xFCn gece r\xFCyamda \xF6rs sesi duydum. Benim \xF6rs\xFCm de\u011Fildi."
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
+      text: "D\xFCn gece t\xFCl\xFCmde \xF6rs sesi duydum. Benim \xF6rs\xFCm de\u011Fildi."
+    - speaker: "Temir\xE7i Bolat"
       text: "A\u015Fa\u011F\u0131da biri demir d\xF6v\xFCyor, Tolun. Hem de iyi d\xF6v\xFCyor.
-        Bu ho\u015Fuma gitmedi."
+        Bunu sevmedim."
   - id: bolat_demir
     trigger: 4
-    npc: Bolat Usta
+    npc: "Temir\xE7i Bolat"
     priority: 100
     playOnce: 1
     minDeaths: -1
@@ -358,24 +380,25 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: met_demir_kormos
+    deathCause: 
     lines:
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Kalkanl\u0131 bir K\xF6rm\xF6s m\xFC? Anlat bakay\u0131m."
     - speaker: Tolun
-      text: "\xD6n\xFCnden hi\xE7bir \u015Fey ge\xE7miyor, usta. Ok da m\u0131zrak
+      text: "\xD6n\xFCnden hi\xE7bir \u015Fey ge\xE7miyor, temir\xE7i. Ok da m\u0131zrak
         da sekiyor."
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Kenar\u0131 \xE7eki\xE7le k\u0131vr\u0131lm\u0131\u015F, ortas\u0131
         kal\u0131n, de\u011Fil mi? Temir Han'\u0131n i\u015Fi. Elini tan\u0131r\u0131m."
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Ama her kalkan\u0131n bir kulpu var. M\u0131zra\u011F\u0131n son vuru\u015Funu
         sonuna kadar s\xFCr, kulpu kopar."
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "Ok\xE7uysan arkas\u0131na dolan. Ya da ba\u015F\u0131na ni\u015Fan al:
         kalkan oraya yeti\u015Fmez."
   - id: bolat_idle_1
     trigger: 4
-    npc: Bolat Usta
+    npc: "Temir\xE7i Bolat"
     priority: 1
     playOnce: 0
     minDeaths: -1
@@ -384,13 +407,14 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Bolat Usta
-      text: "Demir sab\u0131rl\u0131d\u0131r. Ate\u015Fe girer, \xE7\u0131kar, yine
+    - speaker: "Temir\xE7i Bolat"
+      text: "Demir sab\u0131rl\u0131d\u0131r. Oca\u011Fa girer, \xE7\u0131kar, yine
         girer. Sana benziyor."
   - id: bolat_idle_2
     trigger: 4
-    npc: Bolat Usta
+    npc: "Temir\xE7i Bolat"
     priority: 1
     playOnce: 0
     minDeaths: -1
@@ -399,8 +423,9 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
-    - speaker: Bolat Usta
+    - speaker: "Temir\xE7i Bolat"
       text: "M\u0131zra\u011F\u0131n ucu k\xF6relmi\u015F. Kime sapl\u0131yorsun
         bunu, kayaya m\u0131?"
   - id: ulukay_first
@@ -414,14 +439,15 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Ulukay
       text: "Oku b\u0131rak\u0131rken nefesini tutma, ver. Tamu'daki \xF6l\xFCler
-        bile senden iyi ni\u015Fan al\u0131yor."
+        bile senden iyi tutturuyor."
     - speaker: Tolun
       text: "Onlar zaten nefes alm\u0131yor."
     - speaker: Ulukay
-      text: "\u0130\u015Fte. O y\xFCzden iyi ni\u015Fan al\u0131yorlar."
+      text: "\u0130\u015Fte. O y\xFCzden iyi tutturuyorlar."
   - id: ulukay_five
     trigger: 4
     npc: Ulukay
@@ -433,12 +459,13 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Ulukay
       text: "Be\u015F kez \xF6ld\xFCn. Ben senin ya\u015F\u0131ndayken... yok, ben
         hi\xE7 \xF6lmedim."
     - speaker: Ulukay
-      text: "K\u0131skan\u0131yor muyum? Belki biraz. Ama s\xF6yleme kimseye."
+      text: "K\u0131skan\u0131yor muyum? Az bu\xE7uk. Ama s\xF6yleme kimseye."
   - id: ulukay_idle_1
     trigger: 4
     npc: Ulukay
@@ -450,6 +477,7 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Ulukay
       text: "Tam ger, sonra b\u0131rak. Yar\u0131m gerilen ok yar\u0131m i\u015F
@@ -465,10 +493,11 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Ulukay
-      text: "At\u0131ld\u0131ktan hemen sonra yay elinde hafifler. R\xFCzg\xE2r senden
-        yana, kullan onu."
+      text: "At\u0131ld\u0131ktan hemen sonra yay elinde hafifler. Yel senden yana,
+        kullan onu."
   - id: kutlu_first
     trigger: 4
     npc: Kutlu
@@ -480,9 +509,10 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Kutlu
-      text: "Tolun abi! Ayaru abla d\xF6necek mi?"
+      text: "Tolun e\xE7i! Ayar\u0131g eke d\xF6necek mi?"
     - speaker: Tolun
       text: "D\xF6necek."
     - speaker: Kutlu
@@ -500,6 +530,7 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Kutlu
       text: "Temir Han'\u0131 yendin mi? Ger\xE7ekten mi? Bari bir boynuzunu getirseydin!"
@@ -518,6 +549,7 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Kutlu
       text: "Ben de b\xFCy\xFCy\xFCnce Tamu'ya inece\u011Fim!"
@@ -532,7 +564,379 @@ MonoBehaviour:
     maxVictories: -1
     maxRuns: -1
     requireSeen: 
+    deathCause: 
     lines:
     - speaker: Kutlu
-      text: "Ulukay a\u011Fabey bana da yay yapacakm\u0131\u015F. K\xFC\xE7\xFCk
-        bir tane. Belki."
+      text: "Ulukay e\xE7i bana da yay yapacakm\u0131\u015F. K\xFC\xE7\xFCk bir tane.
+        Kim bilir."
+  - id: bars_first
+    trigger: 4
+    npc: Bars
+    priority: 100
+    playOnce: 1
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "(Hedefe tek ok atar, tam ortadan.) Ulukay seni \xF6v\xFCyor. Ben \xF6v\xFClen
+        ok\xE7uya inanmam. Vurdu\u011Fu yere inan\u0131r\u0131m."
+    - speaker: Tolun
+      text: O zaman bak.
+    - speaker: Bars
+      text: "Bakaca\u011F\u0131m. Tamu'dan d\xF6nd\xFC\u011F\xFCnde."
+  - id: bars_idle_1
+    trigger: 4
+    npc: Bars
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "Ayak izini kar \xF6rtmeden d\xF6n."
+  - id: bars_idle_2
+    trigger: 4
+    npc: Bars
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "Yay\u0131n\u0131 sola yat\u0131r\u0131yorsun. Ulukay s\xF6ylemi\u015Ftir.
+        Sen dinlememi\u015Fsindir."
+  - id: bars_idle_3
+    trigger: 4
+    npc: Bars
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "Konu\u015Fmay\u0131 sevmem. Sen de sevmezdin. Eskiden."
+  - id: bars_idle_4
+    trigger: 4
+    npc: Bars
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "Kutlu'ya k\xFC\xE7\xFCk bir yay yap\u0131yorum. Ulukay'\u0131nki ona
+        a\u011F\u0131r gelir."
+  - id: bars_idle_5
+    trigger: 4
+    npc: Bars
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "Bir ok\xE7u yay\u0131n\u0131 dinler. Sen kimi dinliyorsun, Tolun? T\xFCng\xFCr\xFC
+        m\xFC?"
+  - id: bars_lava
+    trigger: 4
+    npc: Bars
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: lava
+    lines:
+    - speaker: Bars
+      text: Yer seni yuttu, sonra geri verdi. Yer herkesi geri vermez.
+  - id: bars_okcu
+    trigger: 4
+    npc: Bars
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: okcu
+    lines:
+    - speaker: Bars
+      text: "Ok\xE7u ok\xE7uyu s\u0131rt\u0131ndan vurmaz. Demek \xF6n\xFCnde duruyordu
+        ve sen g\xF6rmedin."
+  - id: bars_demir
+    trigger: 4
+    npc: Bars
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: demir
+    lines:
+    - speaker: Bars
+      text: "Her kalkan\u0131n bir arkas\u0131 vard\u0131r. Her kalkan\u0131n."
+  - id: bars_temir
+    trigger: 4
+    npc: Bars
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: temir
+    lines:
+    - speaker: Bars
+      text: "B\xFCy\xFCk olan yava\u015Ft\u0131r. Yava\u015F\u0131n \xE7evresinde
+        dolan\u0131l\u0131r. Sen kar\u015F\u0131s\u0131na dikildin."
+  - id: bars_ten
+    trigger: 4
+    npc: Bars
+    priority: 100
+    playOnce: 1
+    minDeaths: 10
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "On kez gittin, on kez geldin. Kimse bu kadar d\xF6nmez, Tolun. Kimse."
+  - id: bars_victory
+    trigger: 4
+    npc: Bars
+    priority: 100
+    playOnce: 1
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: 1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Bars
+      text: "Temir Han'\u0131 m\u0131? (Uzun sessizlik.) \u0130yi. (D\xF6ner, sonra
+        omzunun \xFCst\xFCnden bakar.) \xC7ok iyi."
+  - id: ezgi_first
+    trigger: 4
+    npc: Ezgi
+    priority: 100
+    playOnce: 1
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Sen Tolun'sun! Tamu'ya inen! Dur, gitme. A\u015Fa\u011F\u0131s\u0131
+        neye benziyor?"
+    - speaker: Tolun
+      text: "K\u0131z\u0131l. Kara. K\xFCl."
+    - speaker: Ezgi
+      text: "K\u0131z\u0131l, kara, k\xFCl... \xDC\xE7 s\xF6zl\xFCk bir \u0131r olur
+        bu. D\xF6n de sonunu birlikte yazal\u0131m."
+  - id: ezgi_idle_1
+    trigger: 4
+    npc: Ezgi
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "S\u0131rma Ana bana kopuzu \xFC\xE7 ya\u015F\u0131mda verdi. Telleri
+        koparmayay\u0131m diye bir y\u0131l elimi tuttu."
+  - id: ezgi_idle_2
+    trigger: 4
+    npc: Ezgi
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Obada herkes bir \u0131r bilir. K\u0131\u015F av\u0131n\u0131n \u0131r\u0131n\u0131
+        kimse bilmiyor. Ya da bilen s\xF6ylemiyor."
+  - id: ezgi_idle_3
+    trigger: 4
+    npc: Ezgi
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Bars'a bir \u0131r yazd\u0131m. Dinlemedi. Sonra gizlice dinledi. G\xF6rd\xFCm."
+  - id: ezgi_idle_4
+    trigger: 4
+    npc: Ezgi
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Kutlu benim \u0131r\u0131m\u0131 \xF6\u011Frenmi\u015F, s\xF6zlerini
+        kar\u0131\u015Ft\u0131rarak. Onunki daha g\xFCzel olmu\u015F."
+  - id: ezgi_idle_5
+    trigger: 4
+    npc: Ezgi
+    priority: 1
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Erklig gibi konu\u015Fmay\u0131 denedim. Akba\u015F Kam t\xFCng\xFCr
+        tokma\u011F\u0131yla ba\u015F\u0131ma vurdu. Yava\u015F\xE7a."
+  - id: ezgi_temir
+    trigger: 4
+    npc: Ezgi
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: temir
+    lines:
+    - speaker: Ezgi
+      text: "\xD6rs\xFC ne kadar b\xFCy\xFCkt\xFC? Sakal\u0131 yan\u0131yor muydu?
+        ...\xD6ld\xFCn, biliyorum, ama bu \u0131r i\xE7in \xE7ok \xF6nemli."
+  - id: ezgi_lava
+    trigger: 4
+    npc: Ezgi
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: lava
+    lines:
+    - speaker: Ezgi
+      text: "Lava d\xFC\u015Fen yi\u011Fit \u0131r\u0131 yoktur, Tolun. Ben de yazmayaca\u011F\u0131m.
+        Sen de bir daha d\xFC\u015Fme."
+  - id: ezgi_okcu
+    trigger: 4
+    npc: Ezgi
+    priority: 60
+    playOnce: 0
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: okcu
+    lines:
+    - speaker: Ezgi
+      text: "Ok\xE7uyu ok\xE7u vurdu. Bu \u0131rda bir ters d\xF6n\xFC\u015F olur.
+        K\xF6t\xFC bir ters d\xF6n\xFC\u015F."
+  - id: ezgi_ten
+    trigger: 4
+    npc: Ezgi
+    priority: 100
+    playOnce: 1
+    minDeaths: 10
+    maxDeaths: -1
+    minVictories: -1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Onuncu k\u0131ta. Ir uzad\u0131, Tolun. Art\u0131k sonu gelsin. G\xFCzel
+        bir son."
+  - id: ezgi_victory
+    trigger: 4
+    npc: Ezgi
+    priority: 100
+    playOnce: 1
+    minDeaths: -1
+    maxDeaths: -1
+    minVictories: 1
+    maxVictories: -1
+    maxRuns: -1
+    requireSeen: 
+    deathCause: 
+    lines:
+    - speaker: Ezgi
+      text: "Temir Han yenildi! Bu ak\u015Fam ocak ba\u015F\u0131nda herkes susacak,
+        ben s\xF6yleyece\u011Fim. Sen de dinleyeceksin. K\u0131zarma."

@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
   title: "Kurt Y\xFCre\u011Fi"
   description: Maksimum can +25
-  color: {r: 0.4491707, g: 1, b: 0, a: 1}
+  color: {r: 0.78, g: 0.8, b: 0.84, a: 1}
   stat: 5
   value: 25
   maxStacks: 3
+  god: 1
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
+  requiredWeapon: 0

@@ -14,8 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
   title: "\xC7elik Temren"
   description: "Ok hasar\u0131 +1"
-  color: {r: 1, g: 0, b: 0, a: 1}
+  color: {r: 1, g: 0.42, b: 0.15, a: 1}
   stat: 2
   value: 1
   maxStacks: 3
+  god: 2
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
   requiredWeapon: 1

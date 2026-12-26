@@ -14,6 +14,7 @@ public class SaveData
     public int deaths;
     public int victories;
     public RunResult lastRunResult;  // Oba'ya dönerken "ne olmuştu?" (hikâye buna göre konuşur)
+    public string lastDeathCause;
     public List<string> seenBeats = new List<string>();   // Bir kez oynatılan hikâye sahneleri
 
     public int kut;                                        // Harcanmamış kut (ölünce kaybolmaz)
@@ -71,6 +72,7 @@ public static class SaveSystem
         if (victory) Data.victories++;
         else Data.deaths++;
         Data.lastRunResult = victory ? RunResult.Victory : RunResult.Death;
+        if (victory) Data.lastDeathCause = null;
         Save();
     }
 

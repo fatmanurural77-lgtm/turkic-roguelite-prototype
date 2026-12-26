@@ -30,7 +30,7 @@ ArtSource/       Source files (Blender, Mixamo downloads), not imported by Unity
 | `PlayerHealth` | Health, i-frames, hit stop, death |
 | `PlayerStats` | Current player values computed from collected boons |
 | `EnemyBase` | Shared enemy behavior: health, hit reactions, scaling, death |
-| `Enemy` / `EnemyArcher` / `EnemyCharger` | Körmös (chaser), Yek Okçu (archer) and Kara Buğa (charger) behaviors |
+| `Enemy` / `EnemyArcher` / `EnemyCharger` | Körmös (chaser), Yek Okçu (archer) and Kara Buka (charger) behaviors |
 | `DemirKormos` | Shielded enemy: front block, exposed head, slow turn, shield knocked away by heavy shoves |
 | `EnemyProjectile` | Archer projectile |
 | `WaveManager` | Waves within a room, enemy mix, room clear, boss fight, victory |

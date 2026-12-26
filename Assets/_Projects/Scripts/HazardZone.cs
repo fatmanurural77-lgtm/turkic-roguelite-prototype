@@ -70,7 +70,7 @@ public class HazardZone : MonoBehaviour
         if (tickTimer <= 0f)
         {
             // Kaynak = oyuncunun kendi konumu -> geri savrulma yok (lavda savrulmak saçma olur)
-            playerInside.TakeDamage(damagePerTick, playerInside.transform.position);
+            playerInside.TakeDamage(damagePerTick, playerInside.transform.position, "lava");
             tickTimer = tickInterval;
         }
     }

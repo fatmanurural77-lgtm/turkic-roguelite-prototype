@@ -23,6 +23,7 @@ public class RoomAtmosphere : MonoBehaviour
     private const float SunBoost = 1.05f;      // Güneş
     private const float FogThin = 0.96f;       // Sis biraz daha ince: uzaklar görünsün
     private const float PlayerLightBoost = 1.05f;
+    private const float DarkCap = 0.6f;
 
     [Header("Ortam Işığı")]
     [SerializeField] private Color shallowAmbient = new Color(0.16f, 0.12f, 0.11f);
@@ -59,26 +60,34 @@ public class RoomAtmosphere : MonoBehaviour
 
         float t = previewDepth >= 0f ? previewDepth : Run.Depth01;
         float k = t * t;   // İlk odalarda yavaş, sona doğru hızlı koyulaşsın
+        float dark = k * DarkCap;
 
         Color voidColor = Color.Lerp(shallowVoid, deepVoid, k);
 
         if (sun != null)
         {
             sun.color = Color.Lerp(sun.color, deepLightColor, k);
-            sun.intensity *= Mathf.Lerp(shallowIntensityFactor, deepIntensityFactor, k) * SunBoost;
+            sun.intensity *= Mathf.Lerp(shallowIntensityFactor, deepIntensityFactor, dark) * SunBoost;
         }
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = Color.Lerp(shallowAmbient, deepAmbient, k) * AmbientBoost;
+        RenderSettings.ambientLight = Color.Lerp(shallowAmbient, deepAmbient, dark) * AmbientBoost;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogColor = voidColor;
-        RenderSettings.fogDensity = Mathf.Lerp(shallowFogDensity, deepFogDensity, k) * FogThin;
+        RenderSettings.fogDensity = Mathf.Lerp(shallowFogDensity, deepFogDensity, dark) * FogThin;
 
         if (caveMode) ApplyCave(voidColor);
         if (lightUpLava) LightLava(k);
-        if (playerLight) AddPlayerLight();
+        if (playerLight) AddPlayerLight(k);
+        HarlaAtesler(k);
+    }
+
+    private void HarlaAtesler(float k)
+    {
+        foreach (AlevTitremesi a in FindObjectsByType<AlevTitremesi>(FindObjectsSortMode.None))
+            a.Guclendir(Mathf.Lerp(1f, 1.8f, k), Mathf.Lerp(1f, 1.6f, k));
     }
 
     private void ApplyCave(Color voidColor)
@@ -125,7 +134,7 @@ public class RoomAtmosphere : MonoBehaviour
         }
     }
 
-    private void AddPlayerLight()
+    private void AddPlayerLight(float k)
     {
         Camera cam = Camera.main;
         if (cam == null) return;
@@ -135,7 +144,7 @@ public class RoomAtmosphere : MonoBehaviour
         Light l = go.AddComponent<Light>();
         l.type = LightType.Point;
         l.color = new Color(1f, 0.82f, 0.65f);
-        l.range = playerLightRange;
-        l.intensity = playerLightIntensity * PlayerLightBoost;
+        l.range = playerLightRange * Mathf.Lerp(1f, 1.25f, k);
+        l.intensity = playerLightIntensity * PlayerLightBoost * Mathf.Lerp(1f, 1.5f, k);
     }
 }

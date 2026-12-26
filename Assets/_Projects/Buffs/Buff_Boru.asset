@@ -15,8 +15,12 @@ MonoBehaviour:
   title: "B\xF6r\xFC S\xFCr\xFCs\xFC"
   description: "\xD6ld\xFCrd\xFC\u011F\xFCn d\xFC\u015Fmandan ok yak\u0131ndakine
     seker"
-  color: {r: 0.85, g: 0.65, b: 0.2, a: 1}
+  color: {r: 0.78, g: 0.8, b: 0.84, a: 1}
   stat: 8
   value: 1
   maxStacks: 3
+  god: 1
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
   requiredWeapon: 1

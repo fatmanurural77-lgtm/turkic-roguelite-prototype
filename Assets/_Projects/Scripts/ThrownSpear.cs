@@ -30,7 +30,8 @@ public class ThrownSpear : MonoBehaviour
 
     // Buff'lar (PlayerSpear fırlattıktan hemen sonra ayarlar)
     public float PullDistance { get; set; }        // Gök Kementi: dönüşte vurduğunu bu kadar sana çeker
-    public Action<Vector3> OnStuck { get; set; }   // Tengri'nin Şimşeği: duvara/zemine saplanınca çağrılır
+    public Action<Vector3> OnStuck { get; set; }
+    public bool Whirl { get; set; }   // Tengri'nin Şimşeği: duvara/zemine saplanınca çağrılır
 
     public void Throw(Vector3 initialVelocity, int flightDamage, int recallDamage,
                       Transform catcherTransform, Action caught, Action hit)
@@ -142,6 +143,13 @@ public class ThrownSpear : MonoBehaviour
                     float room = Vector3.Distance(enemy.transform.position, catcher.position) - 2f;
                     float pull = Mathf.Min(PullDistance, room);
                     if (pull > 0.2f) enemy.Shove(dir, pull, 0.6f);
+                }
+                if (Whirl && target is EnemyBase whirled)
+                {
+                    Vector3 side = Vector3.Cross(Vector3.up, dir);
+                    Vector3 off = whirled.transform.position - transform.position;
+                    if (Vector3.Dot(off, side) < 0f) side = -side;
+                    whirled.Shove(side, 2.5f, 0.5f);
                 }
             }
         }

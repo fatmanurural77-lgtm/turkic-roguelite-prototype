@@ -12,7 +12,7 @@ Pick your weapon in the steppe camp (**Oba**), fight through the rooms of the un
 ## Highlights
 
 - **Two weapons that play differently.** A Turkish composite bow (draw to scale damage, headshots, physical arrows that pierce and stick) and a spear (3-hit combo, throw and recall through walls).
-- **Enemies that each ask for a different answer.** Körmös chase, Yek Okçu keep their distance, Kara Buğa charge in straight lines, Demir Körmös block with an iron shield.
+- **Enemies that each ask for a different answer.** Körmös chase, Yek Okçu keep their distance, Kara Buka charge in straight lines, Demir Körmös block with an iron shield.
 - **A two-phase boss.** Temir Han slams, fans embers and charges; at half health he roars, the lava spreads and every attack speeds up.
 - **17 boons, gifts of the gods.** Tengri's lightning, Umay's healing, wolf-pack ricochets and more; some change how a weapon behaves, not just its numbers.
 - **Choose your path.** Every cleared room opens two doors with different rewards, and a survival room with rising lava can appear once per floor.

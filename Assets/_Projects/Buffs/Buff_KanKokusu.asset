@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fe661524cffcad409fc9e98438bfc45, type: 3}
   m_Name: Buff_KanKokusu
   m_EditorClassIdentifier: Assembly-CSharp::BuffDefinition
-  title: "Kan Kokusu"
+  title: Kan Kokusu
   description: "\xD6ld\xFCrd\xFC\u011F\xFCn her d\xFC\u015Fman 2 can verir"
-  color: {r: 0.85, g: 0.15, b: 0.15, a: 1}
+  color: {r: 0.78, g: 0.8, b: 0.84, a: 1}
   stat: 16
   value: 2
   maxStacks: 2
+  god: 1
+  duoGod: 0
+  weight: 1
+  requiresBuff: {fileID: 0}
   requiredWeapon: 2

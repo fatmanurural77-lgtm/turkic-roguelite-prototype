@@ -71,7 +71,11 @@ public class NpcTalk : MonoBehaviour
         }
 
         if (PauseMenu.IsPaused || !playerInside || Keyboard.current == null) return;
-        if (Keyboard.current.eKey.wasPressedThisFrame && director.Talk(npcName)) talking = true;
+        if (!Keyboard.current.eKey.wasPressedThisFrame) return;
+        EzgiSoru soru = GetComponent<EzgiSoru>();
+        if (soru != null && soru.IsOpen) return;
+        if (soru != null && soru.TryOpen()) { talking = true; return; }
+        if (director.Talk(npcName)) talking = true;
     }
 
     private void OnGUI()
@@ -97,7 +101,8 @@ public class NpcTalk : MonoBehaviour
         nameStyle.normal.textColor = new Color(0.9f, 0.85f, 0.75f);
         GUI.Label(new Rect(x - 100, y - 24, 200, 24), npcName, nameStyle);
 
-        if (playerInside && !director.IsPlaying)
+        EzgiSoru acik = GetComponent<EzgiSoru>();
+        if (playerInside && !director.IsPlaying && (acik == null || !acik.IsOpen))
         {
             GUIStyle prompt = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter };
             GUI.Label(new Rect(0, Screen.height * 0.62f, Screen.width, 40), $"[E] {npcName} ile konuş", prompt);

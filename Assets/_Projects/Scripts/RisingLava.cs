@@ -11,6 +11,7 @@ using UnityEngine;
 // Kurulum: "Tamu > Ocak Odasını Kur" menüsü bunu otomatik yapar.
 public class RisingLava : MonoBehaviour
 {
+    private PlayerStats coolStats;
     [Serializable]
     public struct Stage
     {
@@ -139,7 +140,9 @@ public class RisingLava : MonoBehaviour
             }
         }
 
-        float speed = receding ? recedeSpeed : riseSpeed;
+        if (coolStats == null) coolStats = FindFirstObjectByType<PlayerStats>();
+        float cool = coolStats != null ? Mathf.Pow(0.75f, coolStats.Extra(BuffDefinition.StatType.SerinKaynak)) : 1f;
+        float speed = receding ? recedeSpeed : riseSpeed * cool;
         float before = SurfaceY;
         if (running || receding) SurfaceY = Mathf.MoveTowards(SurfaceY, target, speed * Time.deltaTime);
         Rising = SurfaceY > before + 0.0001f;

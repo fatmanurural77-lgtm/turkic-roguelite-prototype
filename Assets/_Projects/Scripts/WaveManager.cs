@@ -27,6 +27,14 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private int shieldFromRoom = 2;
     [SerializeField, Range(0f, 1f)] private float shieldChance = 0.2f;
     [SerializeField] private int maxShieldsAlive = 2;      // Aynı anda en fazla bu kadar kalkanlı
+    [SerializeField] private EnemyBase karakusPrefab;
+    [SerializeField] private int karakusFromRoom = 2;
+    [SerializeField, Range(0f, 1f)] private float karakusChance = 0.15f;
+    [SerializeField] private int maxKarakusAlive = 2;
+    [SerializeField] private EnemyBase kostebekPrefab;
+    [SerializeField] private int kostebekFromRoom = 3;
+    [SerializeField, Range(0f, 1f)] private float kostebekChance = 0.15f;
+    [SerializeField] private int maxKostebekAlive = 2;
     [SerializeField] private Transform spawnPointsRoot;   // Child'ları doğma noktaları
     [SerializeField] private GameObject exitDoor;         // Oda temizlenince açılan kapı (PortalTrigger: NextRoom)
     [SerializeField] private GameObject[] extraExitDoors; // Ek kapılar: her kapı farklı ödül gösterir (DoorReward)
@@ -285,7 +293,9 @@ public class WaveManager : MonoBehaviour
                 PlayerHealth ph = player != null ? player.GetComponent<PlayerHealth>() : null;
                 if (ph != null)
                 {
-                    int heal = Mathf.RoundToInt(ph.MaxHealth * RoomRewards.HealPercent);
+                    PlayerStats ps = ph.GetComponent<PlayerStats>();
+                    float milk = ps != null ? 1f + 0.5f * ps.Extra(BuffDefinition.StatType.AnaSutu) : 1f;
+                    int heal = Mathf.RoundToInt(ph.MaxHealth * RoomRewards.HealPercent * milk);
                     ph.Heal(heal);
                     rewardMessage = $"Kımız içtin: +{heal} can";
                 }
@@ -435,11 +445,15 @@ public class WaveManager : MonoBehaviour
 
         // Okçu sınırı doluysa yeni okçu çıkmasın: aynı anda her yönden ateş haksız hissettirir
         if (archerP > 0f && CountAlive(archerPrefab) >= maxArchersAlive) archerP = 0f;
+        float karakusP  = karakusPrefab  != null && depth >= karakusFromRoom  && CountAlive(karakusPrefab)  < maxKarakusAlive  ? karakusChance  : 0f;
+        float kostebekP = kostebekPrefab != null && depth >= kostebekFromRoom && CountAlive(kostebekPrefab) < maxKostebekAlive ? kostebekChance : 0f;
 
         float roll = UnityEngine.Random.value;
         if (roll < archerP) return archerPrefab;
         if (roll < archerP + chargerP) return chargerPrefab;
         if (roll < archerP + chargerP + shieldP) return shieldPrefab;
+        if (roll < archerP + chargerP + shieldP + karakusP) return karakusPrefab;
+        if (roll < archerP + chargerP + shieldP + karakusP + kostebekP) return kostebekPrefab;
         return enemyPrefab;
     }
 
@@ -508,8 +522,8 @@ public class WaveManager : MonoBehaviour
         {
             GUIStyle floor = new GUIStyle(small) { fontSize = 22 };
             floor.normal.textColor = new Color(0.85f, 0.75f, 0.55f);
-            string text = Run.IsBossRoom ? "Kapının ardında demir sesi... Davul sana güç veriyor."
-                                         : $"{Run.Floor}. kata indin. Davulun sesi buraya kadar geliyor.";
+            string text = Run.IsBossRoom ? "Kapının ardında demir sesi... Tüngür sana güç veriyor."
+                                         : $"{Run.Floor}. kata indin. Tüngürün sesi buraya kadar geliyor.";
             GUI.Label(new Rect(0, Screen.height * 0.12f, Screen.width, 30), text, floor);
         }
 
@@ -577,7 +591,7 @@ public class WaveManager : MonoBehaviour
         float y = Screen.height * 0.22f;
         float w = Mathf.Min(760f, Screen.width - 80f), x = (Screen.width - w) * 0.5f;
         GUI.Label(new Rect(0, y, Screen.width, 70), "TEMİR HAN YENİLDİ", title);
-        GUI.Label(new Rect(x, y + 90, w, 90), "Demo burada bitiyor. Tamu'nun derin katları ve Erlik Han tam sürümde seni bekliyor.", body);
+        GUI.Label(new Rect(x, y + 90, w, 90), "Demo burada bitiyor. Tamu'nun derin katları ve Erklig Han tam sürümde seni bekliyor.", body);
         GUI.Label(new Rect(0, y + 190, Screen.width, 30), $"Bu koşuda kazanılan kut: {Run.KutEarned}", small);
         GUI.Label(new Rect(0, y + 240, Screen.width, 30), demoFollowText, small);
         GUI.Label(new Rect(0, y + 300, Screen.width, 30), "Oynadığın için teşekkürler!", body);
